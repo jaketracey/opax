@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+import {runInNewContext} from 'node:vm';
 import {build} from 'esbuild';
 import {interestTableData,interestTableConfig,registerTableHTML,hydrateRegisterTables} from '../public/register-tables.js';
 import {toCSV,applyQuery} from '../public/datatable.js';
@@ -152,4 +153,43 @@ test('only a missing reviewed key falls back, including after a register rekey',
  const down={fetch:async request=>{paths.push(new URL(request.url).pathname);return new Response(null,{status:503})}};
  assert.equal((await workerFetch('/api/register/interests?pid=11065',{ASSETS:down})).status,503);
  assert.deepEqual(paths,['/interests/11065.json']);
+});
+
+test('a recent change identifies the listed holder without assigning missing holders to the member', async () => {
+ const source=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
+ const render=runInNewContext(source.slice(source.indexOf('function declaredRowHTML('),source.indexOf('function weekStart('))+';declaredRowHTML',{
+  DECLARED_BUCKET_LABELS:{gifts:'Gift'},safeUrl:url=>url,photoUrlFor:()=>null,subjectHash:()=>'',entityHrefAttr:()=>'',esc:String,fmtDate:String,declaredTieHTML:()=>'',
+ });
+ const change={name:'Alex Example',chamber:'house',bucket:'gifts',date:'2026-09-14',kind:'deletion',description:'Example event',page:3,url:'https://example.org/register.pdf#page=3',ocr:true};
+ for (const [holder,label] of [['self','Holder listed as member'],['spouse','Holder listed as spouse or partner'],['children','Holder listed as dependent child'],['unspecified','Holder not stated'],[null,'Holder not stated'],[undefined,'Holder not stated']]) {
+  const html=render({...change,holder},new Map());
+  assert.ok(html.includes(label));
+  assert.doesNotMatch(html,/unspecified|\bnull\b|undefined/);
+  assert.match(html,/Deletion · Gift/);
+  assert.match(html,/machine-read from a scan/);
+  assert.ok(html.includes(change.description) && html.includes(change.url));
+ }
+});
+
+test('interest previews distinguish register snapshots from notifications in the API, table and CSV',async()=>{
+ const items=[
+  {description:'Initial entry',kind:'statement'},
+  {description:'Removed entry',kind:'deletion',date:'2026-09-14'},
+  {description:'New entry',kind:'addition',date:'2026-09-15'},
+  {description:'Undated entry',kind:'addition'},
+ ];
+ const register={source_url:'https://example.org/register',as_at:'2026-09-15',buckets:{other:{items}}};
+ const response=await api.interestRegisterResponse(new Request('https://example.org/api/register/interests?pid=12345'),{fetch:async()=>Response.json(register)});
+ const {rows}=await response.json();
+ assert.deepEqual(rows.map(r=>r.date),['2026-09-15','2026-09-14','2026-09-15','2026-09-15']);
+ assert.deepEqual(rows.map(r=>r.date_basis),['Register snapshot','Notification','Notification','Register snapshot']);
+ const config=interestTableConfig(rows);
+ for (const text of [toCSV(rows,config),registerTableHTML(config)]) {
+  assert.match(text,/Date type/);
+  assert.match(text,/Register snapshot/);
+  assert.match(text,/Notification/);
+ }
+ const undated=interestTableData({...register,as_at:undefined}).rows[0];
+ assert.equal(undated.date,null);
+ assert.equal(undated.date_basis,null);
 });

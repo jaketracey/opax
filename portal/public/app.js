@@ -66,7 +66,7 @@ const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=07b8d650
 let nextSteps = null;
 const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
-const registerTablesReady = lazyReady(() => import('/register-tables.js?v=b94373c3d2').then(module => { registerTables = module; }));
+const registerTablesReady = lazyReady(() => import('/register-tables.js?v=dbcd3d3020').then(module => { registerTables = module; }));
 let askPerson;
 const askPersonReady = lazyReady(() => import('/ask-person.js?v=b433b1827f').then(module => { askPerson = module; }));
 let uiLabels;
@@ -1854,7 +1854,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=ea3e75085e');
+    const mod = await import('/money-explain.js?v=6c84c368cf');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -4526,6 +4526,9 @@ function declaredRowHTML(item, partyByName, { showDate = true } = {}) {
     : item.chamber === "qld_la" ? "Queensland Legislative Assembly" : jurName(item.jurisdiction);
   const category = DECLARED_BUCKET_LABELS[item.bucket] || String(item.bucket || "Interest").replace(/_/g, " ");
   const kind = item.kind === "deletion" ? "Deletion" : "Addition";
+  const holder = item.holder === "self" ? "Holder listed as member"
+    : item.holder === "spouse" ? "Holder listed as spouse or partner"
+    : item.holder === "children" ? "Holder listed as dependent child" : "Holder not stated";
   const sourceText = item.page ? `page ${Number(item.page) || 1}` : "register";
   return `<li class="declared-row${item.kind === "deletion" ? " interests-deleted" : ""}">
     ${showDate ? `<time datetime="${esc(item.date)}">${esc(fmtDate(item.date))}</time>` : ""}
@@ -4534,7 +4537,7 @@ function declaredRowHTML(item, partyByName, { showDate = true } = {}) {
       : `<span aria-hidden="true"></span>`}</span>
     <div class="declared-entry">
       <div class="declared-person"><a ${entityHrefAttr(subjectHash("person", item.name))}>${esc(item.name)}</a>${party ? ` ${partyChipHTML(party)}` : ""}${chamber ? ` <span class="result-meta">${esc(chamber)}</span>` : ""}</div>
-      <div class="declared-kind">${esc(kind)} · ${esc(category)}${item.ocr ? ` <span class="result-meta">· machine-read from a scan</span>` : ""}</div>
+      <div class="declared-kind">${esc(kind)} · ${esc(category)} · ${holder}${item.ocr ? ` <span class="result-meta">· machine-read from a scan</span>` : ""}</div>
       <p class="declared-description">“${esc(item.description || "")}”${source ? ` <a class="declared-source-link" href="${esc(source)}" rel="noopener" target="_blank">${esc(sourceText)} ↗︎</a>` : ""}</p>
       ${declaredTieHTML(item.ties)}
     </div>
@@ -5360,24 +5363,29 @@ function expenseComparisonHTML(person, benchmark) {
   const years = Math.max(Number(person.to) - Number(person.from) + 1, 1);
   const rows = (person.by_category || []).map(([category, total]) => ({
     category, total: Number(total) || 0, annual: (Number(total) || 0) / years,
-    baseline: benchmark.byCategory.get(category) || { median: 0, p90: 0, count: 0 },
+    baseline: benchmark.byCategory.get(category),
   }));
   if (!rows.length) return "";
-  const scale = Math.max(...rows.flatMap((r) => [r.annual, r.baseline.median]), 1);
+  const scale = Math.max(...rows.flatMap((r) => [r.annual, r.baseline?.median ?? 0]), 1);
   // The figures are words in the row ("median $138.9k"), so the tick needs no
   // label of its own over the bar. The section's source line opens the IPEA
   // reports, so the figures are not each a link to the same page; the row is
   // one target, the category's definition.
   return `<section class="expense-comparison" aria-labelledby="expense-comparison-heading">
-    <h3 class="expense-comparison-title" id="expense-comparison-heading">By category, a year, against the chamber</h3>
-    <p class="expense-key">Bar: their average year. Tick: the chamber’s median year.</p>
+    <h3 class="expense-comparison-title" id="expense-comparison-heading">Average per year by category</h3>
+    <p class="expense-key">The bar shows the annual average. The tick shows the median for people in the comparison group with a positive balance in that category.</p>
     <div class="expense-rows">${rows.map((r) => {
       const term = expenseTermKey(r.category);
-      const title = `${r.category}: ${fmtMoney(r.total)} over ${years} years, about ${fmtMoney(r.annual)} a year; median of ${r.baseline.count} parliamentarians ${fmtMoney(r.baseline.median)} a year${r.baseline.p90 ? `, ninetieth percentile ${fmtMoney(r.baseline.p90)}` : ""}`;
+      const comparison = r.baseline
+        ? `median ${fmtMoney(r.baseline.median)} across ${r.baseline.count}${r.baseline.count === 1 ? " person" : " people"}`
+        : "No comparison";
+      const tick = r.baseline
+        ? `<i class="expense-median" style="left:${Math.min((r.baseline.median / scale) * 100, 100).toFixed(1)}%"></i>` : "";
+      const title = `${r.category} · ${fmtMoney(r.total)} over ${years} ${years === 1 ? "year" : "years"} · ${comparison}${r.baseline?.p90 ? ` · 90th percentile ${fmtMoney(r.baseline.p90)}` : ""}`;
       return `<div class="expense-row" title="${esc(title)}">
         ${term ? `<button type="button" class="expense-name barrow-term" data-term="${esc(term)}">${esc(r.category)}</button>` : `<span class="expense-name">${esc(r.category)}</span>`}
-        <span class="expense-track" aria-hidden="true"><i class="expense-bar" style="width:${Math.max((r.annual / scale) * 100, r.annual ? 1 : 0).toFixed(1)}%"></i><i class="expense-median" style="left:${Math.min((r.baseline.median / scale) * 100, 100).toFixed(1)}%"></i></span>
-        <span class="expense-value"><b>${esc(fmtMoney(r.annual))}</b> a year<small>median ${esc(fmtMoney(r.baseline.median))} · total ${esc(fmtMoney(r.total))}</small></span>
+        <span class="expense-track" aria-hidden="true"><i class="expense-bar" style="width:${Math.max((r.annual / scale) * 100, r.annual ? 1 : 0).toFixed(1)}%"></i>${tick}</span>
+        <span class="expense-value"><b>${esc(fmtMoney(r.annual))}</b> a year<small>${esc(comparison)} · total ${esc(fmtMoney(r.total))}</small></span>
       </div>`;
     }).join("")}</div>
   </section>`;
@@ -5408,17 +5416,28 @@ async function renderPersonExpenses(name, personId, sections) {
   const licence = !expensesData.meta?.licence ? "" : licenceUrl
     ? `, <a href="${esc(licenceUrl)}" rel="license noopener" target="_blank">${esc(expensesData.meta.licence)} ↗︎</a>`
     : `, ${esc(expensesData.meta.licence)}`;
-  // A total of zero or less means IPEA's series (from April 2017) holds only later
-  // adjustments and repayments for this person, so nothing here was "claimed": the lead
-  // says so in IPEA's terms and there is no rail figure, yearly average or chart.
+  // A net credit can still include positive entries. Keep the signs and
+  // reporting years separate from any dates attached to individual lines.
   const netOnly = (Number(e.total) || 0) <= 0;
-  const benchmark = netOnly ? null : getExpenseBenchmarks();
+  const cohort = netOnly ? null : getExpenseBenchmarks();
+  const benchmark = cohort?.count ? cohort : null;
   const years = Math.max(Number(e.to) - Number(e.from) + 1, 1);
   const annual = (Number(e.total) || 0) / years;
   const netAdjustments = Number(e.net_adjustments) || 0;
-  const sourceAmount = (value, label) => src
-    ? `<a href="${esc(src)}" rel="noopener" target="_blank" aria-label="${esc(label)}"><b>${esc(fmtMoney(value))}</b></a>`
-    : `<b>${esc(fmtMoney(value))}</b>`;
+  // The one dataset URL covers only the last quarter, so keep it in Sources.
+  const amount = value => `<b>${esc(fmtMoney(value))}</b>`;
+  const entries = (e.top || []).filter(row => Number.isFinite(row.amount) && row.amount > 0);
+  const largest = !entries.length ? "" : `<details class="ui-disclosure expense-lines">
+    <summary>${entries.length === 1 ? "Largest positive entry" : `Largest positive entries (${entries.length})`}</summary>
+    <div class="ui-disclosure-body">
+      <p>These entries are already in the total. An aggregate can cover several costs. Dates show the service date or reporting period.</p>
+      <ol>${entries.map(row => {
+        const when = /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? fmtDate(row.date) : row.date;
+        const detail = [row.description === "Aggregated Total" ? "Aggregate" : "", when].filter(Boolean).join(" · ");
+        return `<li><span>${esc(row.category)}</span><b>$${row.amount.toLocaleString("en-AU")}</b><small>${esc(detail)}</small></li>`;
+      }).join("")}</ol>
+    </div>
+  </details>`;
   const lineCount = `${lines.toLocaleString()} published line${lines === 1 ? "" : "s"}`;
   // A year IPEA has not finished publishing says what its figure covers, from the quarters the export holds
   // (never from today's date); a finished year says nothing. The same words as Ask (expense-coverage.js).
@@ -5427,12 +5446,12 @@ async function renderPersonExpenses(name, personId, sections) {
       .filter(([, c]) => !c.complete && c.quarters.length)
       .map(([year, c]) => `The ${year} figure covers ${c.text}.`).join(" ");
   const lead = netOnly
-    ? `IPEA publishes only adjustments and repayments for this person ${esc(span)}, across ${lineCount}, netting to ${sourceAmount(e.total, `${fmtMoney(e.total)} net adjustments and repayments, IPEA source`)}.`
-    : `${sourceAmount(e.total, `${fmtMoney(e.total)} claimed expenses, IPEA source`)} claimed, ${esc(span)},
-      across ${lineCount}${benchmark ? `: about ${sourceAmount(annual, `${fmtMoney(annual)} a year, IPEA source`)} a year against a median of ${sourceAmount(benchmark.totalMedian, `${fmtMoney(benchmark.totalMedian)} chamber median a year, IPEA source`)}` : ""}.`;
+    ? `IPEA reports ${lineCount} ${e.from === e.to ? "" : "from "}${esc(span)}, netting to ${amount(e.total)} after adjustments and repayments.`
+    : `${amount(e.total)} claimed, ${esc(span)}, across ${lineCount}.${benchmark ? ` That averages ${amount(annual)} a year. The comparison group’s median is ${amount(benchmark.totalMedian)}.` : ""}`;
   sections.insertAdjacentHTML("beforeend", `<section id="person-expenses" data-accent="money"${netOnly ? "" : ` data-rail-figure="${esc(fmtMoney(e.total))}"`}>
     <h2 class="subject-section-title">Parliamentary expenses</h2>
     <p class="expense-lead">${lead}</p>
+    ${largest}
     ${benchmark ? expenseComparisonHTML(e, benchmark) : ""}
     ${!netOnly && e.by_year?.length > 1 ? columnChart(e.by_year, {
       fmt: fmtMoney, heading: "Claimed per year", note: partialYears,
@@ -5440,13 +5459,13 @@ async function renderPersonExpenses(name, personId, sections) {
     ${sourceLineHTML({
       updated: expensesData.meta?.generated || "",
       source: `IPEA quarterly reports${expensesData.meta?.to ? ` to ${quarterEnd(expensesData.meta.to)}` : ""}`,
-      originals: [src && { label: benchmark ? "IPEA quarterly expenditure reports" : "Latest quarter on data.gov.au", href: src },
+      originals: [src && { label: "Latest quarter on data.gov.au", href: src },
         { label: "What the categories mean", href: "/expenses" }].filter(Boolean),
       notes: [
         partialYears ? "Summed by reporting quarter. IPEA data starts in April 2017 and runs to the latest published quarter."
           : "Summed by reporting quarter. IPEA data starts in April 2017 and runs to the latest published quarter, so the first and last years can be partial.",
         !netOnly && netAdjustments < 0 ? `The total includes ${esc(fmtMoney(netAdjustments))} of IPEA adjustments and repayments in categories that net below zero; those categories are not drawn as bars.` : "",
-        benchmark ? `Bronze is this member's average year; the ink tick is the median year of ${benchmark.count.toLocaleString()} parliamentarians claiming in ${esc(benchmark.latestYear)} who have claimed since ${esc(benchmark.fromCutoff)} or earlier. Office costs follow electorate size and travel follows portfolio, so a bar past its tick is a fact, not a finding. Per-year figures divide each total by the ${years} calendar ${years === 1 ? "year" : "years"} claimed; the first and last are partial. IPEA corrects prior quarters, so treat totals as indicative.` : esc(IPEA_NOTE),
+        benchmark ? `The comparison group includes ${benchmark.count.toLocaleString()} current and former parliamentarians with entries in ${esc(benchmark.latestYear)} and a first entry in ${esc(benchmark.fromCutoff)} or earlier. Averages include every calendar year from the first to the last entry, including partial years. Travel and office costs vary by role and electorate. ${esc(IPEA_NOTE)}` : esc(IPEA_NOTE),
       ],
       licence: licence ? `Independent Parliamentary Expenses Authority${licence}.` : "",
     })}
@@ -5865,8 +5884,8 @@ async function renderDonorAccess(label, container) {
   const key = currentSubjectKey;
   container.insertAdjacentHTML("beforeend", `<section id="subject-access"></section>`);
   accessPromise ??= fetch("/access.json",{cache:"no-cache"}).then((r) => (r.ok ? r.json() : null)).then((d) => (accessData = d)).catch(() => null);
-  const [acc, roster, { lobbyingEntry, lobbyingText }] = await Promise.all([
-    accessPromise, loadParliamentarians(), import("/lobbying.js?v=36624c111b"), loadPhotoMap(),
+  const [acc, roster, { lobbyingEntry, lobbyingText, lobbyingSources }] = await Promise.all([
+    accessPromise, loadParliamentarians(), import("/lobbying.js?v=9f1d0b7650"), loadPhotoMap(),
   ]);
   if (currentSubjectKey !== key) return;
   const partyByName = new Map((roster?.people || []).map((p) => [String(p.name || "").toLowerCase(), p.party_now || p.party]));
@@ -5910,19 +5929,27 @@ async function renderDonorAccess(label, container) {
       <p class="entry-more"><b>${total.toLocaleString()}</b> disclosed meeting${total === 1 ? "" : "s"}${total > meetings.length ? `, newest ${meetings.length} shown` : ""}.</p>`;
   }
   if (lobbying.length) {
+    const partial = d.lobbyists_total > lobbying.length;
     html += `${meetings.length ? `<h3 class="entry-subhead">Lobbying records</h3>` : ""}
+      ${partial ? `<p class="entry-more"><b>${lobbying.length} of ${esc(d.lobbyists_total)} lobbying records shown.</b> This OPAX snapshot lacks the remaining details.</p>` : ""}
       <p class="entry-more">A client listing or a logged contact alone doesn’t establish an ongoing relationship.</p>
       <ul class="subject-list" role="list">${lobbying.map(entry => `
-      <li><span class="source-title">${esc(entry.firm || "Queensland client list")}</span>${meta(esc(entry.firm ? lobbyingText(entry, fmtDate) : "No firm named"))}</li>`).join("")}</ul>
-      ${d.lobbyists_total > lobbying.length ? `<p class="entry-more">${lobbying.length} of ${esc(d.lobbyists_total)} lobbying records shown.</p>` : ""}`;
+      <li><span class="source-title">${esc(entry.firm || "Queensland client list")}</span>${meta(esc(entry.firm ? lobbyingText(entry, fmtDate) : "No firm named"))}</li>`).join("")}</ul>`;
   }
-  html += sourceLineHTML({ source: "Ministerial diaries and lobbyist registers",
-    notes: ["From NSW and QLD ministerial diary disclosures and the six lobbyist registers; names must match exactly, so a company using several trading names may be under-counted."] });
+  html += sourceLineHTML({
+    updated: acc.meta?.generated?.slice(0, 10), dateLabel: "OPAX snapshot",
+    source: lobbying.length ? "Search official lobbying registers" : "Ministerial diaries",
+    originals: lobbyingSources(lobbying),
+    notes: [
+      ...(lobbying.length ? [`These links open the registers for the entries shown. Search for ${esc(label)} or a listed firm. The registers may have changed since this snapshot.`] : []),
+      "OPAX matches names after normalising spelling and checking known aliases. A company using several trading names may be under-counted.",
+      ...(meetings.length ? ["Meetings come from NSW and Queensland ministerial diary disclosures."] : []),
+    ] });
   slot.innerHTML = html;
 }
 
 /** Person page "Ministerial diary" for NSW and QLD ministers in access.json.
- *  Bare-surname keys (QLD Hansard speakers) and alias hits only count when the
+ *  Unresolved pages, bare-surname keys and alias hits only count when the
  *  page's chamber matches the diary's jurisdiction, so a namesake in another
  *  parliament never inherits a minister's meetings. */
 async function renderPersonDiary(name, container, chambers) {
@@ -5937,7 +5964,7 @@ async function renderPersonDiary(name, container, chambers) {
   const mkey = acc?.ministers?.[nn] ? nn : acc?.aliases?.[nn];
   const m = mkey ? acc.ministers[mkey] : null;
   const states = (chambers || []).map((c) => String(c).toLowerCase());
-  if (!m || ((m.surname_key || mkey !== nn) && !states.includes(m.jurisdiction))) { slot.remove(); return; }
+  if (!m || ((!m.page || m.surname_key || mkey !== nn) && !states.includes(m.jurisdiction))) { slot.remove(); return; }
   // Only use the preselected donor labels with the diary release they cover.
   const [profile] = await Promise.all([loadProfileMoney(), donorViewReady]);
   if (currentSubjectKey !== key) return;
@@ -5950,7 +5977,8 @@ async function renderPersonDiary(name, container, chambers) {
   };
   const recent = (m.recent || []).map((r) => `
     <li><span class="source-title">${esc(r.org)}</span><span style="color:var(--ink-faint);font-size:0.8125rem"> · ${esc(fmtDate(r.date))}</span>
-      ${r.purpose ? `<p class="snippet" style="margin-top:0.15rem">${esc(r.purpose)}</p>` : ""}</li>`).join("");
+      ${r.purpose ? `<p class="snippet" style="margin-top:0.15rem">${esc(r.purpose)}</p>` : ""}
+      ${safeUrl(r.source_url) ? reportSourceLink({ title: `${r.org}, ${fmtDate(r.date)}` }, r.source_url) : ""}</li>`).join("");
   const scheme = m.jurisdiction === "qld"
     ? `From the Queensland Government's monthly ministerial diary disclosures, published for ${esc(m.name)}.`
     : "From the NSW Cabinet Office's quarterly ministers' diary disclosures. NSW diaries are published by office, so meetings are attributed to the minister holding that office on the date.";
@@ -5964,8 +5992,9 @@ async function renderPersonDiary(name, container, chambers) {
     ${recent ? `<p class="kicker kicker-sub">Recent meetings</p><ul class="subject-list" role="list">${recent}</ul>` : ""}
     ${sourceLineHTML({
       source: m.jurisdiction === "qld" ? "Queensland ministerial diaries" : "NSW ministers' diaries",
-      originals: safeUrl(m.latest_pdf) ? [{ label: "Latest diary (PDF)", href: m.latest_pdf }] : [],
-      notes: [scheme, `Staff, cabinet, departmental and other government meetings are counted but left out of the
+      updated: acc.meta?.generated?.slice(0, 10), dateLabel: "OPAX snapshot",
+      originals: safeUrl(m.latest_pdf) ? [{ label: "Latest diary in this snapshot (PDF)", href: m.latest_pdf }] : [],
+      notes: [scheme, "The publisher may have newer diaries. Individual meetings can appear in earlier files.", `Staff, cabinet, departmental and other government meetings are counted but left out of the
         lists. Organisation names link to a donor's entry where the name matches an AEC donor exactly, otherwise to the record.`],
     })}`;
   slot.dataset.railFigure = (m.meetings_total || 0).toLocaleString();
@@ -10712,7 +10741,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=ea3e75085e"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=6c84c368cf"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }

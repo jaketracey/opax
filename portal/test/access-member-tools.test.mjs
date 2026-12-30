@@ -349,18 +349,42 @@ test('published retrospective registrations keep their explanation beside the re
   }
 });
 
+test('older lobbying snapshots disclose missing details even when filtering a profile', async () => {
+  const entries = Array.from({ length: 11 }, (_, i) => ({ firm: 'Firm ' + i, jurisdiction: 'NSW' }));
+  const query = { register: 'lobbyists', client: 'Example', limit: 8 };
+  const run = (rows, args = {}) => api.callTool({ ...env, asset: async () => ({
+    meta: { generated: '2026-11-11T03:10:50Z' }, ministers: {},
+    donors: { Example: { lobbyists_total: entries.length, lobbyists: rows } },
+  }) }, 'access_registers', { ...query, ...args });
+  const partial = await run(entries.slice(0, 8), { lobbyist: 'Firm 9' });
+  assert.equal(partial.total, 0);
+  assert.equal(partial.counts.exact_count, null);
+  assert.match(partial.notes.join(' '), /8 of 11/);
+  const first = await run(entries), last = await run(entries, { offset: first.next_offset });
+  assert.equal(first.counts.exact_count, 11);
+  assert.doesNotMatch(first.notes.join(' '), /eight recent|8 of 11/);
+  assert.deepEqual([...first.rows, ...last.rows].map(row => row.lobbyist), entries.map(row => row.firm));
+});
+
 test('a Queensland client list does not supply the name or status of a firm', async () => {
   const query = { register: 'lobbyists', client: 'Lion Pty Ltd', limit: 8 };
+  const profile = (await asset('/access.json')).donors[query.client];
+  const complete = profile.lobbyists.length === profile.lobbyists_total;
   const out = await api.callTool(env, 'access_registers', query); cited(out);
-  assert.equal(out.counts.exact_count, null);
-  assert.equal(out.published_totals.entries, 9);
+  assert.equal(out.counts.exact_count, complete ? profile.lobbyists_total : null);
+  assert.equal(out.published_totals.entries, profile.lobbyists_total);
   assert.ok(out.rows.every(r => r.client === query.client));
-  assert.equal(out.published_totals.firms, undefined);
+  assert.equal(out.published_totals.firms, complete
+    ? profile.lobbyists.filter(r => r.jurisdiction !== 'QLD').length : undefined);
   const item = out.rows.find(r => r.evidence_type === 'client_list');
   assert.equal(item.lobbyist, null); assert.equal(item.status, 'unknown'); assert.equal(item.date, null);
   const follow = await api.callTool(env, 'access_registers', item.follow_up);
   assert.equal(follow.rows[0].record_id, item.record_id);
   assert.match(follow.citations[1].text, /client list.*no firm/i);
+  assert.equal(follow.rows[0].source_url, null);
+  assert.deepEqual(follow.rows[0].register_directories, [{
+    label: 'Queensland client list', href: 'https://lobbyists.integrity.qld.gov.au/Lobbying-Register/Search-clients/',
+  }]);
   assert.doesNotMatch(JSON.stringify(out), /unlinked:|registered firms/i);
   const filtered = await api.callTool(env, 'access_registers', { ...query, lobbyist: 'client list' });
   assert.equal(filtered.total, 0);

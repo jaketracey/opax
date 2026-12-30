@@ -23,6 +23,36 @@ export function payPersonIds(pay: { names: Record<string, string>; people: Recor
   return [...ids]
 }
 const previous = (s: string) => new Date(Date.parse(s) - 86400000).toISOString().slice(0, 10)
+
+// The Handbook shortens some titles that are written out in the determinations.
+export function payOfficeKey(title: string): string {
+  return fold(title).replace(/^the /, '')
+    .replace(/^(.*\bspeaker) of the house of representatives$/, '$1')
+    .replace(/^assistant minister parliamentary secretary$/, 'assistant minister')
+    .replace(/^deputy president and chair of committees in the senate$/, 'deputy president of the senate')
+    .replace(/^manager of opposition business in the house of representatives$/, 'manager of opposition business in the house')
+    .replace(/^temporary chair of committees in the senate$/, 'temporary chair of committees')
+}
+
+/** Match whole offices. A portfolio can contain commas, but a House or Senate
+ * leadership followed by a portfolio records two distinct roles. */
+export function holdsPayOffice(query: string, post: string, roles: string[] = []): boolean {
+  if (!query) return false
+  if (payOfficeKey(post) === query) return true
+  if (roles.some(role => payOfficeKey(role) === query)) return true
+  if (query === 'cabinet minister' && post.endsWith('(Cabinet)')) return true
+  if (query === 'shadow cabinet minister' && post.endsWith('(Shadow Cabinet)')) return true
+  return post.split(' + ').some(title => {
+    const pair = /^(Leader of the House|Leader of the Government in the Senate|Manager of Government Business in the Senate), (.+)$/.exec(title)
+    return (pair ? pair.slice(1) : [title]).some(role => {
+      const key = payOfficeKey(role.replace(/ \((?:Shadow )?Cabinet\)$/, ''))
+      if (query === 'assistant minister' || query === 'shadow minister' || query === 'minister')
+        return key === query || key.startsWith(query + ' ')
+      return key === query
+    })
+  })
+}
+
 export function datedPay(pay: PayData, args: Record<string, unknown>): StructuredToolResult {
   const asOf = String(args.as_of ?? ''), year = /^\d{4}$/.test(asOf)
   const since = String(args.since ?? (year ? asOf + '-01-01' : asOf || pay.meta.as_of))
@@ -46,6 +76,12 @@ export function datedPay(pay: PayData, args: Record<string, unknown>): Structure
   const ids = new Set(groups.flat())
   if (ids.size !== requested.length) return limits('Two names refer to the same pay record. Please give distinct parliamentarians for a comparison.')
   const matches = [...ids].map(id => pay.people[id])
+  const officeKey = args.office ? payOfficeKey(String(args.office)) : null
+  // Additional portfolios are observed only on the snapshot day. Never
+  // project them back over the salary spell, even for a continuing minister.
+  const snapshotRoles = officeKey && since === pay.meta.as_of
+    ? new Map(pay.current.map(c => [pay.people[c.id], c.roles])) : null
+  if (officeKey && !snapshotRoles) notes.push('Historical records show the posts used to calculate salary. Other portfolios held at the same time may be absent.')
   const limit = Math.min(15, Math.max(1, Number(args.limit) || Math.max(1, requested.length)))
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i], end = i + 1 < dates.length ? previous(dates[i + 1]) : until
@@ -54,7 +90,7 @@ export function datedPay(pay: PayData, args: Record<string, unknown>): Structure
       const spell = p.spells.find(s => s[0] <= date && (!s[1] || s[1] > date))
       if (!spell || args.party && p.party !== args.party || args.chamber && p.chamber !== args.chamber) return []
       const [, , post, pct, , assumed] = spell
-      if (args.office && !fold(post).includes(fold(String(args.office)))) return []
+      if (officeKey !== null && !holdsPayOffice(officeKey, post, snapshotRoles?.get(p))) return []
       const ending = spell[1] ? previous(spell[1]) : pay.meta.as_of
       const endBase = pay.base.filter(b => b.from <= ending).at(-1)!.amount
       const officeRate = (amount: number) => parliamentaryRate(amount, 'office', pct)

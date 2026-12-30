@@ -61,19 +61,31 @@ const PARTIES: { label: string; pattern: RegExp; members: string[] }[] = [
 ]
 
 // A post a reader might ask the price of, and the office id that prices it.
+// Assistant and shadow treasurers have portfolio titles, not the Treasurer's rate.
+const TREASURY_PORTFOLIO = /\b(?:shadow\s+(?:assistant\s+)?|assistant\s+)treasurer\b/i
+// Keep the whole requested portfolio for comparison with the dated post.
+// Unrecognised titles must not fall back to another minister of the same rank.
+const MINISTRY_PORTFOLIO = /\b(?:shadow\s+)?(?:assistant\s+)?minister\s+(?:for|of|to)\s+[^?]+?(?=['’]s\b|\s+(?:in|on|from|during|between|since|until|earn\w*|make\w*|get\w*|paid|pay|salar(?:y|ies)|remuneration)\b|[?.!]|$)/i
 const POSTS: { pattern: RegExp; office: string | null; label: string }[] = [
   { pattern: /\bdeputy\s+prime\s+minister\b|\bdeputy\s+PM\b/i, office: 'dpm', label: 'Deputy Prime Minister' },
   // "PM" stays case-sensitive: "pm" is a time of day.
   { pattern: /\b[Pp]rime\s+[Mm]inister\b|\bPM\b/, office: 'pm', label: 'Prime Minister' },
+  { pattern: /\bdeputy\s+leader\s+of\s+the\s+opposition\s+in\s+the\s+senate\b/i, office: 'deputy_loto_senate', label: 'Deputy Leader of the Opposition in the Senate' },
+  { pattern: /\bleader\s+of\s+the\s+opposition\s+in\s+the\s+senate\b/i, office: 'loto_senate', label: 'Leader of the Opposition in the Senate' },
+  { pattern: /\bleader\s+of\s+the\s+government\s+in\s+the\s+senate\b/i, office: 'lgs', label: 'Leader of the Government in the Senate' },
+  { pattern: /\bleader\s+of\s+the\s+house\b/i, office: 'loh', label: 'Leader of the House' },
   { pattern: /\bdeputy\s+(?:opposition\s+leader|leader\s+of\s+the\s+opposition)\b/i, office: 'deputy_loto', label: 'Deputy Leader of the Opposition' },
   { pattern: /\bopposition\s+leader\b|\bleader\s+of\s+the\s+opposition\b/i, office: 'loto', label: 'Leader of the Opposition' },
+  { pattern: /\bsecond\s+deputy\s+speaker(?:\s+of\s+the\s+house\s+of\s+representatives)?\b/i, office: 'second_deputy_speaker', label: 'Second Deputy Speaker' },
+  { pattern: /\bdeputy\s+speaker(?:\s+of\s+the\s+house\s+of\s+representatives)?\b/i, office: 'deputy_speaker', label: 'Deputy Speaker' },
+  { pattern: /\bdeputy\s+president\s+of\s+the\s+senate\b/i, office: 'deputy_president', label: 'Deputy President of the Senate' },
   { pattern: /\btreasurer\b/i, office: 'treasurer', label: 'Treasurer' },
   { pattern: /\bshadow\s+cabinet\b/i, office: 'shadow_cabinet', label: 'shadow cabinet minister' },
   { pattern: /\bshadow\s+ministers?\b/i, office: 'shadow_minister', label: 'shadow minister' },
   { pattern: /\bcabinet\s+ministers?\b|\bcabinet\b/i, office: 'cabinet', label: 'Cabinet minister' },
   { pattern: /\bassistant\s+ministers?\b|\bparliamentary\s+secretar(?:y|ies)\b/i, office: 'parlsec', label: 'assistant minister' },
   { pattern: /\bministers?\b/i, office: 'minister', label: 'minister outside Cabinet' },
-  { pattern: /\bspeaker\b/i, office: 'speaker', label: 'Speaker of the House of Representatives' },
+  { pattern: /\bspeaker(?:\s+of\s+the\s+house\s+of\s+representatives)?\b/i, office: 'speaker', label: 'Speaker of the House of Representatives' },
   { pattern: /\bpresident\s+of\s+the\s+senate\b|\bsenate\s+president\b/i, office: 'president', label: 'President of the Senate' },
   { pattern: /\bbackbenchers?\b|\bpoliticians?\b|\bparliamentarians?\b|\bMPs?\b|\bmembers?\s+of\s+parliament\b|\bsenators?\b|\bpollies\b|\bbase\s+salary\b/i, office: null, label: 'parliamentarian' },
 ]
@@ -318,6 +330,7 @@ function ministerAnswer(named:{row:PayRow;title:string},data:PayData) {
 function postAnswer(question: string, data: PayData) {
   const minister=namedMinister(question,data)
   if(minister)return ministerAnswer(minister,data)
+  if (TREASURY_PORTFOLIO.test(question)) return null
   // A named portfolio without a recorded holder cannot be assigned the outer-ministry rate.
   const post = POSTS.find(p => p.pattern.test(question))
   if (!post) return null
@@ -488,6 +501,7 @@ function parliamentSide(rest: string, data: PayData): ParliamentSide | null {
   }
   // "prime ministers pay": the possessive is folded into the word.
   const words = rest.replace(/\b(minister|treasurer|speaker|president|leader|senator|politician|parliamentarian|backbencher)s\b/g, '$1')
+  if (TREASURY_PORTFOLIO.test(words)) return null
   const post = POSTS.find(p => p.pattern.test(words))
   if (!post) return null
   if (!post.office || !data.offices[post.office]) return { label: 'Senator or member with no other post', phrase: 'a federal parliamentarian', salary: step.amount, source: source(false) }
@@ -539,20 +553,34 @@ export async function paidAnswer(input: RecordQuestion, assets: Fetcher, reporte
   const data = await loadPay(assets)
   const period = inferPeriod(question)
   if (period.kind === 'window') input = { ...input, from: undefined, to: undefined, since: period.since, until: period.until }
-  if (period.since || period.until || input.from || input.to || input.since || input.until) {
+  const treasury = TREASURY_PORTFOLIO.exec(question)?.[0]
+  const dated = period.since || period.until || input.from || input.to || input.since || input.until
+  if (dated || treasury && /shadow/i.test(treasury)) {
     const people = peopleNamed(question, data)
-    const result = datedPay(data, { jurisdiction: input.state || 'federal', chamber: input.chamber || (/\bsenat(?:e|ors?)\b/i.test(question) ? 'senate' : /house of representatives/i.test(question) ? 'representatives' : undefined), party: input.party, since: period.since || input.since || (input.from ? `${input.from}-01-01` : data.meta.from), until: period.until || input.until || (input.to ? `${input.to}-12-31` : undefined) || data.meta.as_of,
+    const post = POSTS.find(p => p.office && p.pattern.test(question))
+    const portfolio = MINISTRY_PORTFOLIO.exec(question)?.[0]
+    // A chamber inside an office title does not request a chamber-wide ranking.
+    const rest = post ? question.replace(post.pattern, '') : question
+    const chamber = input.chamber || (/\bsenat(?:e|ors?)\b/i.test(rest) ? 'senate' : /house of representatives/i.test(rest) ? 'representatives' : undefined)
+    const result = datedPay(data, { jurisdiction: input.state || 'federal', chamber, party: input.party,
+      since: dated ? period.since || input.since || (input.from ? `${input.from}-01-01` : data.meta.from) : data.meta.as_of,
+      until: period.until || input.until || (input.to ? `${input.to}-12-31` : data.meta.as_of),
       ...(people.length ? { people: people.map(p => p.name) } : {}), ...(PARTIES.find(p => p.pattern.test(question)) ? { party: PARTIES.find(p => p.pattern.test(question))!.label } : {}),
-      ...(POSTS.find(p => p.office && p.pattern.test(question)) ? { office: POSTS.find(p => p.office && p.pattern.test(question))!.label } : {}),
+      office: portfolio ?? treasury ?? post?.label,
       order: LOWEST.test(question) ? 'asc' : 'desc', limit: Math.max(1, people.length) })
     const b = answerBuilder(data)
+    // Keep machine dates on the structured result. Use the same readable
+    // dates in the displayed claim, its citation span and the source snippet.
+    const readable = (text: string) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, day)
     for (const c of result.citations) {
-      const separator = b.done().answer ? '\n' : '', start = Array.from(b.done().answer + separator).length
-      b.add(separator + c.text)
-      b.cite('Dated salary entitlement', c.url, c.text, 'Parliamentary Library and Parliamentary Handbook', 0, [start, Array.from(b.done().answer).length])
+      const separator = b.done().answer ? '\n\n' : '', start = Array.from(b.done().answer + separator).length
+      const text = result.rows.length ? readable(c.text) : c.text
+      b.add(separator + text)
+      b.cite('Dated salary entitlement', c.url, text, 'Parliamentary Library and Parliamentary Handbook', 0, [start, Array.from(b.done().answer).length])
     }
-    b.add('\n\n' + result.notes.join(' '))
-    b.cite('Coverage of parliamentary pay records', 'https://opax.com.au/methods', result.notes.join(' '), 'OPAX pay record coverage')
+    const coverageNote = readable(result.notes.join(' '))
+    b.add('\n\n' + coverageNote)
+    b.cite('Coverage of parliamentary pay records', 'https://opax.com.au/methods', coverageNote, 'OPAX pay record coverage')
     return { ...b.done(), answer_status: 'calculated', pay_answer: true, coverage: result.coverage, scope: { state: 'federal' } }
   }
   const people = peopleNamed(question, data)

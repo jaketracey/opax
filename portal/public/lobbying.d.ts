@@ -8,3 +8,4 @@ type LobbyingEntry = {
 }
 export function lobbyingEntry(row: Record<string, unknown>, filter?: string): LobbyingEntry
 export function lobbyingText(entry: LobbyingEntry, date: (day: string) => string): string
+export function lobbyingSources(entries: LobbyingEntry[]): { label: string; href: string }[]
