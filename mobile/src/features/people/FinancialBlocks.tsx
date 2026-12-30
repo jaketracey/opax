@@ -169,8 +169,18 @@ export function PayBlock({
   );
 }
 
+// Coverage describes the published series, independent of when a member has entries.
+function expenseYear(year: number, periods?: readonly string[]) {
+  const labels = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].filter((_, i) =>
+    periods?.includes(`${year}Q0${i + 1}`),
+  );
+  return labels.length > 0 && labels.length < 4
+    ? `${year} · ${labels.join(', ')}`
+    : String(year);
+}
+
 /**
- * Expenses (people.md 2.1, money.md 2.15): the claimed total and the yearly
+ * Expenses (people.md 2.1, money.md 2.15): the net total and the yearly
  * average; no benchmark beside the member's figure (the median is in the
  * sheet's notes). Each category opens Expense categories at that category,
  * with the member's own amount.
@@ -203,8 +213,11 @@ export function ExpensesBlock({
           ? {
               title: 'Expenses',
               notes: [
-                `For reference, the median a year across all parliamentarians, ${formatYearRange(e.person.from, e.person.to)}, was ${formatMoney(e.benchmarks.totalMedian)}. Ministers’ and office holders’ claims include travel for that office.`,
-                `IPEA coverage starts in April 2017. This record covers ${e.coverage.from} to ${e.coverage.to}.`,
+                e.person.total > 0 && e.benchmarks.count
+                  ? `The median annual average was ${formatMoney(e.benchmarks.totalMedian)} for ${formatCount(e.benchmarks.count)} parliamentarians with records in ${e.benchmarks.latestYear} starting in ${e.benchmarks.fromCutoff} or earlier. Each average includes all calendar years between the first and last entries.`
+                  : null,
+                'Office holders’ expenses can include travel for that office. Totals include adjustments and repayments.',
+                `IPEA reporting periods run from ${e.coverage.from.replace('Q0', ' Q')} to ${e.coverage.to.replace('Q0', ' Q')}. A service can be reported later than it occurred. The data.gov.au link opens the latest quarter.`,
                 e.note,
                 e.categories
                   ? `Category definitions: ${[
@@ -226,11 +239,13 @@ export function ExpensesBlock({
         <Group>
           <Amount
             amount={e.person.total}
-            line={`claimed ${formatYearRange(e.person.from, e.person.to)}`}
+            line={`${e.person.total <= 0 ? 'Net after adjustments and repayments' : 'Net expenses'} · ${formatYearRange(e.person.from, e.person.to)}`}
             testID={`${id}-total`}
           />
           <View>
-            <ValueRow label="Average a year" value={formatMoney(e.annual)} />
+            {e.person.total > 0 ? (
+              <ValueRow label="Average a year" value={formatMoney(e.annual)} />
+            ) : null}
             <Disclosure
               label="By year"
               value={formatCount(e.person.by_year.length)}
@@ -244,7 +259,7 @@ export function ExpensesBlock({
                     ) : null}
                     <View style={styles.grow}>
                       <ValueRow
-                        label={String(year)}
+                        label={expenseYear(year, e.coverage.periods)}
                         value={formatMoney(amount)}
                       />
                     </View>
@@ -252,32 +267,78 @@ export function ExpensesBlock({
                 ))
               }
             </Disclosure>
-            <Disclosure
-              label="By category"
-              value={formatCount(e.person.by_category.length)}
-              testID={`${id === 'person-expenses' ? 'person' : id}-expense-categories`}
-            >
-              {() =>
-                e.person.by_category.map(([name, amount], i) => (
-                  <ValueRow
-                    key={name}
-                    label={
-                      name === 'Other (1 categories)'
-                        ? 'Other (1 category)'
-                        : name
-                    }
-                    value={formatMoney(amount)}
-                    href={expenseGlossaryRoute({
-                      category: name,
-                      person,
-                      amount,
-                      years: formatYearRange(e.person.from, e.person.to),
-                    })}
-                    testID={`${id === 'person-expenses' ? 'person' : id}-expense-category-${i}`}
-                  />
-                ))
-              }
-            </Disclosure>
+            {e.person.top.length ? (
+              <Disclosure
+                label="Largest positive entries"
+                value={formatCount(e.person.top.length)}
+                testID={`${id}-lines`}
+              >
+                {() => (
+                  <View>
+                    <Text variant="secondary" wordSafe>
+                      These entries are already in the total. An aggregate can
+                      cover several costs. Dates show the service date or
+                      reporting period.
+                    </Text>
+                    {e.person.top.map((row, i) => (
+                      <LinkRow
+                        key={i}
+                        title={row.category}
+                        detail={[
+                          row.description === 'Aggregated Total'
+                            ? 'Aggregate'
+                            : null,
+                          /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+                            ? formatDate(row.date)
+                            : row.date,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        value={formatMoney(row.amount)}
+                        accessory="none"
+                      />
+                    ))}
+                  </View>
+                )}
+              </Disclosure>
+            ) : null}
+            {e.person.by_category.length ? (
+              <Disclosure
+                label="By category"
+                value={formatCount(e.person.by_category.length)}
+                testID={`${id === 'person-expenses' ? 'person' : id}-expense-categories`}
+              >
+                {() => (
+                  <View>
+                    {e.person.by_category.map(([name, amount], i) => (
+                      <ValueRow
+                        key={name}
+                        label={
+                          name === 'Other (1 categories)'
+                            ? 'Other (1 category)'
+                            : name
+                        }
+                        value={formatMoney(amount)}
+                        href={expenseGlossaryRoute({
+                          category: name,
+                          person,
+                          amount,
+                          years: formatYearRange(e.person.from, e.person.to),
+                        })}
+                        testID={`${id === 'person-expenses' ? 'person' : id}-expense-category-${i}`}
+                      />
+                    ))}
+                    {typeof e.person.net_adjustments === 'number' &&
+                    e.person.net_adjustments < 0 ? (
+                      <ValueRow
+                        label="Categories with a negative balance"
+                        value={formatMoney(e.person.net_adjustments)}
+                      />
+                    ) : null}
+                  </View>
+                )}
+              </Disclosure>
+            ) : null}
           </View>
         </Group>
       )}
