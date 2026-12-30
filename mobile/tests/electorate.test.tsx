@@ -1,3 +1,4 @@
+import { openOnWeb, openSource, webPageUrl } from '../src/navigation/external';
 import { formatDate } from '../src/design/format';
 import { SourceAffordance } from '../src/design/source';
 import { withNavigationOptions } from './navigation-options';
@@ -65,6 +66,11 @@ jest.mock('../src/features/follows/AddedSinceGroup', () => ({
     const { View } = jest.requireActual('react-native');
     return <View testID={props.testID} />;
   },
+}));
+jest.mock('../src/navigation/external', () => ({
+  ...jest.requireActual('../src/navigation/external'),
+  openOnWeb: jest.fn(),
+  openSource: jest.fn(),
 }));
 const mockOpenAsk = jest.fn();
 jest.mock('../src/features/ask/open', () => ({
@@ -596,6 +602,43 @@ test('a chosen date shows the members on that date and Back to today', async () 
   )[0]!;
   await act(async () => back.props.onPress());
   expect(text(r)).not.toContain('Member on');
+  await act(async () => r.unmount());
+});
+
+test('NSW state seats open their own result and the official address finder', async () => {
+  load('Sydney', 'nsw');
+  const r = await render(<Electorate />);
+  const guide = r.root.findByProps({ testID: 'electorate-nsw-guide' });
+  expect(guide.props.external).toBe(true);
+  expect(guide.props.title).toContain('Sydney');
+  act(() => guide.props.onPress());
+  expect(openOnWeb).toHaveBeenCalledWith(
+    '/nsw-election-2027/sydney',
+    expect.stringContaining('Sydney'),
+    { preferNative: false },
+  );
+  expect(webPageUrl('/nsw-election-2027/sydney')).toMatch(
+    /\/nsw-election-2027\/sydney$/,
+  );
+  act(() =>
+    r.root.findByProps({ testID: 'electorate-nsw-finder' }).props.onPress(),
+  );
+  expect(openSource).toHaveBeenCalledWith(
+    'https://elections.nsw.gov.au/elections/find-my-electorate',
+    expect.stringContaining('NSW'),
+  );
+  await act(async () =>
+    chooseElectorateDate(seat('Sydney', 'nsw').electorate_id, '2020-05-01'),
+  );
+  expect(has(r, 'electorate-nsw-guide')).toBe(false);
+  await act(async () => r.unmount());
+});
+
+test('the federal seat with the same name never opens the state election guide', async () => {
+  load('Sydney');
+  const r = await render(<Electorate />);
+  expect(has(r, 'electorate-nsw-guide')).toBe(false);
+  expect(has(r, 'electorate-nsw-finder')).toBe(false);
   await act(async () => r.unmount());
 });
 
