@@ -83,6 +83,8 @@ export interface AgencySupplier {
   agency: { id: string; name: string };
   supplier: {
     id: string;
+    registerId: string | null;
+    receiptLinks: string[];
     name: string;
     organisation: boolean;
     total: number;
@@ -190,11 +192,7 @@ export function useAgencySupplier(rid: string | null, agency: string | null) {
           supplier,
           contracts: supplier.organisation
             ? profile.contracts
-                .filter((c) =>
-                  c.supplierId
-                    ? c.supplierId === supplier.id
-                    : c.supplier === supplier.name,
-                )
+                .filter((c) => c.supplierId === supplier.id)
                 .map((c) => ({
                   id: c.id,
                   title: c.title,

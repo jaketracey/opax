@@ -61,6 +61,33 @@ export function donorNodeFor(
   );
 }
 
+/**
+ * On organisation pages, a spelling is not evidence of a register link.
+ * Use only a unique ABN in the relevant register block. For a supplier
+ * require the agency's published link to the same map node as well.
+ */
+export function receiptNodeFor(
+  source:
+    | { kind: 'contracts'; rid: string | null; links: readonly string[] }
+    | { kind: 'grants'; rid: string; jur: 'federal' | 'qld' },
+  graph: MoneyGraph | null = loadedMoneyGraph(),
+): MoneyNode | null {
+  if (!graph || !source.rid || !/^abn:\d{11}$/.test(source.rid)) return null;
+  const matches = graph.nodes.filter((n) => {
+    const block = n[source.kind];
+    return (
+      n.kind === 'donor' &&
+      block?.rid === source.rid &&
+      block?.jur === (source.kind === 'contracts' ? 'contracts' : source.jur)
+    );
+  });
+  if (matches.length !== 1) return null;
+  const match = matches[0]!;
+  return source.kind === 'contracts' && !source.links.includes(match.id)
+    ? null
+    : match;
+}
+
 /** A party node by its id ("party:Labor") or any of its names ("ALP"). */
 export function partyNodeFor(graph: MoneyGraph, value: string) {
   const name = value.startsWith('party:') ? value.slice(6) : value;

@@ -1,3 +1,4 @@
+import { contractTerm, contractReference } from './contracts';
 import { RouteOptions } from '../../navigation/preview';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -269,10 +270,7 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
     () =>
       (profile?.contracts ?? []).filter(
         (contract) =>
-          !supplierFilter ||
-          (contract.supplierId
-            ? contract.supplierId === supplierFilter.id
-            : contract.supplier === supplierFilter.name),
+          !supplierFilter || contract.supplierId === supplierFilter.id,
       ),
     [profile, supplierFilter],
   );
@@ -523,7 +521,13 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
           ) : (
             <MoneyRow
               name={r.supplier}
-              detail={r.title || r.id}
+              detail={[
+                r.title && !contractReference(r.title) ? r.title : '',
+                r.id,
+                contractTerm(r),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
               amount={r.value}
               href={moneyItemHref(
                 { kind: 'contract', agency: profile!.id, id: r.id },

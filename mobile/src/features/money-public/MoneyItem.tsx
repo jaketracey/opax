@@ -39,6 +39,12 @@ import {
   useRefreshDiscColours,
 } from './parts';
 import { privateNote, unnamedRecipient, unnamedSupplier } from './privacy';
+import {
+  contractReference,
+  contractSource,
+  contractTerm,
+  contractRow,
+} from './contracts';
 import { loadRecipientGrant } from './recipient-grant';
 import {
   moneyItemHref,
@@ -430,9 +436,8 @@ async function readMoneyItem(
           data: {
             meta: [
               'Contract',
-              c.start && c.end
-                ? `${short(c.start)} to ${short(c.end)}`
-                : short(c.start || c.published),
+              contractTerm(c) ||
+                (short(c.published) ? `Published ${short(c.published)}` : ''),
             ]
               .filter(Boolean)
               .join(' · '),
@@ -447,7 +452,13 @@ async function readMoneyItem(
                 value: profile.name,
                 href: agencyRoute(profile.id, profile.name),
               },
-              { label: 'Purpose', value: c.title, long: true },
+              {
+                label: contractReference(c.title)
+                  ? 'Agency reference'
+                  : 'Purpose',
+                value: c.title,
+                long: true,
+              },
               { label: 'Procurement', value: procurement(c.method) },
               { label: 'Published', value: short(c.published) },
               { label: 'Starts', value: short(c.start) },
@@ -455,12 +466,7 @@ async function readMoneyItem(
               { label: 'Register ID', value: c.id },
             ]),
             children: [],
-            originals: [
-              {
-                label: `AusTender register · ${c.id}`,
-                url: c.url ?? 'https://www.tenders.gov.au/',
-              },
-            ],
+            originals: [contractSource(c)],
             onward: [
               ...(organisation && supplier && from !== supplier.id
                 ? [
@@ -503,8 +509,7 @@ async function readMoneyItem(
             .sort((a, b) => b.value - a.value)
             .map((c) => ({
               key: c.id,
-              name: c.title || c.id,
-              detail: [short(c.start), c.id].filter(Boolean).join(' · '),
+              ...contractRow(c),
               amount: c.value,
               href: moneyItemHref(
                 { kind: 'contract', agency: profile.id, id: c.id },

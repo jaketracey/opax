@@ -18,7 +18,7 @@ import {
 import { symbols } from '../src/design/symbols';
 import { decodeMoneyGraph } from '../src/features/money/data';
 import {
-  donorNodeFor,
+  receiptNodeFor,
   forgetMoneyGraphs,
   rememberMoneyGraph,
 } from '../src/features/money/lookup';
@@ -621,6 +621,7 @@ test('a supplier through its agency: contract rows push money-item without "Open
     .findAllByType(MoneyRow)
     .filter((x) => /^money-record-contract-\d+$/.test(x.props.testID));
   expect(rows.length).toBeGreaterThan(0);
+  expect(rows[0]!.props.detail).toContain('14 Jun 2034');
   expect(rows[0]!.props.href).toEqual(
     expect.objectContaining({
       pathname: '/money-item',
@@ -643,17 +644,50 @@ test('a supplier through its agency: contract rows push money-item without "Open
   await act(async () => r.unmount());
 }, 30000);
 
-test('a recipient that also donates opens the donor’s own money record', async () => {
+test('a register link requires a unique matching ABN, source and jurisdiction, even for identical names', () => {
+  const graph = decodeMoneyGraph(pinned('/graph/money.json'));
+  const donor = graph.nodes.find(
+    (n) => n.kind === 'donor' && n.contracts?.rid?.startsWith('abn:'),
+  )!;
+  const rid = donor.contracts!.rid!;
+  const only = { ...graph, nodes: [donor] };
+  const subject = { kind: 'contracts' as const, rid, links: [donor.id] };
+  expect(receiptNodeFor(subject, only)).toBe(donor);
+  expect(receiptNodeFor({ ...subject, links: [] }, only)).toBeNull();
+  expect(
+    receiptNodeFor({ ...subject, rid: 'abn:00000000001' }, only),
+  ).toBeNull();
+  expect(receiptNodeFor({ ...subject, rid: 'name:example' }, only)).toBeNull();
+  expect(
+    receiptNodeFor(subject, {
+      ...graph,
+      nodes: [donor, { ...donor, id: 'second' }],
+    }),
+  ).toBeNull();
+  const grant = graph.nodes.find(
+    (n) => n.kind === 'donor' && n.grants?.rid?.startsWith('abn:'),
+  )!;
+  expect(
+    receiptNodeFor(
+      { kind: 'grants', rid: grant.grants!.rid!, jur: 'qld' },
+      graph,
+    ),
+  ).toBeNull();
+});
+test('a grant recipient opens its linked political receipt record', async () => {
   const graph = decodeMoneyGraph(pinned('/graph/money.json'));
   const index = pinned('/graph/grants.federal.json') as {
     recipients: { id: string; n: string; k: string; c: number }[];
   };
   const recipient = index.recipients.find((x) =>
-    donorNodeFor({ rid: x.id, name: x.n }, graph),
+    receiptNodeFor({ kind: 'grants', rid: x.id, jur: 'federal' }, graph),
   )!;
   expect(recipient).toBeDefined();
   rememberMoneyGraph('federal', graph);
-  const donor = donorNodeFor({ rid: recipient.id, name: recipient.n }, graph)!;
+  const donor = receiptNodeFor(
+    { kind: 'grants', rid: recipient.id, jur: 'federal' },
+    graph,
+  )!;
   const r = await render({ rid: recipient.id, jur: 'federal' });
   const row = r.root
     .findAllByType(LinkRow)

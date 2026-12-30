@@ -29,7 +29,6 @@ import { catalogs } from '../../api/runtime';
 import { copy } from '../../design/copy';
 import {
   counted,
-  formatDate,
   formatMoney,
   formatMoneyCompact,
   moneyAccessibilityLabel,
@@ -76,7 +75,8 @@ import type {
   PublicMoneyBlock,
 } from './data';
 import { useMoneyRecord } from './hooks';
-import { donorNodeFor, partyNodeFor } from './lookup';
+import { contractRow } from '../money-public/contracts';
+import { donorNodeFor, receiptNodeFor, partyNodeFor } from './lookup';
 import { moneyPageMenu } from './menu';
 import {
   notFound,
@@ -1231,7 +1231,7 @@ function RecipientBody({
   refreshing: boolean;
   refresh: () => void;
 }) {
-  const donor = donorNodeFor({ rid: recipient.id, name: recipient.name });
+  const donor = receiptNodeFor({ kind: 'grants', rid: recipient.id, jur });
   const cells = recipient.byYear.filter(([, value]) => value > 0);
   const range = cells.length
     ? cells.length === 1
@@ -1263,7 +1263,7 @@ function RecipientBody({
     >
       <Title
         meta={[
-          donor ? 'Grant recipient and donor' : 'Grant recipient',
+          'Grant recipient',
           abn
             ? `ABN ${abn.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4')}`
             : null,
@@ -1320,7 +1320,7 @@ function RecipientBody({
         {donor ? (
           <LinkRow
             title={donor.label}
-            detail="Donor on the money map"
+            detail="Linked political receipts on the money map"
             href={moneyRecordRoute({ node: donor.id }, donor.label)}
             testID="money-record-donor"
           />
@@ -1396,7 +1396,11 @@ function SupplierBody({
   refresh: () => void;
 }) {
   const { supplier, agency, contracts } = found;
-  const donor = donorNodeFor({ name: supplier.name });
+  const donor = receiptNodeFor({
+    kind: 'contracts',
+    rid: supplier.registerId,
+    links: supplier.receiptLinks,
+  });
   const starts = contracts
     .map((c) => Number(c.start.slice(0, 4)))
     .filter((y) => Number.isInteger(y) && y > 1900);
@@ -1415,10 +1419,7 @@ function SupplierBody({
       refreshing={refreshing}
       onRefresh={refresh}
     >
-      <Title
-        meta={donor ? 'Government supplier and donor' : 'Government supplier'}
-        name={supplier.name}
-      />
+      <Title meta="Government supplier" name={supplier.name} />
       {donor ? (
         <Text wordSafe variant="footnote" testID="money-record-both-caveat">
           {bothRegistersCaveat}
@@ -1450,15 +1451,7 @@ function SupplierBody({
             {contracts.map((contract, index) => (
               <MoneyRow
                 key={contract.id}
-                name={contract.title || contract.id}
-                detail={[
-                  contract.start
-                    ? `from ${formatDate(contract.start, 'short')}`
-                    : null,
-                  contract.id,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {...contractRow(contract)}
                 amount={contract.value}
                 href={moneyItemRoute(
                   {
@@ -1493,7 +1486,7 @@ function SupplierBody({
         {donor ? (
           <LinkRow
             title={donor.label}
-            detail="Donor on the money map"
+            detail="Linked political receipts on the money map"
             href={moneyRecordRoute({ node: donor.id }, donor.label)}
             testID="money-record-donor"
           />
