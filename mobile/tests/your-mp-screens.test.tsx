@@ -748,7 +748,7 @@ test('missing register ties do not refer to an existing file; expense copy uses 
     .mock.calls.at(-1)![0] as { params: { key: string } };
   expect(
     sheetPayload(sourceParams.key, 'source')?.details.notes?.join(' '),
-  ).toContain('For reference, the median a year across all parliamentarians');
+  ).toContain('The median annual average was');
   await act(async () => a.unmount());
 });
 
@@ -1649,4 +1649,102 @@ test('sharing or copying a Lately original sends opax_share as an "other" record
     copy.mockRestore();
     await act(async () => r.unmount());
   }
+});
+
+test.each([0, -5239])(
+  'expense net %i keeps credits separate from amounts claimed',
+  async (total) => {
+    const identity = c.joinPerson(
+      'anthony-albanese',
+      slugs,
+      roster,
+      people,
+      manifest,
+    );
+    const profile = c.profileFor(identity.canonicalPersonId!, catalogs);
+    const e = profile.blocks.expenses.data!;
+    e.person = {
+      ...e.person,
+      total,
+      by_category: [],
+      from: 2017,
+      to: 2018,
+      by_year: [
+        [2017, total - 341],
+        [2018, 341],
+      ],
+      top: [
+        {
+          date: 'Jan-Mar 2018',
+          category: 'Office Facilities',
+          amount: 341,
+          description: 'Aggregated Total',
+        },
+      ],
+    };
+    mock.person.mockResolvedValue(result(identity));
+    mock.profileFor.mockResolvedValue(profile);
+    const a = await render(<Person />);
+    expect(text(a)).toContain('Net after adjustments and repayments');
+    expect(text(a)).not.toContain('Average a year');
+    expect(text(a)).not.toContain('By category');
+    await act(async () =>
+      pressable(a, 'person-expenses-lines').props.onPress(),
+    );
+    expect(text(a)).toContain('Office Facilities');
+    expect(text(a)).toContain('Aggregate');
+    expect(text(a)).toContain('$341');
+    await act(async () => a.unmount());
+  },
+);
+test('expense years follow held quarters and category totals explain repayments', async () => {
+  const identity = c.joinPerson(
+    'anthony-albanese',
+    slugs,
+    roster,
+    people,
+    manifest,
+  );
+  const raw = catalogs.expenses!;
+  const expenses = c.decodeExpenses({
+    ...raw,
+    meta: {
+      ...raw.meta,
+      reporting_periods: [
+        '2025Q01',
+        '2025Q02',
+        '2025Q03',
+        '2025Q04',
+        '2026Q01',
+        '2026Q03',
+      ],
+    },
+  });
+  const profile = c.profileFor(identity.canonicalPersonId!, {
+    ...catalogs,
+    expenses,
+  });
+  const e = profile.blocks.expenses.data!;
+  e.person = {
+    ...e.person,
+    by_year: [
+      [2025, 211],
+      [2026, 222],
+    ],
+    top: [],
+    net_adjustments: -12,
+  };
+  mock.person.mockResolvedValue(result(identity));
+  mock.profileFor.mockResolvedValue(profile);
+  const a = await render(<Person />);
+  await act(async () => pressable(a, 'person-expense-years').props.onPress());
+  expect(text(a)).toContain('2026 · Jan–Mar, Jul–Sep');
+  expect(text(a)).not.toContain('2025 · Jan–Mar');
+  expect(text(a)).not.toContain('Largest positive entries');
+  await act(async () =>
+    pressable(a, 'person-expense-categories').props.onPress(),
+  );
+  expect(text(a)).toContain('Categories with a negative balance');
+  expect(text(a)).toContain('-$12');
+  await act(async () => a.unmount());
 });

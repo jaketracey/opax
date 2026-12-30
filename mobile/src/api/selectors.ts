@@ -598,6 +598,7 @@ function profileBlocks<Id extends PersonId | null>(
           coverage: {
             from: catalogs.expenses.meta.from,
             to: catalogs.expenses.meta.to,
+            periods: catalogs.expenses.meta.reporting_periods,
           },
           note: 'First and last calendar years can be partial. IPEA corrects prior quarters; treat totals as indicative.',
         }

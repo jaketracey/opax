@@ -832,6 +832,7 @@ const expensePerson = shape({
   from: count,
   to: count,
   by_category: array(categoryAmount),
+  net_adjustments: optional(number),
   by_year: array(yearAmount),
   top: array(
     shape({
@@ -852,6 +853,7 @@ export const decodeExpenses = shape({
     from: matching(/^\d{4}Q0[1-4]$/),
     to: matching(/^\d{4}Q0[1-4]$/),
     quarters: count,
+    reporting_periods: optional(array(matching(/^\d{4}Q0[1-4]$/))),
     rows: count,
     unlinked: shape({ names: count, amount: number }),
   }),
