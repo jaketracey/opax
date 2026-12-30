@@ -20,7 +20,7 @@ dependencies = [
     "aiohttp>=3.13.3",
     # Tabular sources
     "pandas>=2.3.3",
-    "pyarrow>=21.0.0",
+    "pyarrow>=26.0.1",
     "datasets>=4.8.4",
     "xlrd>=2.0.2",  # VEC candidate reports use the legacy XLS format
     # Classification helpers (donations, interests)
