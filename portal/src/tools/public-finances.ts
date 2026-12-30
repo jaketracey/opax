@@ -7,6 +7,7 @@ import { cleanTitle, clearedTaxExpenditures } from '../tax-expenditures'
 import { clearedGovernmentFinance } from '../government-finance'
 import { clearedGovernmentFunctions } from '../government-finance-functions'
 import { clearedAdvertising } from '../gov-advertising'
+import { advertisingTitle } from '../../public/register-tables.js'
 import { clip, fold, siteUrl } from './record-common'
 import { ASK_CHAMBERS } from '../ask-chamber'
 import { boundedValue, fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
@@ -81,6 +82,12 @@ function summary(r: RecordRow, dataset: Dataset): string {
   const stockDate = dataset === 'government_finance' && r.as_of ? `as at ${r.as_of}` : null
   const column = dataset === 'sa_budget' && r.status_as_published && fold(r.status_as_published) !== basis ? `${basis} (${r.status_as_published})` : basis
   const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), stockDate, r.period, r.vintage, release, report, column, r.basis].filter(v => v != null && v !== '')
+  if (dataset === 'advertising' && r.record_kind === 'campaign cost') {
+    if (r.campaign_period) dimensions.push(`campaign period ${r.campaign_period}`)
+    if (r.period_note) dimensions.push(`report note “${r.period_note}”`)
+    if (r.period_warning) dimensions.push(`OPAX date check — ${String(r.period_warning).replace(/\.$/, '')}`)
+    if (String(r.source_value).endsWith('(print costs included)')) dimensions.push('print costs included')
+  }
   const locator = r.source_locator ?? r.locator ?? (r.sheet && r.cell ? `${r.sheet}!${r.cell}` : r.pdf_page ? `PDF page ${r.pdf_page}, ${r.table_id}` : '')
   return clip(`${String(label).replace(/_/g, ' ')}: ${money}. ${dimensions.join('; ')}${locator ? '. Source: ' + locator : ''}.`, 1200)
 }
@@ -135,9 +142,10 @@ export const tool: ToolDefinition = {
     if (!/^v\d{8,14}$/.test(version)) throw new Error('Register snapshot unavailable')
     const budgetRows = !documents && (dataset === 'federal_budget' || dataset === 'sa_budget')
     const taxRows = dataset === 'tax_expenditures'
-    // A bare budget or Treasury year refers to the measured period. A release identifier
+    // For budgets, Treasury, ABS and advertising, a bare year refers to the measured period. A release identifier
     // such as 2025-26-fbo remains searchable across its entire history.
-    const period = (budgetRows || taxRows) && typeof args.query === 'string' ? /\b(?:FY\s*)?(\d{4})[-–/](\d{2})\b(?!-\w)/i.exec(args.query) : null
+    const adTitle = dataset === 'advertising' ? advertisingTitle(all, args.query) : null
+    const period = !adTitle && (budgetRows || taxRows || dataset === 'government_finance' || dataset === 'advertising') && typeof args.query === 'string' ? /\b(?:FY\s*)?(\d{4})[-–/](\d{2})\b(?!-\w)/i.exec(args.query) : null
     const queryYear = period ? `${period[1]}-${period[2]}` : undefined
     const financialYear = args.financial_year ?? queryYear
     const query = period && financialYear === queryYear ? String(args.query).replace(period[0], '').trim() : args.query
@@ -148,6 +156,7 @@ export const tool: ToolDefinition = {
       ? [...new Set(all.map(r => r.metric))].filter(metric => terms.includes(fold(metric).replace(/_/g, ' '))) : []
     const matchesTreasury = taxRows ? treasuryFilter(terms) : null
     const matchesQuery = (r: RecordRow) => {
+      if (adTitle) return r.campaign === adTitle || r.table_heading === adTitle
       if (namedMetrics.length === 1 && r.metric !== namedMetrics[0]) return false
       if (matchesTreasury && !matchesTreasury(r)) return false
       const values = fields.map(k => r[k])

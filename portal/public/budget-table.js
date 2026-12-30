@@ -3,9 +3,9 @@ export const aggregateConfig = {
   id:'budget-aggregates', caption:'Headline fiscal aggregates across releases', pageType:'budget', urlKey:'fiscal', pageSize:10,
   columnsVisible:['metric','release','status','amount','citation','licence'],
   columns:[
-    {key:'metric',label:'Aggregate',type:'category',primary:true,facet:'multi'},
-    {key:'release',label:'Release',type:'text'},
-    {key:'status',label:'Basis',type:'category',facet:'chips'},
+    {key:'metric',label:'Aggregate',type:'category',primary:true,facet:'multi',hideWhenConstant:false},
+    {key:'release',label:'Release',type:'text',facet:'multi'},
+    {key:'status',label:'Basis',type:'category',facet:'chips',hideWhenConstant:false},
     {key:'amount',label:'Amount (AUD)',type:'money',format:'exact',align:'end'},
     {key:'citation',label:'Paper and table',type:'text'},
     {key:'licence',label:'Licence',type:'text'},

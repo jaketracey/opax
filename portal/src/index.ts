@@ -5377,6 +5377,7 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
       : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e, !!result)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
     : e.representatives.length
     ? `${named(e.representatives)}.${e.representation_as_of ? ' Parliamentary roster as at ' + longDate(e.representation_as_of) + '.' : ''}`
+    : e.status === 'historical' ? 'Historical electorate. See the representation history.'
     : 'No verified representative for this electorate yet.'
   const house = chamberLabel(e.chamber)
   const elected = result ? declarationText(result) : ''

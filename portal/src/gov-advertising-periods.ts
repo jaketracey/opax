@@ -10,6 +10,7 @@ interface CampaignSource {
   campaign_period?: string; period_note?: string; record_kind?: string
 }
 interface PeriodEvidence {
+  period_warning?: string
   period_source_snapshot?: string
   period_source_sha256?: string
 }
@@ -66,6 +67,24 @@ const corrections: Record<string, { hash: string; before: string; period?: strin
 }
 
 export function correctedCampaign<T extends CampaignSource>(row: T): T & PeriodEvidence {
+  // Two 2018–19 exhibits cite a year that predates their start.
+  // A third table immediately follows an empty Duration heading. Keep these
+  // checks separate from the publisher's own dates and footnotes.
+  if (row.record_kind === 'campaign cost') {
+    if (row.table_id === 'vic-cb4208a9f633451e:t15' && row.campaign_period === '' &&
+        row.table_sha256 === '1c899a9e020e07a8ca6f30a5b025bb42791b03b8a7990ee47a43d51e9b1114fc' &&
+        row.sha256 === 'f1677e9fef87d58e4205028c90d7f88d8534a88ffab0421d9c29a514d6d07dbf')
+      return { ...row, period_warning: 'The report leaves the duration blank.' }
+    if (row.sha256 === 'c856f29ef99c89f5b5f33ea847273a30c7f71c9230a68badef3ef8a10c6cad48' &&
+        row.period_note === '* Campaign spanned the 2017–18 and 2018–19 financial years.' &&
+        ((row.table_id === 'vic-5a65d4808e4453a0:t4' &&
+          row.table_sha256 === '98d5f8e483754dfaf2ffc054e1d62206137a92ed5b89137042ce5e7a96415f37' &&
+          row.campaign_period === 'March 2019 - ongoing*') ||
+         (row.table_id === 'vic-5a65d4808e4453a0:t8' &&
+          row.table_sha256 === '1fd8fa913c7fc1dc48bfa3597ce54e166acbf8f886027ce938cdc86b52571845' &&
+          row.campaign_period === '24 May 2019 – 13 October 2019*')))
+      return { ...row, period_warning: '2017–18 ended before the listed start date.' }
+  }
   if (row.record_kind !== 'campaign cost' || !row.table_id ||
       row.source_url !== 'https://www.vic.gov.au/victorian-government-advertising-report--2017-18-campaign-activity-summary' ||
       row.snapshot !== '2026-10-18T21:20:12.860292+00:00' ||

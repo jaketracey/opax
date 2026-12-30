@@ -194,11 +194,11 @@ div.hub-coverage { margin-top: var(--space-group); }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   margin: var(--space-block) 0; padding: 0; list-style: none;
 }
-.nsw-dates li { border-top: 3px solid var(--divider-default); padding-top: var(--space-row); }
+.nsw-dates li { overflow-wrap: anywhere; border-top: 3px solid var(--divider-default); padding-top: var(--space-row); }
 .nsw-dates li:last-child { border-color: var(--bronze-ink); }
 .nsw-dates time { font: var(--type-heading); display: block; margin-bottom: var(--space-tight); }
 .nsw-seats { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
-.nsw-seats a { display: block; font: var(--type-strong); padding: var(--space-row) 0; border-top: 1px solid var(--divider-subtle); }
+.nsw-seats a { overflow-wrap: anywhere; display: block; font: var(--type-strong); padding: var(--space-row) 0; border-top: 1px solid var(--divider-subtle); }
 .nsw-seats span, .nsw-votes span { display: block; color: var(--ink-soft); font: var(--type-metadata); }
 .nsw-votes { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .nsw-votes caption { font: var(--type-subheading); text-align: left; padding-block: var(--space-block); }
@@ -208,6 +208,21 @@ div.hub-coverage { margin-top: var(--space-group); }
 .nsw-votes meter::-webkit-meter-optimum-value { background: var(--bronze-ink); }
 .nsw-votes meter::-moz-meter-bar { background: var(--bronze-ink); }
 .nsw-votes meter { width: 9rem; margin-right: var(--space-row); }
+/* Keep each candidate next to their figures when the columns no longer fit. */
+.nsw-count { container-type: inline-size; }
+.nsw-votes td span { display: none; }
+@container (max-width: 22rem) {
+  .nsw-votes, .nsw-votes caption, .nsw-votes tbody { display: block; }
+  .nsw-votes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nsw-votes tbody tr { display: flex; flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid var(--divider-subtle); padding-block: var(--space-block); gap: var(--space-tight); }
+  .nsw-votes tbody :is(th, td) { border: 0; padding: 0; }
+  .nsw-votes tbody th { flex-basis: 100%; }
+  .nsw-votes td:first-of-type { text-align: left; }
+  .nsw-votes td span { display: inline; }
+  .nsw-votes meter { display: none; }
+  .nsw-votes caption { overflow-wrap: anywhere; }
+}
+
 @media (max-width: 42rem) {
   .nsw-votes meter { display: none; }
   .nsw-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }

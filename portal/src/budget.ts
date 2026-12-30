@@ -15,6 +15,13 @@ const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 const names:Record<string,string>={receipts:'Receipts',payments:'Payments',underlying_cash_balance:'Underlying cash balance',net_debt:'Net debt'}
 const yearLabel=(y:string)=>y.replace('-','–')
 const releaseLabel=(r:{vintage?:string;paper?:string;kind?:string;release_year?:string;year?:string;release:string})=>`${r.vintage==='FBO'||r.kind==='fbo'?'Final Budget Outcome':r.paper?.startsWith('MYEFO')||r.kind==='myefo'?'MYEFO':'Budget'} ${yearLabel(r.release_year||r.year||r.release.slice(0,7))}${r.release.includes('october')?' (October)':r.release.includes('march')?' (March)':''}`
+const aggregateRelease=(r:Aggregate)=>releaseLabel(r)+(r.vintage.endsWith('comparison')?' · '+r.vintage:'')
+// A MYEFO can contain its own estimate and a comparison for the same year.
+// Use the table's full release label so the two links select different rows.
+export function budgetAggregateHref(r:Aggregate){
+  const filters=serializeQuery({filters:{metric:[names[r.metric]],release:[aggregateRelease(r)]}},aggregateConfig.urlKey)
+  return `/budget?year=${r.fiscal_year}&metric=${r.metric}&${filters}#budget-vintages`
+}
 const CC=['https://creativecommons.org/licenses/by/4.0/','https://creativecommons.org/licenses/by/3.0/au/']
 const sourceURL=(url:string)=>/^https:\/\/(?:archive\.budget\.gov\.au|budget\.gov\.au|treasury\.gov\.au)\//.test(url)
 const billions=(r:Aggregate)=>r.value/(r.unit==='AUD million'?1000:1)
@@ -83,7 +90,7 @@ export async function budgetPage(url:URL,read:Read,block:Block) {
     const r=candidates[0]
     return `<article><h3>${name}</h3>${r?`<p class="budget-amount">${amount(r)}<span> billion</span></p><p>${esc(r.status[0].toUpperCase()+r.status.slice(1))} · ${esc(releaseLabel(r))}</p>${receipt(r)}`:'<p>No figure for this year yet.</p>'}</article>`
   }).join('')
-  const tableRows:Row[]=selected.map((r,i)=>({id:String(i),metric:names[r.metric],release:`${releaseLabel(r)}${r.vintage.endsWith('comparison')?' · '+r.vintage:''}`,status:r.status,amount:budgetDollars(r.value,r.unit),citation:citation(r),source_url:`${r.source_url}#page=${r.pdf_page}`,licence:r.licence,licence_url:r.licence_url,fiscal_year:r.fiscal_year,snapshot:r.snapshot,sha256:r.sha256,table_id:r.table_id}))
+  const tableRows:Row[]=selected.map((r,i)=>({id:String(i),metric:names[r.metric],release:aggregateRelease(r),status:r.status,amount:budgetDollars(r.value,r.unit),citation:citation(r),source_url:`${r.source_url}#page=${r.pdf_page}`,licence:r.licence,licence_url:r.licence_url,fiscal_year:r.fiscal_year,snapshot:r.snapshot,sha256:r.sha256,table_id:r.table_id}))
   const config={...aggregateConfig,rows:tableRows}
   const table=dataTableHTML(config,applyQuery(tableRows,config,parseQuery(url.searchParams,'fiscal')),url)
   const sources=sourceLineHTML({updated:h.generated_at,source:'Commonwealth of Australia · Treasury and Budget papers',originals:[{href:'https://budget.gov.au/',label:'Current Budget'},{href:'https://archive.budget.gov.au/',label:'Budget archive'}],notes:[esc(h.attribution),'Coat of Arms, third-party content and material otherwise stated are excluded. Original units, release vintages and suppressed measure markers are retained.'],licence:'<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and <a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a>; each figure shows its document grant.'})

@@ -1,4 +1,4 @@
-import {applyQuery, dataTableHTML, guardTableURL, mountDataTable, parseQuery} from './datatable.js?v=2a219666cf';
+import {applyQuery, dataTableHTML, guardTableURL, mountDataTable, parseQuery} from './datatable.js?v=a72805bf43';
 import {donorDisclosure, financialYear, receiptFigures, receiptScopeLabel} from './donor-disclosure.js?v=2fc9bfa365';
 import {interestHolder} from './interest-holder.js';
 
@@ -27,15 +27,40 @@ export function instrumentTableConfig() {
     primaryLink:row=>/^([CF]\d{4}[A-Z]\d{5})$/.test(String(row.id)) ? `/instrument/${row.id}` : null};
 }
 
+// Both campaign titles and annual table headings can name a different year
+// from the spending being reported. Keep exact catalogue links intact.
+const advertisingText = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/[–/]/g,'-');
+export function advertisingTitle(rows,query) {
+  const text = advertisingText(query);
+  if (!/\b\d{4}-\d{2}\b/.test(text)) return null;
+  return rows.find(row=>advertisingText(row.campaign)===text)?.campaign
+    ?? rows.find(row=>advertisingText(row.table_heading)===text)?.table_heading ?? null;
+}
+function advertisingSearch(rows,search) {
+  const period = /\b(?:fy\s*)?(\d{4})[-–/](\d{2})\b(?!-\w)/.exec(search);
+  if (!period) return null;
+  const title = advertisingTitle(rows,search);
+  if (title) return row=>row.campaign===title || row.table_heading===title;
+  const year = period[1]+'-'+period[2];
+  const words = advertisingText(search.replace(period[0],' ')).split(/\s+/).filter(Boolean);
+  return row=>{
+    if (row.financial_year!==year) return false;
+    const text = advertisingText([row.campaign,row.entity,row.category,row.record_kind,row.media_type,
+      row.table_heading,row.source_value,row.campaign_period,row.period_note,row.basis].join(' '));
+    return words.every(word=>text.includes(word));
+  };
+}
+
 /** Only licence-cleared campaign facts reach this shared register adapter. */
 export function govAdvertisingTableConfig(rows) {
   if(rows.some(row=>row.jurisdiction==='VIC'))return {id:'gov-advertising-table',caption:'Published advertising expenditure cells (overlapping table scopes)',pageType:'gov-advertising',urlKey:'advertising',pageSize:25,rows,defaultSort:{key:'financial_year',dir:'desc'},export:{filename:'government-advertising.csv'},
-    columnsVisible:['campaign','category','financial_year','entity','total','source_display','record_kind','campaign_period','period_note','basis','source_locator','licence'],phone:false,
+    searchPredicate:search=>advertisingSearch(rows,search),
+    columnsVisible:['campaign','category','financial_year','entity','total','source_display','record_kind','campaign_period','period_note','period_warning','basis','source_locator','licence'],phone:false,
     columns:[{key:'campaign',label:'Campaign examples / category',type:'text',primary:true},{key:'financial_year',label:'Financial year',type:'category',sortable:true,facet:'multi',hideWhenConstant:false},
       {key:'entity',label:'Department / agency',type:'category',facet:'multi',href:row=>/^\/subject\/agency\/a-[a-f0-9]{20}$/.test(row.agency_href||'')?row.agency_href:null},
       {key:'total',label:'Reported expenditure (AUD)',type:'money'},
       ...['record_kind','media_type','jurisdiction','report_year'].map(key=>({key,label:{record_kind:'Type',media_type:'Media channel',jurisdiction:'Jurisdiction',report_year:'Source report year'}[key],type:'category',facet:'multi'})),
-      ...['category','basis','measure','source_display','source_value','unit','table_heading','campaign_period','period_note','period_source_snapshot','period_source_sha256','source_locator','snapshot','licence','attribution','sha256','table_sha256','source_url','licence_url'].map(key=>({key,label:{table_heading:'Source table heading',source_display:'Published amount / unit',category:'Cost category',campaign_period:'Campaign period as published',period_note:'Reporting period note',period_source_snapshot:'Period correction snapshot',period_source_sha256:'Period correction SHA-256',basis:'GST basis',measure:'Published scope',source_value:'Published amount',unit:'Source unit',source_locator:'Original source / table',snapshot:'Source snapshot',licence:'Licence',attribution:'Attribution',sha256:'Document SHA-256',table_sha256:'Table SHA-256',source_url:'Source URL',licence_url:'Licence URL'}[key],type:key==='snapshot'?'date':'text',...(['source_locator','licence'].includes(key)?{href:row=>href(row[key==='licence'?'licence_url':'source_url'])}:{})})),
+      ...['category','basis','measure','source_display','source_value','unit','table_heading','campaign_period','period_note','period_warning','period_source_snapshot','period_source_sha256','source_locator','snapshot','licence','attribution','sha256','table_sha256','source_url','licence_url'].map(key=>({key,label:{table_heading:'Source table heading',source_display:'Published amount / unit',category:'Cost category',campaign_period:'Campaign period as published',period_note:'Reporting period note',period_warning:'OPAX date check',period_source_snapshot:'Period correction snapshot',period_source_sha256:'Period correction SHA-256',basis:'GST basis',measure:'Published scope',source_value:'Published amount',unit:'Source unit',source_locator:'Original source / table',snapshot:'Source snapshot',licence:'Licence',attribution:'Attribution',sha256:'Document SHA-256',table_sha256:'Table SHA-256',source_url:'Source URL',licence_url:'Licence URL'}[key],type:key==='snapshot'?'date':'text',...(['source_locator','licence'].includes(key)?{href:row=>href(row[key==='licence'?'licence_url':'source_url'])}:{})})),
       ...(rows.some(r=>r.supplier)?[{key:'supplier',label:'Supplier',type:'text'}]:[])],primaryLink:()=>null};
   const categoryColumns = ['media','campaign_development','gst','other'].filter(key=>rows.some(row=>row[key]!=null));
   return {id:'gov-advertising-table',caption:'Reported campaign expenditure',pageType:'gov-advertising',urlKey:'advertising',pageSize:25,rows,phone:false,
@@ -279,12 +304,24 @@ function hydrateFinanceFilters(script) {
   refresh();
 }
 
+// Every ABS row carries the release year, including earlier observations.
+// Match a typed financial year against the reference year in both tables.
+function financeYearSearch(search) {
+  const period = /(?:^|\s)(?:fy\s*)?(\d{4})[-–/](\d{2})(?=\s|$)/.exec(search);
+  if (!period) return null;
+  const year = period[1]+'-'+period[2];
+  const terms = search.split(period[0]).map(term=>term.trim()).filter(Boolean);
+  return row=>row.reference_year===year && terms.every(term=>
+    Object.values(row).some(value=>String(value ?? '').normalize('NFKC').toLowerCase().includes(term)));
+}
+
 export function governmentFinanceTableConfig(rows) {
   return {id:'government-finance-table',caption:'ABS published annual figures',pageType:'government-finance',urlKey:'gfs',pageSize:25,rows,phone:false,
+    searchPredicate:financeYearSearch,
     defaultSort:{key:'reference_year',dir:'desc'},export:{filename:'government-finance.csv'},
     columnsVisible:['jurisdiction','reference_year','measure','amount','release','source_locator'],
     columns:[{key:'jurisdiction',label:'Jurisdiction',type:'text',primary:true},
-      {key:'reference_year',label:'Reference year',type:'category',facet:'multi',sortable:true},
+      {key:'reference_year',label:'Reference year',type:'category',facet:'multi',sortable:true,hideWhenConstant:false},
       {key:'measure',label:'Measure',type:'category',facet:'multi'},
       {key:'amount',label:'Amount (AUD)',type:'money',format:'compact'},
       {key:'release',label:'Release',type:'text'},

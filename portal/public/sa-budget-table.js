@@ -1,5 +1,5 @@
 /** Same shared table for server HTML, enhancement and CSV. No aggregation. */
-import {dataTableHTML} from './datatable.js?v=2a219666cf';
+import {dataTableHTML} from './datatable.js?v=a72805bf43';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phoneColumns={'Measure':'measure','Fiscal year':'fiscal_year','Value':'display_value'};
 export const saBudgetPhoneColumns=Object.values(phoneColumns);
@@ -12,12 +12,14 @@ export function saBudgetValue(row){
 export const saBudgetConfig=(rows,table)=>({
   id:'sa-budget-'+table.replace('.','-'),caption:'SA Treasury · Table '+table,
   pageType:'budget',urlKey:'sa'+table.replace('.',''),pageSize:10,rows,phone:false,
+  // A workbook reference such as Sheet 1!B5 must not also select B50.
+  searchPredicate:search=>/^.+![a-z]{1,3}[1-9]\d*$/.test(search)?row=>row.locator.toLowerCase()===search:null,
   columnsVisible:['measure','fiscal_year','display_value','status_as_published','amount','percentage','source_marker','locator'],
   columns:[
     {key:'measure',label:'Measure',type:'text',primary:true},
-    {key:'fiscal_year',label:'Fiscal year',type:'category',facet:'multi'},
+    {key:'fiscal_year',label:'Fiscal year',type:'category',facet:'multi',hideWhenConstant:false},
     {key:'display_value',label:'Value',type:'text',align:'end',sortable:false},
-    {key:'status_as_published',label:'Estimate or actual',type:'category',facet:'multi'},
+    {key:'status_as_published',label:'Estimate or actual',type:'category',facet:'multi',hideWhenConstant:false},
     {key:'amount',label:'Amount (AUD)',type:'money',align:'end'},
     {key:'percentage',label:'Percent',type:'text',align:'end'},
     {key:'source_marker',label:'Marker',type:'text'},

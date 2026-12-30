@@ -56,6 +56,20 @@ try{
  }
  await page.locator('[data-search]').fill('campaign cost');await page.waitForFunction(count=>JSON.parse(document.querySelector('[data-dt-page]').textContent).total===count,campaignCosts);
  const download=page.waitForEvent('download');await page.locator('[data-export]').click();const csv=await readFile(await(await download).path(),'utf8');assert.ok(csv.includes('Document SHA-256'));assert.ok(csv.includes('$ (excluding GST)'));
+ // At double text size the amount heading must wrap even when the amount stays on one line.
+ await page.locator('[data-search]').fill('Seasonal Influenza 2018–19');
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-dt-page]').textContent).total===5);
+ await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:1000});
+  const enlarged=await geometry(page);
+  phone(enlarged);
+  const source=page.locator('#gov-advertising-table tbody tr').first().locator('td[data-label="Original source / table"] a');
+  await source.focus();
+  const bounds=await source.boundingBox();
+  assert.ok(bounds && bounds.x>=0 && bounds.x+bounds.width<=width+1);
+  assert.equal(await source.getAttribute('href'),hub.rows.find(r=>r.table_id==='vic-cb4208a9f633451e:t15').source_url);
+ }
  const staticContext=await browser.newContext({javaScriptEnabled:false});await staticContext.route('**/*',safeRoute);
  const staticPage=await staticContext.newPage();await staticPage.setViewportSize({width:390,height:1000});assert.equal((await staticPage.goto(base.origin+'/register/gov-advertising')).status(),200);
  assert.equal(await staticPage.locator('[data-datatable] tbody tr').count(),25);const staticPhoneTable=await geometry(staticPage);phone(staticPhoneTable);await staticContext.close();

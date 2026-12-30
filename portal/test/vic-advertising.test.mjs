@@ -206,3 +206,25 @@ test('the table and download carry the corrected periods and preserve the origin
  }
  assert.ok(csv.includes(reviewed[0].period_source_sha256));
 });
+
+test('advertising year searches keep exact campaign names and report source date gaps separately',async()=>{
+ const rows=advertisingTableRows(clearedAdvertising(hub),[]),config=govAdvertisingTableConfig(rows);
+ const find=q=>applyQuery(rows,config,{q});
+ for(const q of ['Seasonal Influenza 2018–19','2018/19 Seasonal Influenza','Seasonal Influenza FY2018-19']){
+  const page=find(q);assert.equal(page.total,5);
+  assert.ok(page.rows.every(r=>r.financial_year==='2018-19' && !r.campaign_period && /leaves the duration blank/.test(r.period_warning)));
+ }
+ assert.equal(find('Seasonal Influenza 2024-25').total,0);
+ assert.equal(find('2016–17 Summer campaign').total,5);
+ assert.equal(find('2017-18').total,rows.filter(r=>r.financial_year==='2017-18').length);
+ const warnings=rows.filter(r=>r.period_warning);
+ assert.equal(warnings.length,15);
+ assert.equal(warnings.filter(r=>r.period_note?.includes('2017–18')).length,10);
+ const csv=toCSV(warnings,config);
+ assert.ok(csv.includes('OPAX date check'));
+ for(const r of warnings)assert.ok(csv.includes(r.period_warning));
+ const doc=new JSDOM((await render(hub,'?advertising.q=Revolutions+2018-19')).prerender).window.document;
+ const first=doc.querySelector('#gov-advertising-table tbody tr');
+ assert.match(first.textContent,/2017–18 ended before the listed start date/);
+ assert.match(first.textContent,/Campaign spanned the 2017–18 and 2018–19 financial years/);
+});

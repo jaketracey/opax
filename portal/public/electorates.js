@@ -132,7 +132,7 @@ export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = 
       const holders = e.elected ? [] : e.representatives || [];
       const src = holders[0]?.person?.name ? photoUrlFor(holders[0].person.name) : null;
       const face = src ? `<span class="el-face"><img src="${esc(src)}" alt="" loading="lazy" width="36" height="36"></span>` : '<span class="el-face el-face-blank" aria-hidden="true"></span>';
-      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded` : 'No election results yet'}</span></li>`;
+      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.status === 'historical' ? 'See representation history' : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded` : e.status === 'historical' ? 'No election results on record' : 'No election results yet'}</span></li>`;
     },
     fineprint: `Coverage varies by parliament. A missing representative or result means the records do not confirm one yet. ABS state outlines use 2025 statistical geography. <a href="/electorates/manifest.json">Sources and reference downloads</a>.`,
   };
@@ -161,7 +161,8 @@ const portraitHTML = (name, photoUrlFor) => {
 /** A person as a byline row: portrait, name, party label(s), one meta line. */
 function bylineHTML(p, parties, meta, photoUrlFor) {
   const name = p ? displayName(p.name) : '';
-  const who = p ? `<a class="ui-byline-name" href="${esc(personURL(p))}">${esc(name)}</a>` : '<span class="ui-byline-name">Unresolved person</span>';
+  const url = p && personURL(p);
+  const who = url && url !== '/subject/person' ? `<a class="ui-byline-name" href="${esc(url)}">${esc(name)}</a>` : `<span class="ui-byline-name">${esc(name || 'Unresolved person')}</span>`;
   return `<li class="ui-byline">${portraitHTML(p?.name, photoUrlFor)}<div><div class="ui-byline-who">${who}${parties ? ` ${parties}` : ''}</div>${meta ? `<span class="ui-byline-meta">${meta}</span>` : ''}</div></li>`;
 }
 function memberHTML(m, people, photoUrlFor) {
@@ -180,37 +181,72 @@ const originalsOf = (list) => list.map((s) => ({ label: s.label, href: sourceURL
 /** The newest retrieval among a block's sources: the date its line carries. */
 const retrieved = (list) => list.map((s) => String(s.fetched_at || '').slice(0, 10)).filter(Boolean).sort().pop() || '';
 const licences = (list) => [...new Set(list.map((s) => s.licence).filter(Boolean))].map(esc).join('; ');
+const countRows = (c, kind) => c.candidates.flatMap(p => p.votes.filter(v => v.kind === kind).map(v => ({ ...v, p })));
+const validVotes = v => Number.isSafeInteger(v.votes) && v.votes >= 0;
 // A two-party count can have different finalists. Only use the actual
 // two-candidate count, with matching totals and a recorded winner.
 function electionOutcome(c) {
   if (c.status !== 'final' || c.vacancies !== 1 || c.candidates.filter(p => p.elected).length !== 1) return null;
-  const counts = kind => c.candidates.flatMap(p => p.votes.filter(v => v.kind === kind).map(v => ({p, ...v})));
-  const valid = v => Number.isSafeInteger(v.votes) && v.votes >= 0;
-  const final = counts('tcp');
-  if (final.length !== 2 || !final.every(valid)) return null;
+  const final = countRows(c, 'tcp');
+  if (final.length !== 2 || !final.every(validVotes)) return null;
   const [winner, other] = final.sort((a, b) => b.votes - a.votes);
   const lead = winner.votes - other.votes;
   if (!winner.p.elected || other.p.elected || lead <= 0 || winner.denominator !== other.denominator ||
       winner.denominator !== winner.votes + other.votes) return null;
   const result = `${winner.p.name} won by ${number(lead)} ${lead === 1 ? 'vote' : 'votes'} after preferences.`;
-  const first = counts('primary').sort((a, b) => b.votes - a.votes);
+  const first = countRows(c, 'primary').sort((a, b) => b.votes - a.votes);
   if (first.length === c.candidates.length && new Set(first.map(v => v.p)).size === first.length &&
-      first.every(valid) && !first[0].p.elected && first[0].votes > first[1].votes) {
+      first.every(validVotes) && !first[0].p.elected && first[0].votes > first[1].votes) {
     return `${result} ${first[0].p.name} led on first preferences.`;
   }
   return result;
 }
 const candidateParty = p => !p.party || p.party === 'Unknown' ? 'No party listed' : p.party;
-function electionHTML(c, people) {
+// Only describe a shared base when every count is complete and reconciles.
+function commonVoteTotal(c, kinds) {
+  if (c.status !== 'final' || !kinds.includes('primary')) return null;
+  const total = c.candidates[0]?.votes.find(v => v.kind === 'primary')?.denominator;
+  if (!Number.isSafeInteger(total) || total <= 0) return null;
+  for (const kind of kinds) {
+    const rows = countRows(c, kind);
+    if (rows.length !== (kind === 'primary' ? c.candidates.length : 2) || new Set(rows.map(r => r.p)).size !== rows.length ||
+        rows.some(r => r.denominator !== total || !validVotes(r)) ||
+        rows.reduce((sum, r) => sum + r.votes, 0) !== total) return null;
+  }
+  return total;
+}
+// Many by-elections have one division page for both stages. Use the actual
+// vote citations, without constructing an address from the seat or date.
+function countLinks(c, sources) {
+  const stages = new Map();
+  for (const p of c.candidates) for (const v of p.votes) for (const id of v.sources || []) {
+    const url = sources?.[id]?.url;
+    if (!/^https:\/\/results\.aec\.gov\.au\//.test(url || '')) continue;
+    if (!stages.has(url)) stages.set(url, new Set());
+    stages.get(url).add(v.kind);
+  }
+  const labels = { primary: 'first preferences', tcp: 'two-candidate count', tpp: 'two-party count' };
+  return [...stages].map(([url, kinds]) => {
+    const [kind] = kinds;
+    const label = kinds.size === 1 && Object.hasOwn(labels, kind) ? labels[kind] : 'division results';
+    return `<a href="${esc(url)}" rel="noreferrer">AEC ${label}${/\.csv$/i.test(url) ? ' (CSV)' : ''}</a>`;
+  }).join(' · ');
+}
+function electionHTML(c, people, sources) {
   const outcome = electionOutcome(c);
   const winner = c.candidates.filter((p) => p.elected).map((p) => `${p.name} (${candidateParty(p)})`).join(', ');
   const kinds = ['primary', 'tcp', 'tpp'].filter((kind) => c.candidates.some((p) => p.votes.some((v) => v.kind === kind)));
+  const total = commonVoteTotal(c, kinds);
+  const links = countLinks(c, sources);
   const label = { primary: 'First preferences', tcp: 'Two-candidate preferred', tpp: 'Two-party preferred' };
   const value = (p, kind) => {
     const v = p.votes.find((v) => v.kind === kind);
     return v ? `${number(v.votes)}${v.denominator ? `<small>${(100 * v.votes / v.denominator).toFixed(2)}%</small>` : ''}` : '—';
   };
-  return `<li><details class="ui-disclosure el-election"><summary><span class="el-election-head"><span class="ui-row-name">${c.election.kind === 'by_election' ? 'By-election' : 'General election'}</span><span class="ui-row-meta"><span><time datetime="${esc(c.election.poll_date)}">${esc(date(c.election.poll_date))}</time> · ${esc(winner || 'No elected candidate recorded')}</span></span></span></summary><div class="ui-disclosure-body el-election-body">${outcome ? `<p><strong>${esc(outcome)}</strong></p>` : ''}<p class="el-election-meta">${esc(c.status)} result · ${esc(c.voting_system)} · ${c.vacancies} ${c.vacancies === 1 ? 'vacancy' : 'vacancies'}${c.boundary_version_id ? '' : ' · Boundary not recorded'}</p><div class="el-table-scroll" tabindex="0" role="region" aria-label="Candidate results for ${esc(date(c.election.poll_date))}"><table><caption>${esc(c.election.name)}: ${c.candidates.length} candidates</caption><thead><tr><th scope="col">Candidate and party</th>${kinds.map((k) => `<th scope="col">${label[k]}</th>`).join('')}</tr></thead><tbody>${c.candidates.map((p) => `<tr><th scope="row">${p.person_id && people[p.person_id] ? `<a href="${esc(personURL(people[p.person_id]))}">${esc(p.name)}</a>` : esc(p.name)}${p.elected ? ` ${statusLabelHTML('Elected', 'done')}` : ''}<small>${esc(candidateParty(p))}</small></th>${kinds.map((k) => `<td>${value(p, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details></li>`;
+  return `<li><details class="ui-disclosure el-election"><summary><span class="el-election-head"><span class="ui-row-name">${c.election.kind === 'by_election' ? 'By-election' : 'General election'}</span><span class="ui-row-meta"><span><time datetime="${esc(c.election.poll_date)}">${esc(date(c.election.poll_date))}</time> · ${esc(winner || 'No elected candidate recorded')}</span></span></span></summary><div class="ui-disclosure-body el-election-body">${outcome ? `<p><strong>${esc(outcome)}</strong></p>` : ''}<p class="el-election-meta">${esc(c.status)} result · ${esc(c.voting_system)} · ${c.vacancies} ${c.vacancies === 1 ? 'seat' : 'seats'} contested${c.boundary_version_id ? '' : ' · Boundary not recorded'}</p>
+    ${total ? `<p>Percentages use ${number(total)} formal votes${kinds.length > 1 ? ' in each count' : ''}.</p>` : ''}
+    ${links ? `<p class="el-election-meta">${links}</p>` : ''}
+    <div class="el-table-scroll" tabindex="0" role="region" aria-label="Candidate results for ${esc(date(c.election.poll_date))}"><table><caption>${esc(c.election.name)}: ${c.candidates.length} candidates</caption><thead><tr><th scope="col">Candidate and party</th>${kinds.map((k) => `<th scope="col">${label[k]}</th>`).join('')}</tr></thead><tbody>${c.candidates.map((p) => `<tr><th scope="row">${p.person_id && people[p.person_id] ? `<a href="${esc(personURL(people[p.person_id]))}">${esc(p.name)}</a>` : esc(p.name)}${p.elected ? ` ${statusLabelHTML('Elected', 'done')}` : ''}<small>${esc(candidateParty(p))}</small></th>${kinds.map((k) => `<td>${value(p, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details></li>`;
 }
 const INDICATORS = {
   population: ['Population', 'people'],
@@ -229,6 +265,15 @@ const INDICATORS = {
   average_household_size: ['Average household size', 'people'],
 };
 const unitOf = (value, unit) => unit === '%' ? `${number(value)}%` : unit.startsWith('$') ? `$${number(value)}${unit.slice(1)}` : `${number(value)} ${unit}`;
+// Bases used by the 2021 G01, G37 and G43 calculations in parli/ingest/abs_profiles.py.
+function censusNotes(d) {
+  if (d.year !== 2021) return [esc(d.note)];
+  const i = d.indicators;
+  return [esc(d.note),
+    (i.homeownership_pct != null || i.rental_pct != null) && 'Home ownership and renting are shares of occupied private dwellings.',
+    i.born_overseas_pct != null && 'The share born overseas counts people who stated a birthplace.',
+    i.university_pct != null && 'The university figure is the share of people aged 15 and over with a bachelor’s degree, postgraduate degree, graduate diploma or graduate certificate.'];
+}
 /** Who lives here (the Census): population is the block's one figure; the rest is a key/value list. */
 function censusHTML(d) {
   const rows = Object.entries(INDICATORS).filter(([key]) => key !== 'population' && d.indicators[key] != null);
@@ -288,6 +333,17 @@ export function nextStepsMembers(detail, on = '', members = []) {
     return began.length > 0 && began.every((day) => validDate(day) && day > pollDay);
   });
 }
+// The latest service recorded for a former seat is independent of the
+// current roster. Never substitute it for an as-of or vacancy observation.
+function lastHistoricalService(detail, terms) {
+  if (detail.status !== 'historical' || detail.capacity !== 1 || detail.representation_status !== 'unknown' ||
+      detail.representatives.length || detail.rosters?.length || !terms.length) return null;
+  const [last, ...earlier] = terms; // newest start first
+  if (!detail.people[last.person_id]?.name || !last.sources?.some(id => sourceURL(detail.sources[id]?.url)) ||
+      !terms.every(t => t.start_precision === 'day' && t.end_precision === 'day' && validDate(t.start) && validDate(t.end) && t.start < t.end) ||
+      earlier.some(t => t.end > last.start)) return null;
+  return last;
+}
 /* One title and one meta line (no kicker), ⋯ on the title's row; then
    sections (ui-section), each ending in one source line that opens its
    originals, dates, notes and licences. Who holds the seat and its boundary sit
@@ -307,7 +363,10 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
   const boundary = [...detail.boundaries].filter((b) => b.geometry).sort((a, b) => Number(b.geometry_kind === 'official') - Number(a.geometry_kind === 'official') || String(b.applicable_election_date || b.effective_from || b.vintage || '').localeCompare(String(a.applicable_election_date || a.effective_from || a.vintage || '')))[0];
   const terms = [...detail.terms].sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   const people = detail.people;
-  const held = sourcesOf(detail, ['rosters', 'terms', 'keys']);
+  const former = !on && lastHistoricalService(detail, terms);
+  const serviceRow = t => bylineHTML(people[t.person_id], (t.party_periods || []).map((p) => partyLabelHTML(p.party) || esc(p.party || '')).filter(Boolean).join(' → '),
+    t.end ? `<time>${esc(date(t.start))}</time> to <time>${esc(date(t.end))}</time>` : `Since <time>${esc(date(t.start))}</time>`, photoUrlFor);
+  const held = former ? sourcesOf({ terms: [former], sources: detail.sources }, ['terms']) : sourcesOf(detail, ['rosters', 'terms', 'keys']);
   const outline = boundary ? sourcesOf({ boundaries: [boundary], sources: detail.sources }, ['boundaries']) : [];
   const contests = sourcesOf(detail, ['elections']);
   const service = sourcesOf(detail, ['terms']);
@@ -320,7 +379,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
   // not at a past date and not for a dissolved house, and on a Victorian page only members whose own service is
   // recorded as beginning after the 2026 poll (nextStepsMembers). With nobody to name, no seat "represents you" either.
   const named = nextStepsMembers(detail, on, selected.status === 'conflicting' ? [] : selected.members);
-  const sitting = named.length > 0 || (!on && !detail.dissolved_for && detail.jurisdiction !== 'vic');
+  const sitting = detail.status !== 'historical' && (named.length > 0 || (!on && !detail.dissolved_for && detail.jurisdiction !== 'vic'));
   return `<div class="ui-page-head el-head"><h1 id="subject-title" tabindex="-1">${esc(detail.name)}</h1>${heldSince ? `<p class="ui-page-meta el-held-since">${esc(heldSince.text)}</p>` : ''}<p class="ui-page-meta">${esc(CHAMBERS[detail.chamber] || detail.chamber)} · ${esc(detail.state_code.toUpperCase())}${detail.capacity > 1 ? ` · ${detail.capacity} seats` : ''}${detail.status === 'historical' ? ' · Historical electorate' : ''}</p>
     <div class="page-actions">${moreMenuHTML([
       { href: detail.detail_url, label: 'Download this electorate', detail: 'JSON, electorate records with their sources' },
@@ -329,25 +388,24 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
     ], 'More about this electorate')}</div></div>
     ${!on && detail.chamber === 'nsw_la' && detail.slug?.startsWith('nsw-nsw-la-nsw-') ? `<p><a href="/nsw-election-2027/${encodeURIComponent(detail.slug.slice('nsw-nsw-la-nsw-'.length))}">NSW election 2027 · Voting dates and 2023 results for ${esc(detail.name)}</a></p>` : ''}
     ${!on && declaration ? `<section id="el-declaration" class="ui-section el-section">${declarationBody(declaration, esc)}</section>` : ''}
-    <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>${ended && vicSeatVacantAtExpiry(detail) ? `<p class="ui-empty">${esc(vicVacantSentence(detail, !!declaration))}${lastMember ? ` ${lastMemberText(`<a href="${esc(personURL(lastMember))}">${esc(displayName(lastMember.name))}</a>`, lastMember.end)}` : ''}</p>` : selected.status === 'conflicting' ? '<p class="ui-empty">The service records for this date conflict.</p>' : selected.members.length ? `<ul class="ui-list el-members" data-rule="none">${selected.members.map((m) => memberHTML(m, people, photoUrlFor)).join('')}</ul>` : `<p class="ui-empty">${selected.status === 'verified' ? 'Vacant at this observation.' : 'No confirmed representative for this date.'}</p>`}${on ? `<p class="el-latest"><a href="${esc(detail.url)}">Latest check</a></p>` : ''}
-      ${sourceLineHTML({ updated: selected.as_of || '', dateLabel: 'As at', source: 'Electoral and parliamentary records',
+    <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>${former ? `<ul class="ui-list el-members" data-rule="none">${serviceRow(former)}</ul>` : ended && vicSeatVacantAtExpiry(detail) ? `<p class="ui-empty">${esc(vicVacantSentence(detail, !!declaration))}${lastMember ? ` ${lastMemberText(`<a href="${esc(personURL(lastMember))}">${esc(displayName(lastMember.name))}</a>`, lastMember.end)}` : ''}</p>` : selected.status === 'conflicting' ? '<p class="ui-empty">The service records for this date conflict.</p>' : selected.members.length ? `<ul class="ui-list el-members" data-rule="none">${selected.members.map((m) => memberHTML(m, people, photoUrlFor)).join('')}</ul>` : `<p class="ui-empty">${selected.status === 'verified' ? 'Vacant at this observation.' : 'No confirmed representative for this date.'}</p>`}${on ? `<p class="el-latest"><a href="${esc(detail.url)}">Latest check</a></p>` : ''}
+      ${sourceLineHTML({ updated: selected.as_of || '', dateLabel: 'As at', source: former ? 'Parliamentary service record' : 'Electoral and parliamentary records',
         state: selected.status === 'partial' ? 'partial' : '',
         originals: originalsOf(held), licence: licences(held),
         facts: [['Reference ID', `<code class="el-id">${esc(detail.electorate_id)}</code>`]],
-        notes: [selected.status === 'historical' ? 'From dated service records; coverage may be incomplete.' : selected.status === 'partial' ? 'Partial roster; other members may be missing.' : 'Election winners and present-day representation can differ.',
+        notes: [former || selected.status === 'historical' ? 'Dated service records may be incomplete.' : selected.status === 'partial' ? 'Partial roster; other members may be missing.' : 'Election winners and present-day representation can differ.',
           'Representation is shown only as the dated records give it.'] })}</section>
     ${boundary ? `<section class="ui-section el-outline-block"><h2 class="ui-section-title">Boundary</h2>${outlineHTML(boundary, detail.name)}${line(outline, { source: `${boundary.geometry_kind === 'official' ? 'AEC election boundary' : 'ABS statistical outline'}, ${boundary.vintage}`, notes: [esc(boundary.note), 'Simplified for display.', on ? 'This outline is not a reconstruction of the selected date.' : ''] })}</section>` : ''}</div>
     ${nextSteps ? nextSteps.nextStepsHTML(nextSteps.electorateNextSteps(detail, { members: named, personHref: personURL, displayName, sitting }), { pageType: 'electorate', id: 'el-next' }) : ''}
-    ${detail.elections.length ? `<section id="el-elections" class="ui-section el-section"><h2 class="ui-section-title">Election timeline</h2><ol class="ui-list el-timeline">${detail.elections.map((c) => electionHTML(c, people)).join('')}</ol>
+    ${detail.elections.length ? `<section id="el-elections" class="ui-section el-section"><h2 class="ui-section-title">Election timeline</h2><ol class="ui-list el-timeline">${detail.elections.map((c) => electionHTML(c, people, detail.sources)).join('')}</ol>
       ${line(contests, { source: 'AEC results', notes: [`${detail.elections.length} ${detail.elections.length === 1 ? 'contest' : 'contests'} recorded; any gaps are missing records.`, 'Percentages use each count’s recorded denominator. “—” means no result for that candidate in that count. TCP and TPP are distinct counts.'] })}</section>` : ''}
     <section id="el-history" class="ui-section el-section"><div class="ui-section-head"><h2>Representation history</h2>
       <form id="el-asof-form" class="el-asof"><label for="el-asof">On a date</label><input id="el-asof" class="ui-input" name="asof" type="date" value="${esc(on)}" required><button type="submit" class="ui-button">Show</button></form></div>
-      ${terms.length ? `<ol class="ui-list el-service">${terms.map((t) => bylineHTML(people[t.person_id], (t.party_periods || []).map((p) => partyLabelHTML(p.party) || esc(p.party || '')).filter(Boolean).join(' → '),
-        t.end ? `<time>${esc(date(t.start))}</time> to <time>${esc(date(t.end))}</time>` : `Since <time>${esc(date(t.start))}</time>`, photoUrlFor)).join('')}</ol>
+      ${terms.length ? `<ol class="ui-list el-service">${terms.map(serviceRow).join('')}</ol>
       ${line(service, { source: 'Service records', notes: ['Dated service records, newest first. Party changes may create a new period. A period’s end date is the day its service ended. Open-ended records are not proof of current membership.'] })}` : '<p class="ui-empty">No earlier service records for this electorate yet.</p>'}</section>
     ${detail.demographics.length ? `<section id="el-context" class="ui-section el-section"><h2 class="ui-section-title">Who lives here</h2>${detail.demographics.map(censusHTML).join('')}
-      ${line(census, { source: detail.demographics.map((d) => d.vintage).join('; '), notes: detail.demographics.map((d) => esc(d.note)) })}</section>` : ''}
-    ${detail.relations.length ? `<section class="ui-section el-section"><h2 class="ui-section-title">${upperOnly ? 'Also represents you' : 'Related electorates'}</h2><ul class="ui-list el-related" data-rule="none">${detail.relations.map((r) => `<li><a href="/subject/electorate/${esc(r.related.slug)}">${esc(r.related.name)}</a> · ${esc(CHAMBERS[r.related.chamber] || r.related.chamber)}</li>`).join('')}</ul></section>` : ''}`;
+      ${line(census, { source: detail.demographics.map((d) => d.vintage).join('; '), notes: detail.demographics.flatMap(censusNotes) })}</section>` : ''}
+    ${detail.relations.length ? `<section class="ui-section el-section"><h2 class="ui-section-title">${upperOnly && sitting ? 'Also represents you' : 'Related electorates'}</h2><ul class="ui-list el-related" data-rule="none">${detail.relations.map((r) => `<li><a href="/subject/electorate/${esc(r.related.slug)}">${esc(r.related.name)}</a> · ${esc(CHAMBERS[r.related.chamber] || r.related.chamber)}</li>`).join('')}</ul></section>` : ''}`;
 }
 export async function renderProfile({ body, slug, on, isActive, setCrumbs, goRoute, manageFocus, loadPhotos = null }) {
   try {

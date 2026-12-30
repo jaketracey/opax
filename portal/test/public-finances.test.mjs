@@ -42,6 +42,23 @@ test('Ask ranks education purposes without the published education total and sti
   assert.ok(subgroup.rows.every(r => r.function_level === 'group' && r.group === 'Hospital services'));
 });
 
+test('ABS lookups use the measured year across headline and purpose rows, independently of release', async () => {
+  const all = [...data.rows, ...data.function_rows];
+  for (const year of new Set(all.map(r => r.reference_year))) {
+    const result = await finance({ query: year, release: data.release }, false);
+    assert.equal(result.total, all.filter(r => r.reference_year === year).length);
+    assert.ok(result.rows.every(r => r.reference_year === year && r.release === data.release));
+  }
+  const ranked = await finance({ query: 'revenue FY 2015–16', rank: 'largest' });
+  const top = data.rows.filter(r => r.reference_year === '2015-16' && r.measure === 'revenue').sort((a,b) => b.value - a.value)[0];
+  assert.equal(ranked.rows[0].value, top.value);
+  assert.equal(ranked.rows[0].source_url, top.source_url);
+  assert.match(ranked.citations[0].text, /2015-16; release 2024-25/);
+  const education = await finance({ query: 'school education 2017/18' }, false);
+  assert.ok(education.total > 0 && education.rows.every(r => r.group === 'School education' && r.reference_year === '2017-18'));
+  assert.equal((await finance({ query: 'net debt 2015-16' }, false)).total, 0);
+});
+
 test('Public finance keeps ABS totals and source receipts available without treating HTTP status as a financial basis', async () => {
   const totals = await finance({ query: 'total expenses by function', financial_year: '2024-25', entity: 'all levels of government' }, false);
   assert.ok(totals.rows.some(r => r.function_level === 'total'));
@@ -53,6 +70,31 @@ test('Public finance keeps ABS totals and source receipts available without trea
   assert.match(debt.rows[0].summary, /Table_15!B15/);
   assert.doesNotMatch(debt.rows[0].summary, /; 200\./);
   assert.doesNotMatch(debt.citations[0].text, /; 200\./);
+});
+
+test('Advertising search distinguishes reporting years from titles and retains cost qualifications in citations', async () => {
+  const adData = JSON.parse(await readFile(new URL('../public/gov-advertising/data.json', import.meta.url), 'utf8'));
+  const ads = args => callTool({ asset: async () => adData }, 'public_finances', { dataset: 'advertising', ...args });
+  const buy = await ads({ query: 'In-venue convenience advertising 2018–19 media buy' });
+  assert.equal(buy.total, 1);
+  assert.equal(buy.rows[0].financial_year, '2018-19');
+  assert.match(buy.citations[0].text, /print costs included/);
+  assert.ok(buy.citations[0].text.includes(buy.rows[0].campaign_period));
+  const exhibit = await ads({ query: 'Revolutions', financial_year: '2018-19', limit: 1 });
+  const detail = await ads(exhibit.rows[0].follow_up);
+  for (const result of [exhibit, detail]) {
+    const [row] = result.rows;
+    assert.equal(row.campaign_period, 'March 2019 - ongoing*');
+    assert.ok(result.citations[0].text.includes(row.period_note));
+    assert.match(result.citations[0].text, /2017–18 ended before the listed start date/);
+    assert.ok(result.citations[0].text.includes(row.source_locator));
+  }
+  const named = await ads({ query: '2016–17 Summer campaign' });
+  assert.equal(named.total, 5);
+  assert.ok(named.rows.every(r => r.financial_year === '2017-18' && r.campaign === '2016–17 Summer campaign'));
+  const annual = await ads({ query: 'published total 2023-24' });
+  assert.equal(annual.total, adData.rows.filter(r => r.financial_year === '2023-24' && r.record_kind === 'published total').length);
+  assert.ok(annual.rows.every(r => r.financial_year === '2023-24'));
 });
 
 test('Advertising release filters select the report year and distinguish cost categories from advertiser totals', async () => {

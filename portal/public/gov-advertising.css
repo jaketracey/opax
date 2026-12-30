@@ -39,14 +39,24 @@
 .gov-advertising-card .ui-disclosure-body{padding-bottom:var(--space-block)}
 
 @media(width < 600px){
+ .ad-bars li{display:flex;flex-wrap:wrap}
+ .ad-bars li>span:first-child{flex:1 0 min(9rem,100%);overflow-wrap:anywhere}
+ .ad-bars a{white-space:nowrap}
+ .ad-bars .ui-bar{flex-basis:100%}
+ .gov-advertising-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-tight)}
+ .gov-advertising-card summary strong{grid-column:1;margin-left:0}
+ .gov-advertising-card summary::after{grid-column:2;grid-row:1/span 2;align-self:center}
+ .gov-advertising-content .dt-toolbar{display:flex;flex-wrap:wrap}
+ .gov-advertising-content .dt-toolbar form{flex-basis:100%}
+ .gov-advertising-content .dt-phone-sort{order:3;white-space:normal}
  [data-register-table="gov-advertising-table"] .dt-scroll{overflow-x:visible}
  #gov-advertising-table{display:block;width:100%;min-width:0}
- #gov-advertising-table caption{display:block}
+ #gov-advertising-table caption{display:block;overflow-wrap:anywhere}
  #gov-advertising-table thead{display:none}
  #gov-advertising-table tbody{display:block;width:100%}
  #gov-advertising-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-tight);padding:var(--space-block);border-bottom:var(--border-hairline) solid var(--divider-subtle);background:var(--paper-raised)}
  #gov-advertising-table td{display:block;grid-column:1/-1;position:static;min-width:0;max-width:100%;padding:0;border:0;box-shadow:none;white-space:normal;text-align:start;overflow-wrap:anywhere}
- #gov-advertising-table td::before{content:attr(data-label);display:block;font:var(--type-fine);color:var(--ink-soft)}
+ #gov-advertising-table td::before{content:attr(data-label);display:block;white-space:normal;font:var(--type-fine);color:var(--ink-soft)}
  #gov-advertising-table td[data-label="Campaign examples / category"],#gov-advertising-table td[data-label="Campaign"]{font:var(--type-strong)}
  #gov-advertising-table td[data-label="Reported expenditure (AUD)"],#gov-advertising-table td[data-label="Reported total (AUD)"]{font:var(--type-strong);white-space:nowrap}
 }

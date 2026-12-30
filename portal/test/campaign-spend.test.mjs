@@ -91,3 +91,30 @@ test('reporting notes recovered from the 2017–18 page stay with their own cost
   assert.equal(adjacent.rows.length, 5);
   assert.ok(adjacent.rows.every(r => !r.period_note && !r.period_source_snapshot));
 });
+
+test('missing duration and inconsistent source notes stay separate from published periods', async () => {
+  for (const [campaign, warning] of [
+    ['Seasonal Influenza', /leaves the duration blank/],
+    ['Revolutions', /2017–18 ended before the listed start date/],
+    ['Terracotta Warriors', /2017–18 ended before the listed start date/],
+  ]) {
+    const result = await campaignSpend(env, { campaign, financial_year: '2018-19' });
+    assert.equal(result.total, 5);
+    for (const [i, row] of result.rows.entries()) {
+      const original = hub.rows.find(r => r.id === row.id);
+      assert.equal(row.campaign_period, original.campaign_period);
+      assert.equal(row.period_note, original.period_note);
+      assert.match(row.period_warning, warning);
+      assert.match(result.citations[i].text, warning);
+    }
+    const sample = hub.rows.find(r => r.id === result.rows[0].id);
+    for (const change of [{ sha256: '1'.repeat(64) }, { table_sha256: '2'.repeat(64) }, { campaign_period: 'Updated' }]) {
+      const changed = await campaignSpend({ asset: async () => ({ rows: [{ ...sample, ...change }] }) }, { campaign });
+      assert.equal(changed.rows[0].period_warning, undefined);
+    }
+  }
+  const previous = await campaignSpend(env, { campaign: 'Seasonal Influenza', financial_year: '2017-18' });
+  assert.ok(previous.rows.every(r => !r.period_warning && r.campaign_period));
+  const valid = await campaignSpend(env, { campaign: 'MOMA at NGV', financial_year: '2018-19' });
+  assert.ok(valid.rows.every(r => !r.period_warning && r.period_note));
+});

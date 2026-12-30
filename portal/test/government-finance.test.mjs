@@ -74,6 +74,31 @@ test('SSR and hydrated register table use the same rows without remote calls',as
  }finally{dom.window.document.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=original;dom.window.close();}
 });
 
+test('a year typed into either ABS table selects the reference year, including after hydration',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/government-finance/data.json',import.meta.url),'utf8'));
+ const path='?jurisdiction=South+Australia&gfs.q=2024-25&gfsFunction.q=Hospital+services+FY+2017–18';
+ const result=await page(hub,path);
+ const dom=new JSDOM(result.prerender,{url:'https://opax.test/register/government-finance'+path});
+ const doc=dom.window.document;
+ const state=r=>r.level_of_government==='State' && r.sector==='General government' && r.jurisdiction==='South Australia';
+ function check(id,expected){
+  const table=doc.querySelector(`[data-register-table="${id}"]`);
+  const {total,rows}=JSON.parse(table.querySelector('[data-dt-page]').textContent);
+  assert.ok(expected.length>0);
+  assert.equal(total,expected.length);
+  assert.deepEqual(rows.map(r=>[r.source_locator,r.value_million]),expected.map(r=>[r.workbook+' · '+r.sheet+'!'+r.cell,r.value]));
+  assert.ok(table.querySelector('tbody [data-label="Reference year"]'));
+ }
+ const original=globalThis.MutationObserver;globalThis.MutationObserver=dom.window.MutationObserver;
+ try{
+  for(const hydrate of [false,true]){
+   if(hydrate){hydrateRegisterTables(doc);await new Promise(setImmediate);}
+   check('government-finance-table',hub.rows.filter(r=>state(r)&&r.reference_year==='2024-25'));
+   check('government-function-table',hub.function_rows.filter(r=>state(r)&&r.reference_year==='2017-18'&&r.group==='Hospital services'));
+  }
+ }finally{doc.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=original;dom.window.close();}
+});
+
 test('changing government or sector offers just the published areas before submitting',async()=>{
  const hub=JSON.parse(readFileSync(new URL('../public/government-finance/data.json',import.meta.url),'utf8'));
  const path='?level=State&sector=Total+public+sector&jurisdiction=New+South+Wales';
