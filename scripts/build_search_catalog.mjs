@@ -6,6 +6,7 @@ import { normalize, tokens, bucket, PERSON_SEARCH_ALIASES } from '../portal/src/
 import { personNameKey, personUrl, partyUrl } from '../portal/public/canonical-urls.js';
 import { PARTY_RENAMES } from '../portal/public/labels.js';
 import { recordPathIndex } from '../portal/public/record-paths.js';
+import { expenseProfilePath } from '../portal/src/expense-profile.ts';
 import { personSlug, personIndex } from '../portal/src/person-slug.ts';
 import {donorDisclosure,donorLookup,receiptFigures,receiptScopeLabel,hasPartyReceipts,notListedLine} from '../portal/public/donor-disclosure.js';
 import {isOrganisationRecipient} from '../portal/public/recipient-privacy.js';
@@ -284,6 +285,8 @@ async function main() {
   const b=await read('bills/'+file), summary=b.summary;
   add('bill:'+b.key,'bill',b.short_title||b.title,'/bill/'+encodeURIComponent(b.key),[b.status?.replaceAll('_',' '),b.portfolio,summary?.sentences?.join(' '),summary?.affected].filter(Boolean).join('. '),{aliases:[b.title,...(b.aliases||[])].join(' '),date:b.introduced,chamber:b.originating_house,state:b.jurisdiction,parties:[b.sponsor_party||''],speakers:[b.sponsor||''],source:'Bill register',...(summary?{machine:true}:{})});
  }
+ // Native search also reads these trailing holder and action cells.
+ const interestSnippet = item => `${item.description}. ${interestHolder(item.holder)||''}. ${item.kind||''}.`;
  const interestIndex = await read('interests/index.json');
  const speakerNames = new Set((await read('speakers.json')).map(([name]) => name));
  for(const file of await files('interests')) {
@@ -295,11 +298,17 @@ async function main() {
   const href=interestHref(p,person,speakerNames);
   for(const [category,b] of Object.entries(p.buckets||{})) for(const [i,item] of (b.items||[]).entries()) {
    const date=item.date||p.as_at||p.statement_date||null;
-   add(`interest:${file}:${category}:${i}`,'interest',`${p.name} — ${category.replaceAll('_',' ')}`,href,`${item.description}. ${interestHolder(item.holder)||''}. ${item.kind||''}.`,{aliases:person?.name||'',date,chamber:p.chamber,from:year(date),to:year(date),dateLabel:item.date?undefined:(date?'Register as at '+date:undefined),state:p.jurisdiction,speakers:[...new Set([p.name,person?.name].filter(Boolean))],parties:[person?.party_now||person?.party||''],source:'Register of interests',url:p.source_url});
+   const source=item.url || p.source_url;
+   const url=source && Number.isSafeInteger(item.page) && item.page>0 ? `${source.split('#')[0]}#page=${item.page}` : source;
+   add(`interest:${file}:${category}:${i}`,'interest',`${p.name} — ${category.replaceAll('_',' ')}`,href===p.source_url ? url : href,interestSnippet(item),{aliases:person?.name||'',date,chamber:p.chamber,from:year(date),to:year(date),dateLabel:item.date?undefined:(date?'Register as at '+date:undefined),state:p.jurisdiction,speakers:[...new Set([p.name,person?.name].filter(Boolean))],parties:[person?.party_now||person?.party||''],source:'Register of interests',url});
   }
  }
  const recent=await read('interests/recent.json');
- for(const x of recent.items) add('alteration:'+x.id,'interest',`${x.name} — ${x.kind}`, '/declared?'+new URLSearchParams({person:x.name}),x.description,{date:x.date,state:x.jurisdiction,speakers:[x.name],source:'Register alteration',url:x.url});
+ for(const x of recent.items) {
+  const query=new URLSearchParams({person:x.name});
+  if(x.person_id) query.set('pid',x.person_id);
+  add('alteration:'+x.id,'interest',`${x.name} — ${x.kind}`,'/declared?'+query,interestSnippet(x),{date:x.date,chamber:x.chamber,state:x.jurisdiction,speakers:[x.name],source:'Register alteration',url:x.url});
+ }
  // What each parliamentarian is paid for the posts held (docs/DATA-PAY.md). The
  // rows are written by src/pay-records.mjs, which also hands the closest ones to
  // the model when a pay question is too loose for the calculated answer.
@@ -312,7 +321,7 @@ async function main() {
  const expenses=await read('expenses.json');
  for(const [id,p] of Object.entries(expenses.people)) {
   const {snippet,source,url}=expenseSearchRecord(p);
-  add('expenses:'+id,'expense',`${p.name} — parliamentary expenses`,personHref(p.name),snippet,{speakers:[p.name],state:'federal',from:p.from,to:p.to,source,url,dateLabel:period(p.from,p.to)});
+  add('expenses:'+id,'expense',`${p.name} — parliamentary expenses`,expenseProfilePath(id,roster) ?? '/expenses.json',snippet,{speakers:[p.name],state:'federal',from:p.from,to:p.to,source,url,dateLabel:period(p.from,p.to)});
  }
  const campaigners=await read('graph/campaigners.json');
  for(const e of campaigners.entities) add('campaigner:'+e.name,'campaigner',e.name,'/subject/campaigner/'+encodeURIComponent(e.name),`${e.kind.replaceAll('_',' ')}. ${(e.return_types||[]).join('; ')}. ${(e.associated_parties||[]).join(', ')}.`,{aliases:e.abn||'',from:year(e.years?.[0]?.[0]),to:year(e.latest_year),state:'federal',parties:e.associated_parties||[],source:'AEC annual returns',dateLabel:e.latest_year});
@@ -323,7 +332,7 @@ async function main() {
   for(const [i,l] of (d.lobbyists||[]).entries()) {
    const entry=lobbyingEntry(l);
    add(`lobbyist:${name}:${i}`,'access',`${name} — ${entry.firm || 'Queensland client list'}`,accessDonorHref(donorNames,name),
-    lobbyingText(entry, day=>day),{state:normalize(l.jurisdiction),date:entry.listed || entry.firstContact,
+    lobbyingText(entry, day=>day),{state:String(l.jurisdiction || '').split(',').map(normalize),date:entry.listed || entry.firstContact,
      source:entry.type==='client_list'?'Queensland client list':entry.type==='contact_log'?'Queensland contact log':entry.type==='mixed'?'Lobbyist registers and Queensland contact log':'Lobbyist register'});
   }
  }

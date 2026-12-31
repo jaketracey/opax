@@ -62,8 +62,13 @@ test('rebuilt search returns correct person links for both register and canonica
     for (const query of [register.name, person.name]) {
       const data = await find(query, {state: 'federal'});
       const rows = data.results.filter(r => r.source === 'Register of interests'
-        && r.title.startsWith(register.name + ' — ') && r.url === register.source_url);
+        && r.title.startsWith(register.name + ' — '));
       assert.ok(rows.length, query);
+      const entries = Object.values(register.buckets).flatMap(b => b.items);
+      for (const row of rows) {
+        assert.ok(entries.some(item => row.snippet.startsWith(item.description)
+          && row.url === (item.url || register.source_url) + (item.page ? '#page=' + item.page : '')), query);
+      }
       assert.ok(rows.every(r => r.href === '/subject/person/' + (slugIndex(roster.people).slugOf.get(person.name) || personSlug(person.name))), query);
     }
   }
