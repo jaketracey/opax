@@ -501,3 +501,30 @@ test('launch/Today and Bill mount have no paid reads; bar actions are built with
     bill.unmount();
   });
 });
+
+test.each([true, false])(
+  'a release retains its byline without a name-only member link (named %s)',
+  async (named) => {
+    const release = decodeDocument(
+      responses['/api/resource/press-pmt-reader-fixture'],
+    );
+    const role = 'Example office';
+    jest
+      .mocked(records.document)
+      .mockResolvedValue(
+        record({
+          ...release,
+          speaker: named ? speech.speaker : null,
+          metadata: { role },
+        }),
+      );
+    const view = await mount(<DocumentReader />);
+    expect(view.root.findAllByProps({ testID: 'doc-more' })).toHaveLength(0);
+    expect(
+      view.root
+        .findAllByType(Text)
+        .some((n) => n.props.children === (named ? speech.speaker : role)),
+    ).toBe(true);
+    await act(async () => view.unmount());
+  },
+);

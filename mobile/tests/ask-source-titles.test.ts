@@ -106,9 +106,13 @@ test('entity decoding precedes title, stage and roster-name formatting', () => {
   expect(sourceStage(source('Example Bill 2026 &ndash; Second reading'))).toBe(
     'Second reading',
   );
-  expect(sourceMeta(source('Example Bill 2026 &#8211; Second reading'))).toBe(
-    'Record · Second reading · 24 Sep 2026',
-  );
+  expect(
+    sourceMeta({
+      ...source('Example Bill 2026 &#8211; Second reading'),
+      slug: 'record-example',
+      href: '/doc/record-example',
+    }),
+  ).toBe('Record · Second reading · 24 Sep 2026');
   expect(personName('O&#039;NEILL, SAM, MP')).toBe("Sam O'Neill");
 });
 
@@ -207,3 +211,22 @@ test('search source details and money record links decode raw titles once', () =
     }),
   ).toMatchObject({ params: { name: "Australia's &amp; interests" } });
 });
+
+test.each(['apa', 'aglc', 'bibtex', 'ris'] as const)(
+  'Ask keeps a government source out of parliamentary %s citations',
+  (style) => {
+    const s = {
+      ...source('Statement — 2026-09-24'),
+      slug: 'doc-press-qld-100',
+      speaker: 'Office of Example',
+      url: 'https://statements.qld.gov.au/statements/100',
+    };
+    expect(sourceMeta(s)).toContain('Government release');
+    const text = citeText(s, style, null, '2026-11-11');
+    expect(text).toContain('Queensland Government');
+    expect(text).toContain('Statement');
+    expect(text).not.toMatch(
+      /Parliamentary|Office of Example|Example,|corpus v|— 2026-09/,
+    );
+  },
+);

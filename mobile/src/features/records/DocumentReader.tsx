@@ -183,6 +183,9 @@ function useSpeaker(doc: DocumentRecord | null) {
   }, []);
   const wanted =
     !!doc?.speaker &&
+    // A release may name an office or an issuer inferred from its title.
+    // Matching that byline to a roster name cannot establish a member ID.
+    recordKind(doc) !== 'press_release' &&
     doc.labels.speaker_type !== 'witness' &&
     (!committeeSpeech(doc.labels) || doc.labels.speaker_type === 'member');
   const slug = doc?.slug ?? null;
@@ -804,7 +807,12 @@ function Speaker({
   const navigation = useRecordNavigation();
   const slug = row?.slug ?? '';
   const yourMP = useIsMyMember(slug);
-  if (!doc.speaker) return null;
+  const office =
+    recordKind(doc) === 'press_release' && typeof doc.metadata.role === 'string'
+      ? doc.metadata.role.trim()
+      : null;
+  const byline = doc.speaker || office;
+  if (!byline) return null;
   return (
     <View style={styles.speaker}>
       {row && slug ? (
@@ -829,7 +837,7 @@ function Speaker({
         />
       ) : (
         <Text variant="name" wordSafe testID="doc-speaker-name">
-          {doc.speaker}
+          {byline}
         </Text>
       )}
     </View>

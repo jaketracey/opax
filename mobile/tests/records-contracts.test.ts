@@ -20,6 +20,7 @@ import {
 } from '../src/features/records/citations';
 import { assertAllowedPath } from '../src/api/policy';
 import { fromWebPath } from '../src/navigation/routes';
+import { recordOriginal, recordSource } from '../src/features/records/source';
 const responses: Record<string, unknown> = fixtures.responses;
 const speech = decodeDocument(responses['/api/resource/speech-1205524']);
 const source = readFileSync(
@@ -348,4 +349,69 @@ test('pinned bill manifest and full versions equal actual Worker outputs', async
     if (actual.generated_at) actual.generated_at = '2026-10-07T00:00:00.000Z';
     expect(actual).toEqual(expected);
   }
+});
+
+const release = decodeDocument({
+  ...(responses['/api/resource/press-pmt-reader-fixture'] as object),
+  slug: 'press-vic-sample',
+  labels: {
+    kind: 'press_release',
+    state: 'vic',
+    source: 'vic',
+    release_type: 'Media Release',
+  },
+  url: 'https://www.premier.vic.gov.au/sample',
+  title: 'Statement &amp; update — 2026-12-18',
+  metadata: {
+    date: '2026-12-18',
+    headline: 'Statement &amp; update',
+    speakers: [{ name: 'Example' }],
+  },
+});
+
+test.each([null, 'Fixture Office'])(
+  'a government statement is not a debate or a personal publication (%s)',
+  (speaker) => {
+    const doc = { ...release, speaker };
+    expect(recordSource(doc).citation.label).toBe('Premier of Victoria');
+    expect(recordOriginal(doc)?.label).toBe('Premier of Victoria');
+    const entries = citationsFor(doc, context);
+    for (const entry of entries) {
+      expect(entry.text).toContain('Statement & update');
+      expect(entry.text).toContain('Premier of Victoria');
+      expect(entry.text).toContain('Media Release');
+      expect(entry.text).toContain(doc.url!);
+      expect(entry.text).not.toMatch(
+        /Parliament|Hansard|Example|Fixture Office|Office, F/,
+      );
+    }
+    expect(entries.find((x) => x.id === 'apa')?.text).toBe(
+      'Statement & update [Media Release]. (2026, December 18). Premier of Victoria. https://www.premier.vic.gov.au/sample',
+    );
+    expect(entries.find((x) => x.id === 'ris')?.text).toContain(
+      'DA  - 2026/12/18',
+    );
+    expect(entries.find((x) => x.id === 'bibtex')?.text).toContain(
+      '18 Dec 2026',
+    );
+  },
+);
+
+test('release citations distinguish same-title dates and keep the OPAX fallback when the original is missing', () => {
+  const entries = citationsFor(
+    {
+      ...release,
+      url: null,
+      metadata: { date: '2026-12-28', headline: 'Statement &amp; update' },
+    },
+    context,
+  );
+  expect(entries.find((x) => x.id === 'apa')?.text).toContain(
+    '(2026, December 28)',
+  );
+  for (const entry of entries)
+    expect(entry.text).toContain('https://opax.com.au/doc/press-vic-sample');
+  expect(entries.map((x) => x.text).join(' ')).not.toMatch(
+    /premier\.vic\.gov\.au|Official record:/i,
+  );
 });
