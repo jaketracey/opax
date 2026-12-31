@@ -116,7 +116,7 @@ test('the actual Worker routes money before provider access for JSON and streami
    const text=await response.text()
    assert.match(text,/donations received \(AEC receipt type: Donation Received\)/)
    assert.match(text,/\$[\d,]+/)
-   assert.match(text,/See all receipt types on the money map/)
+   assert.match(text,/See all receipt types in the receipts ledger\]\(https:\/\/opax\.com\.au\/money\/receipts\?/)
    assert.doesNotMatch(text,/682 chamber speeches/)
    if(stream)assert.match(text,/event: done/)
   }

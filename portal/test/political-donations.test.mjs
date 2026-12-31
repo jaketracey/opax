@@ -61,6 +61,20 @@ test('CSV row references belong to the dated export even when the AEC replaces t
   }
 });
 
+test('the annual list explains the ledger selection, excludes public funding and keeps the chosen year', async () => {
+  for (const y of [data.years[0],data.years.at(-1)]) {
+    const {doc}=await page(root+'/'+y.year);
+    const counting=doc.getElementById('counting');
+    assert.match(counting.textContent,/Both views exclude public electoral funding/);
+    assert.match(counting.textContent,/selection of parties/);
+    const link=new URL(counting.querySelector('a[href^="/money/receipts"]').getAttribute('href'),'https://opax.test');
+    assert.equal(link.searchParams.get('jur'),'federal');
+    assert.equal(link.searchParams.get('from'),y.year.slice(0,4));
+    assert.equal(link.searchParams.get('to'),y.year.slice(0,4));
+    assert.equal(link.searchParams.has('receipt'),false);
+  }
+});
+
 test('the AEC amendment belongs only to the reviewed 2024–25 snapshot', async () => {
   // Render different snapshots directly because the Worker caches its annual file.
   const built = await build({entryPoints: [new URL('../src/political-donations.ts', import.meta.url).pathname],

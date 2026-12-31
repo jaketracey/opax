@@ -75,6 +75,8 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   const y = data.years[at], before = data.years[at + 1]
   const [top, second] = y.donors
   const when = label(y.year)
+  const start = y.year.slice(0, 4)
+  const receipts = '/money/receipts?' + new URLSearchParams({ jur: 'federal', from: start, to: start })
   // The exporter reads the archive timestamp. It cannot tell when OPAX downloaded the file.
   const snapshot = shortDate(data.downloaded)
   // The 22 Dec archive includes amendment 1 of return 84097. Replaying the annual
@@ -97,7 +99,7 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
     ${amendment}</header>
     ${donorTable(y, snapshot)}${partyTable(y, before)}
     <section class="ui-section" id="counting"><h2 class="ui-section-title">What these figures leave out</h2>
-    <p>The figures cover payments that a party’s own return calls a donation. Parties file other income, such as public funding, investments and many fundraising payments, as “other receipts”. You can see those in <a href="/money/receipts">political receipts</a>.</p>
+    <p>These figures count payments that parties reported as “Donation Received”. The <a href="${esc(receipts)}">political receipts ledger for ${when}</a> covers a selection of parties and includes subscriptions and other receipts. Both views exclude public electoral funding.</p>
     <p>${threshold ? `Parties only had to name donors who gave more than ${threshold} in ${when}. ` : 'Parties only have to name donors who give more than a set amount each year. '}Smaller gifts are missing unless the party chose to list them.</p>
     <p>Money given to independents’ campaigns, fundraising groups and other campaigners is not counted here, unless they lodged a party return.</p>
     ${y.party_transfers ? `<p>Another ${dollars(y.party_transfers)} came from parties and their branches. It is left out so that the same money is not counted twice. Fundraising clubs and companies with a party’s name are still counted as donors.</p>` : ''}

@@ -388,8 +388,26 @@
 
 .state-contracts-guide > h2 { font: var(--type-subheading); margin: 0 0 var(--space-tight); }
 .state-contracts-guide > p { font: var(--type-metadata); color: var(--ink-soft); max-width: var(--size-readable); margin: var(--space-row) 0 0; }
+.state-contracts-guide [data-contract-coverage] > strong { display: block; }
 .state-contracts-guide .ui-filter-bar { margin-block: var(--space-tight); }
 #prerender:has(+ .state-contracts-guide) > p { max-width: var(--size-readable); }
+/* At large text sizes, let the figure and controls take their own lines so
+   long supplier names still have room beside the record menu. */
+@media (width < 700px) {
+  .state-contracts-guide { container-type: inline-size; overflow-wrap: anywhere; }
+  /* Keep WebKit's native sort control within the toolbar during text zoom. */
+  .state-contracts-guide .dt-toolbar { contain: layout; position: relative; z-index: 3; }
+  @container (width < 23rem) {
+    #state-contracts-table .dt-phone { flex-direction: column-reverse; align-items: stretch; gap: var(--space-line); }
+    #state-contracts-table .dt-phone-meta { flex: none; }
+    #state-contracts-table .dt-phone-figure { margin-inline-start: 0; text-align: start; white-space: normal; }
+  }
+  @container (width < 16rem) {
+    .state-contracts-guide .dt-toolbar { display: flex; flex-direction: column; align-items: stretch; }
+    .state-contracts-guide .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    .state-contracts-guide .ui-filter-bar.state-contract-scopes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+  }
+}
 /* An individual state disclosure keeps the publisher's value basis beside the figure. */
 #prerender:has(.state-contract-record) { overflow-wrap: anywhere; }
 #prerender:has(.state-contract-record) h1 { font: var(--type-record-title); max-width: 48ch; }
@@ -5305,7 +5323,7 @@ h3 {
 
 /* Standalone grant recipients use the same type, records and quiet bronze
    actions as the other public-record detail pages. */
-.grant-recipient-page { margin-top: var(--sp-32); min-width: 0; }
+.grant-recipient-page { margin-top: var(--sp-32); min-width: 0; container-type: inline-size; }
 .grant-recipient-header { max-width: 76ch; }
 .grant-recipient-header h1 { margin: 0 0 var(--space-line); font: var(--type-title); color: var(--ink); overflow-wrap: anywhere; }
 .grant-recipient-meta { margin: 0 0 var(--sp-16); color: var(--ink-soft); font: var(--type-metadata); }
@@ -5346,7 +5364,8 @@ h3 {
 .grant-recipient-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8); margin-top: var(--sp-16); font: var(--type-fine); }
 .grant-recipient-pagination button { min-height: 44px; padding: var(--sp-8) var(--sp-12); border: var(--border-hairline) solid var(--divider-subtle); background: transparent; color: var(--bronze-ink); cursor: pointer; font: inherit; }
 .grant-recipient-pagination button:disabled { color: var(--ink-faint); cursor: default; }
-.grant-recipient-table { width: 100%; border-collapse: collapse; margin: var(--sp-24) 0; font: var(--type-fine); }
+.grant-recipient-page .table-scroll { overflow-x: auto; margin-block: var(--sp-24); }
+.grant-recipient-table { width: 100%; border-collapse: collapse; font: var(--type-fine); }
 .grant-recipient-table caption { text-align: left; margin: 0 0 var(--sp-8); font: var(--type-strong); }
 .grant-recipient-table th, .grant-recipient-table td { padding: var(--sp-12) var(--sp-8); border-bottom: var(--border-hairline) solid var(--divider-subtle); text-align: left; vertical-align: top; }
 .grant-recipient-table th:first-child { padding-left: 0; overflow-wrap: anywhere; font-weight: var(--weight-regular); }
@@ -5356,7 +5375,7 @@ h3 {
 .grant-recipient-aliases { padding-left: var(--sp-16); }
 .grant-recipient-aliases li { padding: var(--sp-4) 0; }
 .grant-recipient-skeleton { gap: var(--sp-24); min-height: 70vh; align-content: start; }
-.grant-recipient-page :is(a, button, h1, h3):focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 3px; }
+.grant-recipient-page :is(a, button, h1, h3, .table-scroll):focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 3px; }
 .grant-recipient-page > button { margin-right: var(--sp-16); min-height: 44px; }
 @media (max-width: 800px) {
   .grant-recipient-layout { grid-template-columns: 1fr; gap: 0; }
@@ -5371,6 +5390,13 @@ h3 {
   .grant-recipient-record-heading { flex-direction: column; gap: var(--sp-8); }
   .grant-recipient-facts > div { grid-template-columns: minmax(6rem, .8fr) minmax(0, 1.4fr); gap: var(--sp-8); }
   .grant-recipient-jump { column-gap: var(--sp-16); }
+}
+@container (max-width: 16rem) {
+  .grant-recipient-facts > div, .grant-recipient-metrics { grid-template-columns: minmax(0, 1fr); }
+  .grant-recipient-page :is(h2, a, dt, strong) { overflow-wrap: anywhere; }
+  .grant-recipient-table th:first-child { min-width: 7rem; }
+  .grant-recipient-page #featured-award { padding: var(--sp-8); }
+  .grant-recipient-page #featured-award .grant-recipient-award-value { font-size: var(--text-17); }
 }
 
 /* Full bill versions sit beside the overview without replacing its summary. */

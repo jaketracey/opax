@@ -9,7 +9,7 @@ import { sourceLineHTML } from '../public/party-page.js'
 type Env = { ASSETS: Fetcher; TABLE_DB: D1Database; CACHE_EPOCH?: string }
 type Block = (title: string, text: string, links?: string, crumbs?: Crumb[]) => string
 const hospitalGuide = '<a href="/explainers/launceston-hospital-mental-health-contract">Compare the two Launceston hospital contracts</a>'
-type Source = { name: string; url: string; coverage: string; licence?: string }
+type Source = { name: string; url: string; coverage: string; licence?: string; earliest: string | null; latest: string | null }
 type Manifest = { as_of: string; sources: Record<string, Source> }
 
 const register = 'State and territory contracts'
@@ -52,7 +52,8 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   if (!manifest || !source || !/^https:\/\//.test(row.url)) return error(503)
   const value = row.amount == null ? 'Not recorded' : row.amount.toLocaleString('en-AU', {style:'currency',currency:'AUD'})
   const recordDate = row.award_date && `${stateContractDateBasis(row.id)} ${shortDate(row.award_date)}`
-  const intro = [row.jurisdiction, row.agency, recordDate].filter(Boolean).join(' · ')
+  const period = recordDate || (row.financial_year && `FY ${row.financial_year}`)
+  const intro = [row.jurisdiction, row.agency, period].filter(Boolean).join(' · ')
   const abn = publishedAbn(row.supplier_abn)
   const byAbn = abn?.valid ? STATE_CONTRACTS_PATH + '?' + serializeQuery({q:'ABN ' + abn.text}, 't') : null
   const facts = [
@@ -90,7 +91,6 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     ${backToResults}
     <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>
     ${['tas:14893', 'tas:14909'].includes(row.id) ? `<p>${hospitalGuide}</p>` : ''}${notes}</div>`
-  const period = recordDate || row.financial_year
   const card = {
     kicker: [row.jurisdiction + ' contract', period].filter(Boolean).join(' · '),
     title: row.title, lines: [row.supplier || 'Supplier not recorded', row.agency],
@@ -104,7 +104,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
   if (url.searchParams.has('record')) return contractRecord(url, env, block, origin)
 
   const title = register
-  const description = 'Search disclosed contract values, dates and suppliers.'
+  const description = 'Search disclosed contract values, dates and suppliers. Actual payments can differ.'
   const { query, rejected } = guardTableURL(stateContractsTableConfig(), url)
   const [receipt, response] = await Promise.all([
     readReceipt(env),
@@ -127,8 +127,12 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
   const choices = stateContractLinks(codes, query, page)
   const selected = choices.find(scope => scope.current)?.code || ''
   const coverage = choices.map(({code}) => {
-    const note = code ? manifest.sources[code].coverage : 'Counts show available records. Each government reports different years and types of contracts.'
-    return `<p data-contract-coverage="${escapeHtml(code)}"${code === selected ? '' : ' hidden'}>${escapeHtml(note)}</p>`
+    const source = manifest.sources[code]
+    const note = source?.coverage || 'Counts show available records. Each government reports different years and types of contracts.'
+    const range = source?.earliest && source.latest
+      ? `<strong>Record dates across the ${escapeHtml(code)} dataset · ${escapeHtml(shortDate(source.earliest))} to ${escapeHtml(shortDate(source.latest))}</strong> `
+      : ''
+    return `<p data-contract-coverage="${escapeHtml(code)}"${code === selected ? '' : ' hidden'}>${range}${escapeHtml(note)}</p>`
   }).join('')
   const scopes = choices.map(({code, href, current, count, hidden}) =>
     `<a class="ui-chip" href="${escapeHtml(href)}" data-contract-jurisdiction="${escapeHtml(code)}" aria-current="${current}"${hidden ? ' hidden' : ''}>${escapeHtml(code || 'All')} <span>${escapeHtml(count)}</span></a>`

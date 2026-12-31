@@ -23,6 +23,43 @@ test('grants retains all source recipients and links only to existing profiles',
  assert.equal(config.primaryLink(rows[0]),'/money/grants/federal/recipient/name%3Afixture-1');assert.equal(config.primaryLink(rows[1]),null);
  const html=dataTableHTML(config,{rows,total:2,page:1,pageSize:50});assert.ok(html.includes(rows[0].recipient));assert.ok(toCSV(rows,config).includes(rows[0].recipient));
 });
+test('federal records with the same recipient, title and value open distinct awards',()=>{
+ const row={...rows[0],recipient:'Example Ltd',recipientKind:'company',recipientId:'abn:96010643909',title:'Community project'};
+ const records=['GA123','GA124','GA123-A1'].map(id=>({...row,id}));
+ const profile='/money/grants/federal/recipient/abn%3A96010643909';
+ const dom=new JSDOM(grantsTableHTML({rows:records,total:3,page:1,pageSize:50}));
+ const links=[...dom.window.document.querySelectorAll('[data-primary] .dt-value > a')];
+ assert.deepEqual(links.map(a=>a.getAttribute('href')),records.map(r=>profile+'?award='+r.id));
+ assert.deepEqual(links.map(a=>a.querySelector('.dt-link-caption').textContent),records.map(r=>'Award '+r.id));
+ dom.window.close();
+ for(const id of [undefined,'GA123-A','GA123&award=GA124','qld-123'])assert.equal(config.primaryLink({...row,id}),profile);
+ assert.equal(config.primaryLink({...row,id:'GA123',jurisdiction:'qld'}),profile.replace('/federal/','/qld/'));
+ assert.equal(config.primaryLink({...row,id:'GA123',recipientAvailable:0}),null);
+ assert.equal(config.primaryLink({...row,id:'GA123',recipientId:'person:example'}),null);
+});
+test('exact federal award ID search separates amendments and respects filters, facets and CSV',async()=>{
+ const awards=['GA123','GA123-A1','GA123-A10','GA1230'].map(id=>({...rows[0],id}));
+ const decoy={...rows[1],id:'GA456',program:'GA123-A1 grant administration'};
+ const local=await tableDatabase({datasets:{grants:[...awards,decoy].map(row=>({row}))}});
+ try {
+  const read=(q,params={})=>tableApi(new Request('https://local.invalid/api/table/grants?'+new URLSearchParams({q,...params})),{TABLE_DB:local.db});
+  const page=async(...args)=>(await read(...args)).json();
+  for(const q of ['gA123',' GA123-a1 ','ga123-A10']){
+   const result=await page(q);
+   assert.equal(result.total,1);
+   assert.deepEqual(result.rows.map(r=>r.id),[q.trim().toUpperCase()]);
+   assert.deepEqual(result.facets.program,[{value:'Fixture facilities',count:1}]);
+  }
+  assert.equal((await page('GA123-A2')).total,0);
+  assert.equal((await page('GA123',{'f.jurisdiction':'["qld"]'})).total,0);
+  assert.equal((await page('GA123',{'f.amount':'{"max":1}'})).total,0);
+  assert.equal((await page('GA123-A1 grant')).rows[0].id,'GA456');
+  assert.equal((await page('Fixture facilities')).total,4);
+  const csv=await read('ga123-a1',{format:'csv'});
+  assert.equal(csv.headers.get('x-table-exported'),'1');
+  assert.match(csvRecords(await csv.text())[1],/^GA123-A1,/);
+ } finally {await local.close();}
+});
 test('D1 grants keeps source rows, alternative facets, name search and CSV amounts',async()=>{
  const local=await tableDatabase({datasets:{grants:rows.map(row=>({row}))}});
  try{

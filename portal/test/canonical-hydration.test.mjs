@@ -29,3 +29,18 @@ test('directory updates clamp pagination and keep canonical and Open Graph in sy
   const directory=parsed.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='renderDirectory').getText(parsed);
   assert.match(directory,/replaceRoute\(directoryHash\(spec.kind, hashState\)\);\s*syncPathMeta\(\)/);
 });
+test('grant navigation keeps federal commitments distinct from Queensland expenditure',()=>{
+  const selectors=['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'];
+  for (const path of ['/money/grants','/money/grants?jur=federal','/money/grants?jur=qld']){
+    const values=hydrate(path,'/money','https://opax.com.au/money');
+    for(const selector of selectors){
+      const text=values.get(selector+':content');
+      assert.match(text,/selected recipients/i);
+      assert.match(text,/federal .*commitments/i);
+      assert.match(text,/Queensland .*spending/i);
+      assert.doesNotMatch(text,/every published/i);
+    }
+  }
+  const path='/money/grants/federal/recipient/abn%3A64062160614?award=GA123';
+  assert.equal(hydrate(path,path,'https://opax.com.au'+path).get(selectors[0]+':content'),'Server description');
+});

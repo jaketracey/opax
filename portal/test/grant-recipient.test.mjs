@@ -139,6 +139,50 @@ test('federal award comparisons use the linked round and ignore an apparent labe
   assert.equal(recipientAwardProgram(rounds, { pr: 'Shared label', pid: 'GO9' }), undefined);
 });
 
+test('the selected award precedes recipient actions and both breakdown tables are keyboard accessible', async () => {
+  const {JSDOM} = await import('jsdom');
+  const {mountGrantRecipient} = await import('../public/grant-recipient.js');
+  const id = 'abn:96010643909', path = grantRecipientUrl('federal', id);
+  const dom = new JSDOM('<main></main>', {url: 'https://opax.test' + path + '?award=GA123-A1'});
+  const saved = {document: globalThis.document, location: globalThis.location, fetch: globalThis.fetch, window: globalThis.window};
+  Object.assign(globalThis, {window: dom.window, document: dom.window.document, location: dom.window.location});
+  const grant = {n:'Project', ag:'Agency', fy:'2025-26', s:'2026-02-16', v:55000};
+  const data = {id, n:'Example Ltd', jur:'federal', k:'company', t:110000, c:2, grants:[{...grant,id:'GA123'},{...grant,id:'GA123-A1'}],
+    by:{'2025-26':[110000,2]}, agencies:[['Agency',110000]]};
+  globalThis.fetch = async url => {
+    if (url === '/graph/grants.federal.json') return Response.json({meta:{}, recipients:[{id,sh:0}], programs:[]});
+    if (url === '/grants/federal/shard-00.json') return Response.json({[fileKey(id)]:data});
+    return Response.json({});
+  };
+  const root = document.querySelector('main');
+  const view = mountGrantRecipient(root, {jurisdiction:'federal',id});
+  try {
+    await view.ready;
+    const award = root.querySelector('#featured-award');
+    assert.match(award.textContent,/GA123-A1.*\$55,000.*2025-26/);
+    assert.ok(root.querySelector('#featured-award + .grant-recipient-actions a[download]'));
+    assert.equal(new URL(award.querySelector('a').href).searchParams.get('GaId'),'GA123-A1');
+    const tables = [...root.querySelectorAll('#recipient-breakdown [role="region"][tabindex="0"] > table')];
+    assert.deepEqual(tables.map(t=>t.caption.textContent),['Award value by financial year','By agency']);
+    for (const table of tables) assert.equal(table.parentElement.getAttribute('aria-label'),table.caption.textContent);
+    const region = tables[0].parentElement;
+    Object.defineProperties(region, {clientWidth:{value:240}, scrollWidth:{value:544}});
+    const press = (key, target=region, options={}) => target.dispatchEvent(new window.KeyboardEvent('keydown', {key, bubbles:true, cancelable:true, ...options}));
+    assert.equal(press('ArrowRight'), false);
+    assert.ok(region.scrollLeft > 0);
+    assert.equal(press('ArrowLeft'), false);
+    assert.equal(region.scrollLeft, 0);
+    assert.equal(press('ArrowRight', region, {altKey:true}), true);
+    assert.equal(press('ArrowRight', tables[0]), true);
+    assert.equal(press('ArrowRight', tables[1].parentElement), true);
+    assert.equal(press('ArrowDown'), true);
+  } finally {
+    view.destroy();
+    Object.assign(globalThis, saved);
+    dom.window.close();
+  }
+});
+
 test('published federal links agree with the award and recipient on each program page', () => {
   const asset = path => JSON.parse(readFileSync(new URL('../public/' + path, import.meta.url), 'utf8'));
   const index = asset('graph/grants.federal.json');
