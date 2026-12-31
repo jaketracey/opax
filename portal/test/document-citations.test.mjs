@@ -188,6 +188,20 @@ test('Victorian contributions keep the official fragment and proof status in the
   }
 });
 
+test('Victorian citations include the next proof turn only when its byline and source agree', () => {
+  const first = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37397#1815';
+  const note = {byline:'Richard WELCH:', interruption:'Members interjecting.', source_url:first+'X1'};
+  const panel = (change={}) => JSDOM.fragment(render({slug:'speech-1640097',title:'Cybersecurity',speaker:'Richard Welch',
+    text:['First turn.',note.interruption,note.byline,'Second turn.'].join('\n\n'),
+    labels:{kind:'speech',state:'vic',source:'vic_hansard',chamber:'vic_lc'},
+    metadata:{date:'2026-12-22',source_url:first,proof:true,hansard_continuation:{...note,...change}}}));
+  const both = panel();
+  assert.deepEqual([...both.querySelectorAll('a')].map(a=>a.href),[first,first+'X1']);
+  for (const node of [...both.querySelectorAll('pre')].slice(-2)) assert.ok(node.textContent.includes(first+'X1'));
+  for (const change of [{source_url:'javascript:void(0)'},{source_url:first+'X2'},{byline:'Someone else:'},{interruption:'Different.'}])
+    assert.deepEqual([...panel(change).querySelectorAll('a')].map(a=>a.href),[first]);
+});
+
 test('estimates citations identify the hearing, original and verified proof page instead of a chamber debate', () => {
   const href = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22committees%2Festimate%2F30043%2F0000%22';
   const doc = {slug:'speech-1631275', url:href, title:'Defence estimates', speaker:'Natasha Fox',

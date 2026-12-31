@@ -14642,9 +14642,11 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     slug: doc.slug, title: doc.title, speaker: doc.speaker,
     date: doc.metadata?.date || "", sourceUrl: safeUrl(doc.url), ...details?.exportFields,
   };
+  const continuation = victorianContinuation(doc, speechSource);
   if (kind === 'speech' && (doc.labels?.state === 'federal' || speechSource)) {
     src.sourceUrl = speechSource?.href;
     if (speechSource) src.citationNote = `${speechSource.label}: ${speechSource.href}`;
+    if (continuation) src.citationNote += `. Next turn, ${continuation.byline} ${continuation.href}`;
   }
   let citation;
   if (!details) {
@@ -14661,7 +14663,8 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     citation = `
       <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
       <p class="fineprint">Check the official record for exact wording and page numbers.${speechSource
-        ? ` <a href="${esc(speechSource.href)}" rel="noopener" target="_blank">${esc(speechSource.label)}${speechSource.wholeSitting ? ' (whole sitting)' : ''} ↗︎</a>` : ""}</p>
+        ? ` <a href="${esc(speechSource.href)}" rel="noopener" target="_blank">${esc(speechSource.label)}${speechSource.wholeSitting ? ' (whole sitting)' : ''} ↗︎</a>` : ""}${continuation
+        ? ` <a href="${esc(continuation.href)}" rel="noopener" target="_blank">Next turn in Proof Hansard · ${esc(continuation.byline)} ↗︎</a>` : ""}</p>
       <h3>APA 7</h3><pre>${esc(apa)}</pre>`;
   } else {
     citation = `<h3>Source citation</h3><pre>${esc([doc.title || doc.slug, details.description, url].join("\n"))}</pre>
@@ -14671,6 +14674,18 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     <h3>BibTeX</h3><pre>${esc(bibtexFor(src))}</pre>
     <h3>RIS</h3><pre>${esc(risFor(src))}</pre>
     <button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
+}
+
+// Only use the separately reviewed fragment when both bylines and the
+// printed chamber note still agree with the complete reader transcript.
+function victorianContinuation(doc, source) {
+  const turn = doc.metadata?.hansard_continuation;
+  if (!turn || !source || doc.labels?.source !== 'vic_hansard' || doc.metadata.proof !== true ||
+      !/#\d+$/.test(source.href) || turn.source_url !== source.href + 'X1' || typeof doc.text !== 'string') return null;
+  const parts = doc.text.split('\n\n');
+  if (parts.length !== (turn.decision ? 5 : 4) || !parts.every(Boolean) ||
+      parts[1] !== turn.interruption || parts[2] !== turn.byline || parts[4] !== turn.decision) return null;
+  return { first: parts[0], interruption: parts[1], byline: parts[2], resumed: parts[3], decision: parts[4], href: turn.source_url };
 }
 
 function documentSpeechSource(doc) {
@@ -15286,6 +15301,25 @@ function renderDocText(doc) {
     p.textContent = value;
     nodes.push(p);
   };
+  const continuation = doc.metadata?.hansard_continuation && victorianContinuation(doc, documentSpeechSource(doc));
+  if (continuation) {
+    paragraph(continuation.first);
+    paragraph(continuation.interruption, "doc-interjection");
+    const byline = document.createElement("p");
+    byline.className = "doc-source-byline";
+    const link = document.createElement("a");
+    link.href = continuation.href;
+    link.rel = "noopener noreferrer";
+    link.target = "_blank";
+    link.textContent = continuation.byline;
+    link.setAttribute("aria-label", continuation.byline + " Next turn in Victorian Parliament Proof Hansard");
+    byline.append(link);
+    nodes.push(byline);
+    paragraph(continuation.resumed);
+    if (continuation.decision) paragraph(continuation.decision, "doc-source-context");
+    $("doc-text").replaceChildren(...nodes);
+    return;
+  }
   // Require a timestamp and an exact normalised identity match. An unrelated
   // speaker, a quoted banner or a bare time must stay in the record text.
   const banner = text.match(/^\s*([^:\r\n()]{2,100})(?:\s*\([^()\r\n]{0,180}\))*?\s*\(\s*\d[\d \t]*:[\d \t]+(?::[\d \t]+)?\s*\)\s*:[ \t]*/);

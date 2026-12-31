@@ -167,6 +167,31 @@ test('a Victorian proof link identifies the exact contribution and rejects a con
   assert.equal(await read(meta, text + ' Another turn.'), null);
 });
 
+test('an interrupted Victorian proof keeps both turns and the chamber note but drops the combined brief', async () => {
+  const slug = 'speech-1640097';
+  const labels = {kind:'speech', state:'vic', source:'vic_hansard', chamber:'vic_lc'};
+  const meta = {speech_id:1640097, date:'2026-12-22', person_id:'vic_richard_welch', speaker_raw:'Richard Welch', word_count:103};
+  const first = 'Thank you, Mr Batchelor, for that question. It’s a little bit like the previous question: you can’t do any reform in the state without catastrophic consequences, which means we should be frozen in time from 28 November and nothing should ever change. It’s also this very confused position you seem to have, that cybersecurity and back office staff are so intrinsically linked, because if they were, why did you make cyber programs lapse in your own budgets?';
+  const parts = [first, 'Members interjecting.', 'Richard WELCH:', 'You cut them. I was actually wondering all week what version of the Labor Party would turn up this week, because –'];
+  const read = (extra={}, changes={}, body=parts.join(' ')) =>
+    readSource({body:field(body),'da-summary-t-body':field('Old combined brief.')}, slug, {
+      origin:{collaborators:['Richard Welch']}, extra:{metadata:{...meta,...extra}},
+      usermetadata:{classifications:Object.entries({...labels,...changes}).map(([labelset,label])=>({labelset,label}))},
+    });
+  const result = await read({}, {}, parts.join('\u00a0'));
+  assert.equal(result.url,'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37397#1815');
+  assert.equal(result.metadata.proof,true);
+  assert.equal(result.metadata.word_count,103);
+  assert.equal(result.text,parts.join('\n\n'));
+  assert.deepEqual(result.metadata.hansard_continuation,{interruption:parts[1],byline:parts[2],source_url:result.url+'X1'});
+  assert.equal(result.summary,null);
+  for (const changed of [await read({person_id:'different'}), await read({}, {speaker_type:'multi_speaker'}),
+      await read({speaker_raw:'Someone else'}), await read({}, {}, parts.join(' ')+' More.')]) {
+    assert.equal(changed.metadata.hansard_continuation,undefined);
+    assert.equal(changed.url,null);
+  }
+});
+
 test('Victorian proof decisions with non-breaking spaces stay outside the member’s words', () => {
   const spoken = 'First paragraph.\n\nSecond\u00a0paragraph.';
   const decision = 'Amendment negatived; clause agreed to; clauses 3 to 13 agreed to.';

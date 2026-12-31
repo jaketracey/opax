@@ -10,15 +10,15 @@ test('government records link to their originals in the HTML served before scrip
   t.after(() => Object.assign(globalThis, previous))
   globalThis.caches = { default: { async match() {}, async put() {} } }
   const env = { ARAG_ZONE: 'fixture', ARAG_KB_ID: 'test', ARAG_KB_TOKEN: 'fixture', CACHE_EPOCH: 'fixture' }
-  async function render(slug, source, url, summary) {
+  async function render(slug, source, url, summary, { speaker, ...metadata } = {}) {
     globalThis.fetch = async req => {
       const upstream = new URL(req)
       assert.equal(upstream.hostname, 'fixture.rag.progress.cloud')
       assert.ok(upstream.pathname.endsWith('/slug/' + slug))
       return Response.json({
-        slug, title: 'Announcement', origin: { url },
+        slug, title: 'Announcement', origin: { url, collaborators: speaker ? [speaker] : [] },
         usermetadata: { classifications: [{ labelset: 'kind', label: 'press_release' }, { labelset: 'source', label: source }] },
-        extra: { metadata: { headline: 'Announcement', date: '2026-12-29' } },
+        extra: { metadata: { headline: 'Announcement', date: '2026-12-29', ...metadata } },
         data: { texts: { 'da-summary-t-body': { value: { body: summary } } } },
       })
     }
@@ -42,9 +42,36 @@ test('government records link to their originals in the HTML served before scrip
     assert.ok(link.textContent.includes(publisher))
     assert.equal(section.querySelectorAll('a').length, 1)
   }
+  // Two identically headed statements are distinguished by their publication days.
+  for (const [id, day] of [['0', '18'], ['1', '28']]) {
+    const slug = 'press-vic-statement-premier-' + id
+    const url = 'https://www.premier.vic.gov.au/statement-premier-' + id
+    const section = await render(slug, 'vic', url, 'A short summary.', {
+      speaker: 'Jess Wilson', role: 'Premier', date: '2026-12-' + day,
+    })
+    const notice = section.querySelector('.answer-notice')
+    assert.equal(notice.previousElementSibling.textContent, 'A short summary.')
+    assert.ok(notice.nextElementSibling.textContent.includes('Published ' + day + ' December 2026 · Jess Wilson · Premier'))
+    assert.equal(notice.nextElementSibling.querySelector('a').href, url)
+  }
+  const unnamed = await render('press-vic-celebrate-new-year-safely', 'vic', null, 'A short summary.', {
+    date: '2026-12-30', quoted_speakers: [{ name: 'A quoted speaker' }],
+  })
+  assert.match(unnamed.textContent, /Published 30 December 2026/)
+  assert.match(unnamed.textContent, /Original link unavailable/)
+  assert.doesNotMatch(unnamed.textContent, /A quoted speaker|undefined|null/)
+  assert.equal(unnamed.querySelector('a'), null)
+  const office = await render('press-qld-106695', 'qld', qld, 'A short summary.', {
+    role: 'Minister for <Transport> & Roads', date: null,
+  })
+  assert.match(office.textContent, /Minister for <Transport> & Roads/)
+  assert.doesNotMatch(office.textContent, /Published|undefined|null/)
+  assert.equal(office.querySelector('transport'), null)
+
   const plain = await render('press-qld-106695', 'qld', qld)
   assert.equal(plain.querySelector('a').getAttribute('href'), qld)
   assert.equal(plain.querySelector('.answer-notice'), null)
+  assert.equal(plain.textContent.match(/29 December 2026/g)?.length, 1)
 
   for (const invalid of [
     null, '/doc/something', 'javascript:alert(1)', 'http://statements.qld.gov.au/statements/106695',

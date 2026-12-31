@@ -194,6 +194,60 @@ test('a newly indexed transcript keeps the original recording without a stale vi
   } finally { restore(); }
 });
 
+test('dates open ranked search results and an older round points to the publisher when exact links are missing', async () => {
+  const restore = stubKb();
+  try {
+    const older = JSDOM.fragment(main((await page('/estimates/2026-05')).html));
+    const info = older.querySelector('#transcripts > p');
+    assert.match(info?.textContent ?? '', /ranked search results/);
+    assert.match(info.textContent, /no direct links/i);
+    assert.equal(info.querySelector('a').getAttribute('href'), calendar.source_url);
+    const dates = [...older.querySelectorAll('.hub-hearing-days a')];
+    assert.equal(dates.length, MAY.length);
+    assert.ok(dates.every(a => a.textContent.startsWith('Search ')));
+    assert.equal(older.querySelector('#archive, #recordings, a[href*="parlinfo"]'), null);
+    const complete = JSDOM.fragment(main((await page('/estimates/2026-10')).html));
+    assert.match(complete.querySelector('#transcripts > p').textContent, /ranked search results/);
+    assert.doesNotMatch(complete.querySelector('#transcripts > p').textContent, /no direct links/i);
+    assert.equal(complete.querySelector('#archive'), null);
+  } finally { restore(); }
+});
+
+test('an outage retains the separate published Hansard and recording links without creating searchable days', async () => {
+  const doc = JSDOM.fragment(main((await page('/estimates/2026-10', {})).html));
+  assert.match(doc.querySelector('.ui-page-meta').textContent, /Transcript search is unavailable/);
+  assert.equal(doc.querySelector('#transcripts, a[href^="/ask?"]'), null);
+  assert.ok(doc.querySelector('a[href="#archive"]'));
+  const archive = doc.querySelector('#archive');
+  assert.equal(archive.querySelectorAll('li').length, OCT.length);
+  assert.match(archive.textContent, /Proof transcripts can be corrected/);
+  for (const h of manifest.hearings) {
+    const row = archive.querySelector('a[href="/video/estimates/' + h.ref + '"]').closest('li');
+    assert.ok(row.textContent.includes(h.committee));
+    assert.ok(row.querySelector('a[href="' + h.source_url.replace(/^http:/, 'https:') + '"]').textContent.includes('Proof'));
+  }
+  assert.equal(doc.querySelectorAll('#recordings li').length, 2);
+  assert.equal(doc.querySelector('#recordings a[href*="parlinfo"]'), null);
+});
+
+test('a partial read reports uncertainty in view and keeps only missing hearings in the archive section', async () => {
+  const restore = stubKb({ fail: (full, day) =>
+    (full === committee('economics').full && day === '2026-10-28') || MAY.some(h => h.full === full && h.day === day) });
+  try {
+    const doc = JSDOM.fragment(main((await page('/estimates/2026-10')).html));
+    assert.match(doc.querySelector('.ui-page-meta').textContent, /13 transcripts.*incomplete/i);
+    assert.equal(doc.querySelectorAll('#transcripts .hub-hearing-days li').length, 13);
+    assert.equal(doc.querySelectorAll('#archive li').length, 1);
+    assert.ok(doc.querySelector('#archive a[href="/video/estimates/30040"]'));
+    assert.equal(doc.querySelectorAll('a[href^="/video/estimates/"]').length, 14);
+    const empty = JSDOM.fragment(main((await page('/estimates/2026-05')).html));
+    assert.match(empty.querySelector('.ui-page-meta').textContent, /incomplete/i);
+    assert.doesNotMatch(empty.textContent, /No transcripts on record/);
+    assert.equal(empty.querySelector('#transcripts, #recordings, #archive'), null);
+    assert.ok(empty.querySelector('.ui-page-head > p a[href="' + calendar.source_url + '"]'));
+  } finally { restore(); }
+});
+
 test('an older round reads the same way; an unknown round is not found; a knowledge box outage says so', async () => {
   const restore = stubKb();
   try {
@@ -211,7 +265,7 @@ test('an older round reads the same way; an unknown round is not found; a knowle
   try {
     const out = await page('/estimates/2026-10');
     assert.equal(out.status, 200);
-    assert.match(main(out.html), /Transcripts could not be loaded\./);
+    assert.match(main(out.html), /Transcript search is unavailable\./);
     assert.match(main(out.html), /id="recordings"/);
     assert.match(main(out.html), /not payments/);
   } finally { down(); }
