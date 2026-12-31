@@ -93,6 +93,18 @@ function snapshotNotes(r: Instrument, snapshot: string) {
   return [...notes].map(([note, references]) => `<p>${[esc(note), ...references].join(' ')}</p>`).join('')
 }
 
+// The shared table pages with buttons. Keep the same filtered results reachable without scripts.
+function instrumentPaging(page: Page, query: Query, urlKey?: string) {
+  if (page.total <= page.pageSize) return ''
+  const link = (number: number, rel: 'prev' | 'next', label: string) => {
+    const params = serializeQuery({...query, page:number}, urlKey)
+    return `<a rel="${rel}" href="/instruments${params ? '?' + esc(params) : ''}">${label}</a>`
+  }
+  const prev = page.page > 1 ? link(page.page - 1, 'prev', 'Previous page') : ''
+  const next = page.page * page.pageSize < page.total ? link(page.page + 1, 'next', 'Next page') : ''
+  return `<noscript><nav aria-label="Instrument pages">${prev}${next}</nav></noscript>`
+}
+
 export async function instrumentPage(id: string | null, url: URL, read: Read, block: Block, readPage?: (query:Query)=>Promise<Page>) {
   const missing = () => {
     // Only offer a Federal Register identifier, never arbitrary path or query text.
@@ -134,7 +146,7 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       const facts = block('Federal legislative instruments', description, '', trail('/instruments'))
       const table = `<div data-register-table="${config.id}">${dataTableHTML(config,page,tableURL)}<script type="application/json" data-register-config>${JSON.stringify({config}).replace(/</g,'\\u003c')}</script></div>`
       return { title: 'Federal legislative instruments · OPAX', description, status: 200,noindex:guarded.rejected || Boolean(url.search),
-        prerender: facts + `<section class="wrap instrument-content">${table}${sourceLine(manifest, [],notes)}</section>` }
+        prerender: facts + `<section class="wrap instrument-content">${table}${instrumentPaging(page, query, config.urlKey)}${sourceLine(manifest, [],notes)}</section>` }
     }
     const chunk = manifest.lookup[id]
     if (!Number.isInteger(chunk) || !manifest.chunks[chunk]) return missing()
@@ -145,14 +157,17 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
     const r = record.source
     const departments = r.administeringDepartments || []
     const sourceVersions = r.versions || []
-    const portfolios = [...new Set(departments.map(d => clean(d.portfolio)).filter(Boolean))].join('; ')
+    // Match instrumentTableRows exactly. A line break inside a portfolio is part of
+    // its filter value on the Register, even when the displayed label uses a space.
+    const portfolioKeys = [...new Set(departments.flatMap(d => (d.portfolio ?? '').split(';').map(p => p.trim()).filter(Boolean)))]
+    const portfolios = portfolioKeys.map(clean).join('; ')
     const names = new Set(departments.map(d => clean(d.name)).filter(Boolean))
     const related = records.map(item => item.source).filter(item => item.id !== id && FRL_ID.test(item.id)
       && item.subCollection === r.subCollection && item.administeringDepartments?.some(d => names.has(clean(d.name)))).slice(0, 4)
-    const portfolio = clean(departments[0]?.portfolio)
+    const portfolioLinks = portfolioKeys.map(p => `<a href="/instruments?portfolio=${esc(encodeURIComponent(p))}">${esc(clean(p))} portfolio</a> · `).join('')
     const more = `<section class="ui-section instrument-section"><h2 class="ui-section-title">${related.length ? 'Other instruments administered by the same department' : 'Browse instruments'}</h2>
       ${related.length ? `<ul>${related.map(item => `<li><a href="/instrument/${item.id}">${esc(item.name)}</a></li>`).join('')}</ul>` : ''}
-      <p>${portfolio ? `<a href="/instruments?portfolio=${encodeURIComponent(portfolio)}">${esc(portfolio)} portfolio</a> · ` : ''}<a href="/instruments">All federal instruments</a></p></section>`
+      <p>${portfolioLinks}<a href="/instruments">All federal instruments</a></p></section>`
     const kind = words([r.subCollection, r.isPrincipal === true ? 'Principal' : r.isPrincipal === false ? 'Amending' : null].filter(Boolean).join(' · '))
     const status = words(r.status).toLowerCase()
     // One meta line under the title: status, type and the making date (principle 3).

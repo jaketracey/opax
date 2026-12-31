@@ -50,6 +50,9 @@ def validate_record(row, *, public=False):
         provenance = rec.get('provenance', 'html')
         if provenance != 'html' and (not re.fullmatch(r'pdf p\.[1-9]\d*', provenance) or provenance != f"pdf p.{rec.get('page')}"):
             raise Held('Invalid recommendation provenance')
+    if public and any("source_intro" in rec for rec in row["recommendations"]):
+        if public_html_fields(row)["recommendations"] != row["recommendations"]:
+            raise Held("Unverified recommendation introduction")
     if row.get('pdf'):
         pdf = row['pdf']
         if public and (set(pdf) - PUBLIC_PDF_FIELDS or 'extraction_holds' in row):
@@ -92,6 +95,10 @@ def public_recommendations(rows):
         return False
 
     def project(rec):
+        # This field is added only by the reviewed projection below. Never
+        # carry it across a changed report, list, recipient or provenance.
+        if "source_intro" in rec:
+            rec = {k: v for k, v in rec.items() if k != "source_intro"}
         if rec.get("provenance", "html") != "html": return rec
         label = rec.get("addressed_to")
         if copied_advice(label or ""): label = None
@@ -101,6 +108,20 @@ def public_recommendations(rows):
         return {**rec, "addressed_to": label} if label != rec.get("addressed_to") else rec
 
     return [project(rec) for rec in rows]
+
+
+def reviewed_introductions(recs, labels, digest):
+    """Attach the QAO heading to each numbered item in its reviewed range."""
+    # Identical wording can appear under different headings in one report.
+    # Match the entire ordered list before using the reviewed numbering.
+    advice = "\n".join(rec["text"] for rec in recs).encode()
+    if ([rec["number"] for rec in recs] != list(range(1, len(labels) + 1))
+            or any(rec.get("provenance", "html") != "html" for rec in recs)
+            or hashlib.sha256(advice).hexdigest() != digest):
+        return recs
+    return [{**rec, "addressed_to": label, "source_intro": f"We recommend that {label}:"}
+            if rec.get("addressed_to") in (None, label) else rec
+            for rec, label in zip(recs, labels)]
 
 
 def public_html_fields(row):
@@ -113,16 +134,24 @@ def public_html_fields(row):
     recs = public_recommendations(row["recommendations"])
     entities = row["entities"]
     source = (row["id"], row["canonical_url"], row.get("page_sha256"))
+    if source == ("qao-2018-19-16", INDEX + "/follow-maintenance-public-schools",
+                  "aa79b904aaa1be9916f8df5a35893f534dadfa0024547d4229437cdd19d70790"):
+        recs = reviewed_introductions(recs, ["the Department of Education"],
+            "5a4f0df99ec177d5157e347bafdbaafced5d3a4028c1234013051eb2af300aca")
     if source == ("qao-2018-19-17", INDEX + "/managing-consumer-food-safety-queensland",
                   "59f92ebcc90b65470356b70e9a15b173418603adff1a925a3d3f64701f427643"):
-        # The Brisbane heading covers 8 and 9. Item 11 repeats 9 verbatim
-        # under a different council, so require the ordered source list.
-        advice = "\n".join(rec["text"] for rec in recs).encode()
-        if ([rec["number"] for rec in recs] == list(range(1, 15))
-                and all(rec.get("provenance", "html") == "html" for rec in recs)
-                and hashlib.sha256(advice).hexdigest() == "dca68aeecc7e54c7acd8d96aa2e319f7139070edb649356ebdce67c28c76b7c4"):
-            recs = [{**rec, "addressed_to": "the Brisbane City Council"}
-                    if rec["number"] in (8, 9) and not rec.get("addressed_to") else rec for rec in recs]
+        # Training (7) remains under Queensland Health. Local government
+        # starts at 8. Items 9 and 11 have identical advice for two councils.
+        labels = (["the Department of Health, in collaboration with hospital and health services"] * 7
+                  + ["the Brisbane City Council"] * 2 + ["the Council of the City of Gold Coast"] * 2
+                  + ["the Cairns Regional Council"] * 3)
+        recs = reviewed_introductions(recs, labels,
+            "dca68aeecc7e54c7acd8d96aa2e319f7139070edb649356ebdce67c28c76b7c4")
+    if source == ("qao-2026-27-1", INDEX + "/rehabilitating-reintegrating-prisoners",
+                  "aa17cc84201833bfa8f3e2b2cb3860247f96f11cd27764fe346225541be44ebf"):
+        # Each of five first-column lists has its own QAO introduction.
+        recs = reviewed_introductions(recs, ["Queensland Corrective Services"] * 5,
+            "bef6c542eea9a825ab3bb6d18c0e015eb90bf3adb5719a4e013a99f1ef3aec97")
     if source == (*STATUS_2026, "9b4e5ff677c689cf6a17de6d4c32c8a492163edd56b706a91f665aa9392629e1"):
         # The old parser used the historical gambling audit's scope. The
         # only new advice is Chapter 3, Recommendation 1 (QAO HTML, CC BY 4.0).
@@ -147,13 +176,9 @@ def public_html_fields(row):
         second = "Department of Youth Justice and Victim Support"
         if [name.partition(" as the owner of ")[0] for name in entities] == [first, second]:
             entities = [first, second]
-        advice = "\n".join(rec["text"] for rec in recs).encode()
-        if ([rec["number"] for rec in recs] == [1, 2, 3, 4, 5]
-                and all(rec.get("provenance", "html") == "html" for rec in recs)
-                and hashlib.sha256(advice).hexdigest() == "e603db9bbcb1e42ae0eb4bc36a38bdd674827c39950b6695ec98c3bc4361e1c9"):
-            labels = ["the " + first] * 4 + ["the " + first + " and the " + second]
-            recs = [rec if rec.get("addressed_to") else {**rec, "addressed_to": label}
-                    for rec, label in zip(recs, labels)]
+        labels = ["the " + first] * 4 + ["the " + first + " and the " + second]
+        recs = reviewed_introductions(recs, labels,
+            "e603db9bbcb1e42ae0eb4bc36a38bdd674827c39950b6695ec98c3bc4361e1c9")
     return {**row, "entities": entities, "recommendations": recs}
 
 

@@ -65,6 +65,31 @@ test('audit detail has numbered verbatim QAO text, one dated meta line, SourceLi
  assert.doesNotMatch(page.prerender,/\/subject\/person|Machine-written/);
 });
 
+test('only reviewed HTML introductions distinguish identical advice for different recipients',async()=> {
+ const row=structuredClone(fixture.reports[0]);
+ const item={...row.recommendations[0],html:'<p>Check the records.</p>',text:'Check the records.',provenance:'html'};
+ const advice=(number,name)=>({...item,number,addressed_to:name,source_intro:'We recommend that '+name+':'});
+ row.recommendations=[
+  advice(9,'the Brisbane City Council'),
+  {...advice(10,'a previous item'),source_intro:undefined},
+  advice(11,'the Council of the City of Gold Coast'),
+  {...advice(12,'the wrong recipient'),addressed_to:'another body'},
+  {...advice(13,'a PDF name'),provenance:'pdf p.4',page:4},
+  advice(14,'Research & Monitoring'),
+ ];
+ const render=()=>auditPage(row.id,new URL('https://opax.com.au/audit/'+row.id),
+  async path=>path.includes('reports-')?{records:[row]}:read(path),block);
+ const page=await render();
+ assert.equal((page.prerender.match(/class="audit-intro"/g)||[]).length,3);
+ for(const [number,name] of [[9,'the Brisbane City Council'],[11,'the Council of the City of Gold Coast'],[14,'Research &amp; Monitoring']]){
+  assert.ok(page.prerender.includes(`<li value="${number}"><p class="audit-intro"><strong>We recommend that ${name}:</strong></p>${item.html}`));
+ }
+ assert.doesNotMatch(page.prerender,/a previous item|the wrong recipient|another body|a PDF name/);
+ assert.equal((page.prerender.match(/Check the records\./g)||[]).length,6);
+ row.licence.body_skipped=true;
+ assert.doesNotMatch((await render()).prerender,/audit-intro|Check the records|Brisbane City Council/);
+});
+
 test('audit detail preserves alphabetic source markers and leaves unpublished numbers unnumbered',async()=> {
  const record=structuredClone(fixture.reports[0]);record.recommendations[0].html='<p>Source words</p><ol type="a" start="3"><li value="5">A source subpoint.</li></ol>';
  const render=async row=>auditPage(row.id,new URL('https://opax.com.au/audit/'+row.id),async path=>path.includes('reports-')?{records:[row]}:read(path),block);

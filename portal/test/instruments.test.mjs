@@ -76,6 +76,56 @@ test('directory filters title, portfolio, type, commencement year and status wit
   assert.doesNotMatch(result.prerender,/\/subject\/person\//);
 });
 
+test('detail links preserve exact table filters for every portfolio, including line breaks in a name', async () => {
+  const transport = 'Infrastructure, Transport, \nCommunications and the Arts';
+  const source = {...fixture.titles[0], administeringDepartments:[
+    {name:'A',portfolio:transport}, {name:'B',portfolio:'Finance'}, {name:'C',portfolio:'Finance'}, {name:'D',portfolio:null},
+  ]};
+  const other = {...fixture.titles[0],id:'F2026L00002',administeringDepartments:[{name:'E',portfolio:'Education'}]};
+  const files = exportFixture({...fixture,count:2,odata_count:2,metadata_coverage:{expanded_titles:2,missing_expansion_ids:[]},titles:[source,other]});
+  const readSnapshot = async path => JSON.parse(files[path.slice('/instruments/'.length)]);
+  const url = new URL('https://opax.com.au/instrument/'+source.id);
+  const detail = await instrumentPage(source.id,url,readSnapshot,block);
+  const root = JSDOM.fragment(detail.prerender);
+  const links = [...root.querySelectorAll('a[href^="/instruments?portfolio="]')];
+  assert.deepEqual(links.map(a=>new URL(a.href,url).searchParams.get('portfolio')),[transport,'Finance']);
+  assert.deepEqual(links.map(a=>a.textContent),['Infrastructure, Transport, Communications and the Arts portfolio','Finance portfolio']);
+  for (const link of links) {
+    const directory = await instrumentPage(null,new URL(link.href,url),readSnapshot,block);
+    const matches = JSDOM.fragment(directory.prerender).querySelectorAll('a[href^="/instrument/"]');
+    assert.deepEqual([...matches].map(a=>a.href),['/instrument/'+source.id]);
+  }
+  assert.deepEqual(JSON.parse(root.querySelector('pre').textContent),source);
+});
+
+test('instrument paging without JavaScript retains the exact portfolio and only the table query', async () => {
+  const url = new URL('https://opax.com.au/instruments?portfolio=A%20%0AB&instruments.q=transport&instruments.sort=registered:desc&unrelated=private');
+  const pages = async address => {
+    let requested;
+    const result = await instrumentPage(null,address,read,block,async query=>{
+      requested=query;
+      return {rows:[],total:51,page:query.page || 1,pageSize:50,facets:{}};
+    });
+    assert.equal(result.status,200);
+    assert.deepEqual(requested.filters.portfolios,['A \nB']);
+    assert.equal(requested.q,'transport');
+    assert.deepEqual(requested.sort,{key:'registered',dir:'desc'});
+    const nav = new JSDOM(result.prerender).window.document.querySelector('noscript nav');
+    assert.ok(nav);
+    assert.doesNotMatch(nav.outerHTML,/unrelated|private/);
+    return nav;
+  };
+  const first = await pages(url);
+  assert.equal(first.querySelector('a[rel="prev"]'),null);
+  const next = new URL(first.querySelector('a[rel="next"]').href,url);
+  assert.equal(next.searchParams.get('instruments.page'),'2');
+  const second = await pages(next);
+  assert.equal(second.querySelector('a[rel="next"]'),null);
+  const previous = new URL(second.querySelector('a[rel="prev"]').href,url);
+  assert.equal(previous.searchParams.has('instruments.page'),false);
+  await pages(previous);
+});
+
 test('an evidenced bounded plain gap is public only as a small directory note', async () => {
   const records=Array.from({length:2000},(_,i)=>({...fixture.titles[0],id:`F2026L${String(i).padStart(5,'0')}`}));
   const staged={...fixture,titles:records,count:2001,odata_count:2001,exported:2000,unresolved_gap:1,

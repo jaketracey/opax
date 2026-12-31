@@ -403,10 +403,11 @@ def public_body(name):
         and not re.search(r"\b(?:Mr|Mrs|Ms|Dr|Professor|Minister|private|non-government|recommendations?|report|whether|should|this|was|were|plans?|invests?|designs?|builds?|lead|manage|has|have|provides?|that|which|focused|focusing|assessed|effectively|process(?:es)?)\b", name, re.I))
 
 
-# A formal name (or paired names) following a QAO table introduction.
-# Extra verbs, qualifications and lower-case clauses need separate review.
+# Preserve explicit public body headings when a later sentence contains
+# "should". Keep the Health collaboration qualifier in the source wording.
 DEPARTMENT = r"the Department of [A-Z][\w’-]*,?(?: (?:[A-Z][\w’-]*,?|and|of|the))*"
-BODY_INTRO = re.compile(rf"We recommend that ({DEPARTMENT}|the Brisbane City Council):")
+BODY_INTRO = re.compile(rf"We recommend that ({DEPARTMENT}|the Brisbane City Council|Queensland Corrective Services"
+                        r"|the Department of Health, in collaboration with hospital and health services):")
 
 
 def direct_html_recipient(value):
