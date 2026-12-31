@@ -15,7 +15,7 @@ interface Manifest {
 }
 interface Report extends AuditRow {
   pdf_url: string | null; entity_links: Record<string, string>
-  recommendations: { number: number | null; text: string; html: string; addressed_to: string | null; source_text: string; provenance?: string; page?: number }[]
+  recommendations: { number: number | null; text: string; html: string; addressed_to: string | null; source_intro?: string; source_text: string; provenance?: string; page?: number }[]
   licence: { status: string; body_skipped: boolean; exceptions: string[] }
   pdf?: { status: string; sha256: string | null; page_count: number; document_licence?: string }
   responses_path?: string; response_count?: number
@@ -77,7 +77,14 @@ function recommendationText(rec: Report['recommendations'][number]) {
   const safe = new RegExp('<\\/?(?:p|em|strong|br)>|<\\/(?:ol|ul|li)>|<ul' + marker + '>|'
     + '<ol(?: type="[1aAiI]")?(?: start="-?\\d+")?' + marker + '>|<li(?: value="-?\\d+")?' + marker + '>', 'g')
   const remainder = (rec.html || '').replace(safe, '')
-  return /[<>]/.test(remainder) ? esc(rec.text) : rec.html || esc(rec.text)
+  const text = /[<>]/.test(remainder) ? esc(rec.text) : rec.html || esc(rec.text)
+  // Only the export's reviewed QAO headings can introduce an item. An
+  // inferred addressed_to can include instructions from a different item.
+  if ((rec.provenance ?? 'html') === 'html' && rec.addressed_to &&
+      rec.source_intro === `We recommend that ${rec.addressed_to}:`) {
+    return `<p class="audit-intro"><strong>${esc(rec.source_intro)}</strong></p>${text}`
+  }
+  return text
 }
 
 export async function auditPage(id: string | null, url: URL, read: Read, block: Block) {
@@ -113,8 +120,6 @@ export async function auditPage(id: string | null, url: URL, read: Read, block: 
     const coverage = r.licence.body_skipped ? ` Recommendations on ${PUBLISHER.site}.`
       : recommendationCount ? ` ${recommendationCount} recommendation${recommendationCount === 1 ? '' : 's'} on OPAX.` : ''
     const description = `Queensland Audit Office ${reportYear(r.report_label).replace(/^Report/, 'report')}${r.tabled_date ? `, tabled ${shortDate(r.tabled_date)}` : ''}.${coverage}${r.pdf?.status === 'held' ? ` Full report on ${PUBLISHER.site}.` : ''}`
-    // The recommendation's own words name who it is addressed to; the parsed
-    // addressee is not drawn (the export's addressed_to is not reliable).
     const recommendations = r.licence.body_skipped ? `<p>This report page has an uncleared copyright exception, so its recommendations are not reproduced here. Read ${PUBLISHER.short}’s report for the original text.</p>`
       : r.recommendations.length ? `<p class="audit-meta">In the Queensland Audit Office’s words.</p><ol class="audit-recommendations">${r.recommendations.map(rec => `<li${rec.number === null ? ' class="audit-unnumbered"' : ` value="${rec.number}"`}>${recommendationText(rec)}<p class="audit-meta">Source: ${esc(PROVENANCE[rec.provenance || 'html'] || rec.provenance)}</p></li>`).join('')}</ol>`
       : ''

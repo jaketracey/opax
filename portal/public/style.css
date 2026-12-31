@@ -440,6 +440,16 @@
    span the column under the title; their text keeps a reading measure. */
 .audit-section > p, .instrument-section > p, .audit-response-text { max-width: var(--size-readable); }
 .audit-content > .audit-meta { margin: 0 0 var(--space-tight); }
+/* Keep the native sort control inside the audit directory in WebKit and
+   let Filters and Export take separate lines when text is enlarged. */
+@media (width < 700px) {
+  .audit-content:has(.dt-root) { container-type: inline-size; }
+  .audit-content .dt-toolbar { contain: layout; position: relative; z-index: 3; }
+  @container (width < 16rem) {
+    .audit-content .dt-toolbar { display: flex; flex-direction: column; align-items: stretch; }
+    .audit-content .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  }
+}
 .audit-recommendations { padding-left: var(--space-group); max-width: 46rem; }
 .audit-recommendations > li { padding: var(--space-row) 0; white-space: normal; overflow-wrap: anywhere; }
 .audit-recommendations > li > p:first-child { margin-top: 0; }

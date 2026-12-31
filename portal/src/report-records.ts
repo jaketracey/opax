@@ -1,7 +1,7 @@
 import { FUNDING_SECTIONS, type ReportIndex } from '../public/official-reports-model.js'
 import type { RecordRow } from './tools/published-records'
 import { machineNoticeHTML } from '../public/party-page.js'
-import { contractCountIssue } from './annual-contract-count.ts'
+import { contractCountIssue, contractSpending } from './annual-contract-count.ts'
 import { REMUNERATION_FIELD_LABELS, isNilRemunerationCell, parseRemunerationNote, remunerationNotes } from './remuneration-notes.ts'
 
 const object = (value: unknown): RecordRow => value && typeof value === 'object' && !Array.isArray(value) ? value as RecordRow : {}
@@ -488,15 +488,19 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
     if (!Object.keys(v).length) continue
     const id = anchor(label)
     const issue = contractCountIssue(v)
-    const jump = issue ? `<a href="#${id}">${esc(issue.warning)}<span class="visually-hidden"> for ${label.toLowerCase()}</span></a>` : ''
-    const discrepancy = issue?.detail ? text(issue.detail, 'rr-figure-note') : ''
+    const spending = contractSpending(v)
+    const warning = spending?.differs && issue?.detail ? 'Reported count and spending differ from breakdown'
+      : [issue?.warning, spending?.differs && 'Reported spending differs from breakdown'].filter(Boolean).join(' · ')
+    const jump = warning ? `<a href="#${id}">${esc(warning)}<span class="visually-hidden"> for ${label.toLowerCase()}</span></a>` : ''
+    const breakdown = [issue?.detail, spending?.detail].filter(Boolean).map(note => text(note, 'rr-figure-note')).join('')
     let expenditure = ''
     if (finite(v.expenditure_thousands)) {
       if (v.scale_check) {
         if (finite(v.contracts)) stats.push({ label, value: figure(v.contracts), note: ['Expenditure unit unclear', jump].filter(Boolean).join(' · ') })
         expenditure = `${figure(v.expenditure_thousands)} as published<span class="rr-cell-note">The table is labelled in thousands of dollars, but this figure may be in dollars. Check the source table before comparing amounts.</span>`
       } else {
-        stats.push({ label, value: esc(thousands(v.expenditure_thousands)), note: jump || (finite(v.contracts) ? esc(plural(v.contracts, 'contract')) : '') })
+        const count = !issue && finite(v.contracts) ? esc(plural(v.contracts, 'contract')) : ''
+        stats.push({ label, value: esc(thousands(v.expenditure_thousands)), note: [count, jump].filter(Boolean).join(' · ') })
         expenditure = `${esc(thousands(v.expenditure_thousands))} <span class="rr-as-published">(${figure(v.expenditure_thousands)} in $'000)</span>`
       }
     }
@@ -504,7 +508,7 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
       ['Expenditure', expenditure],
       ['Contracts', finite(v.contracts) ? figure(v.contracts) : issue ? 'Not stated' : ''],
       ['New contracts', finite(v.new_contracts) ? figure(v.new_contracts) : ''],
-      ['Ongoing contracts', finite(v.ongoing_contracts) ? figure(v.ongoing_contracts) : '']])}${discrepancy}${tableLink(v, label)}</div>`)
+      ['Ongoing contracts', finite(v.ongoing_contracts) ? figure(v.ongoing_contracts) : '']])}${breakdown}${tableLink(v, label)}</div>`)
   }
   if (blocks.length) parts.push({ id: 'figures', title: 'Published headline figures', html: blocks.join('') })
   const tables = r.tables

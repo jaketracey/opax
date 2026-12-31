@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.qao_reports import Client, Held, INDEX, SITE, COPYRIGHT, acquire, guard_count, parse_index, parse_report
 from parli.ingest.qao_reports import reparse_cache
-from scripts.export_audit import plan_export, public_html_fields, public_recommendations
+from scripts.export_audit import plan_export, public_html_fields, public_recommendations, validate_record
 from unittest.mock import patch
 
 
@@ -199,6 +199,46 @@ class Tests(unittest.TestCase):
                       page_sha256='59f92ebcc90b65470356b70e9a15b173418603adff1a925a3d3f64701f427643',
                       recommendations=[dict(x, addressed_to=None) for x in items])
         self.assertEqual(public_html_fields(cached), cached)
+
+    def test_qualified_health_and_corrective_services_intros_are_not_subsequent_instructions(self):
+        first = 'the Department of Health, in collaboration with hospital and health services'
+        second = 'Queensland Corrective Services'
+        body = f'''<h1>Example audit</h1><main><h2>Recommendations</h2>
+        <p>We recommend that {first}:</p>
+        <h4>Training</h4><p>1. identifies requirements. The requirements should address training.</p>
+        <table><tr><td><p>We recommend that {second}:</p>
+        <ol start="2"><li>improves planning. This should include targets.</li></ol></td>
+        <td>We recommend that the Department of Education:</td></tr></table></main>'''
+        report = parse_report(body, parse_index(listing(), INDEX)[0][0])
+        self.assertEqual([x['addressed_to'] for x in report['recommendations']], [first, second])
+        self.assertEqual(report['entities'], [])
+        self.assertFalse(any('source_intro' in x for x in public_html_fields(report)['recommendations']))
+
+    def test_reviewed_headings_require_the_source_and_ordered_html_recommendations(self):
+        row = dict(parse_index(listing(), INDEX)[0][0], id='qao-2026-27-1', year='2026-27',
+                   canonical_url=INDEX + '/rehabilitating-reintegrating-prisoners')
+        record = parse_report(detail(), row)
+        record['page_sha256'] = 'aa17cc84201833bfa8f3e2b2cb3860247f96f11cd27764fe346225541be44ebf'
+        record['recommendations'] = [dict(number=n, text=f'Fixture {n}.', source_text="QAO's text",
+                                          addressed_to=None) for n in range(1, 6)]
+        self.assertEqual(public_html_fields(record), record)
+        # Synthetic advice exercises the reviewed layout without copying a report.
+        with patch('scripts.export_audit.hashlib.sha256') as digest:
+            digest.return_value.hexdigest.return_value = 'bef6c542eea9a825ab3bb6d18c0e015eb90bf3adb5719a4e013a99f1ef3aec97'
+            projected = public_html_fields(record)
+            digest.assert_called_once_with(b'Fixture 1.\nFixture 2.\nFixture 3.\nFixture 4.\nFixture 5.')
+            self.assertEqual([r['source_intro'] for r in projected['recommendations']],
+                             ['We recommend that Queensland Corrective Services:'] * 5)
+            self.assertEqual(public_html_fields(projected), projected)
+            validate_record(projected, public=True)
+            for changes in [dict(page_sha256='0' * 64), dict(canonical_url=INDEX + '/changed'),
+                            dict(id='qao-2026-27-2'), dict(recommendations=projected['recommendations'][::-1]),
+                            dict(recommendations=[dict(r, provenance='pdf p.3') for r in projected['recommendations']])]:
+                other = public_html_fields(dict(projected, **changes))
+                self.assertFalse(any('source_intro' in r for r in other['recommendations']))
+        with self.assertRaisesRegex(Held, 'Unverified recommendation introduction'):
+            validate_record(projected, public=True)
+        self.assertTrue(all(r['addressed_to'] is None for r in record['recommendations']))
 
     def test_status_report_separates_new_advice_from_prior_audits(self):
         row = dict(parse_index(listing(), INDEX)[0][0], id='qao-2026-27-2', number=2, year='2026-27',

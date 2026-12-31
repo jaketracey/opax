@@ -109,7 +109,21 @@ The projection records these checks:
 * `scale_check`: a spend figure looks as if it was entered in dollars in a
   thousands-of-dollars field (average per contract over $5m for consultancy or
   $50m for non-consultancy, or 100 times the body's own figure in another year).
-  Flagged rows are left out of `compare` rankings and named in the notes.
+  Spending rankings exclude these amounts and name them in the notes.
+  Contract count rankings retain the reported counts.
+  A flagged table also has an explicit `unit` string so older clients
+  display the printed components without multiplying them by 1,000.
+* Contract tables report new, ongoing and total spending separately. The
+  exporter matches the exact column labels, including the unit and GST basis.
+  It retains `new_expenditure_thousands` and `ongoing_expenditure_thousands`
+  alongside the published `expenditure_thousands`. Missing values stay null.
+  The reader and `annual_reports` tool flag differences greater than one
+  printed unit, since rounding each figure separately can leave a one-unit
+  difference. The tool includes `expenditure_note` on each affected category.
+  Spending rankings keep the published total unless `scale_check` applies.
+  In the 24 December snapshot, 653 of 744 totals match the components,
+  70 differ by one unit and 21 differ by more. Two of those 21 also have
+  a unit warning. Check each table before quoting its figures.
 * Contract spend is in $'000 GST inclusive, except the 2020-21 organisations-paid
   file, which states dollars; those rows carry `expenditure_dollars` instead. Income statement figures are in
   $'000. The 2024 non-corporate income table states no unit; it is taken as
@@ -133,9 +147,11 @@ Portal item. State and territory agencies
 are not covered, and an empty result does not establish that a payment or
 person does not exist.
 
-Tests: `portal/test/annual-reports-tool.test.mjs` (contract and Ask/MCP parity),
-`portal/test/annual-reports-answer.test.mjs` (the final claim audit over these rows)
-and `tests/test_transparency_names.py` (name footnotes).
+Tests cover the source labels (`tests/test_transparency_contracts.py`),
+the web reader (`portal/test/annual-report-contracts.test.mjs`), Ask and
+MCP parity (`portal/test/annual-reports-tool.test.mjs`), claim checks
+(`portal/test/annual-reports-answer.test.mjs`) and name footnotes
+(`tests/test_transparency_names.py`).
 
 ### Remuneration audit integration (5 December 2026)
 

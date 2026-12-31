@@ -201,12 +201,17 @@ test('Ask and MCP return the same rows and citations for the same arguments', as
   for (const args of [
     { view: 'remuneration', body: 'Department of Finance', year: settled, limit: 2 },
     { view: 'compare', metric: 'total_expenses', year: settled, limit: 3 },
+    { view: 'compare', metric: 'consultancy_spend', body: 'Clean Energy Regulator', year: '2025-26' },
     { view: 'suppliers', organisation: 'KPMG', year: settled, limit: 2 },
   ]) {
     const mcp = await call(args);
     const viaAsk = await runTool({ ...env, kb: async () => { throw Error('No KB'); } }, 'annual_reports', args);
     assert.equal(viaAsk.ok, true, JSON.stringify(viaAsk).slice(0, 300));
     assert.deepEqual(viaAsk.data.rows.map(r => r.record_id), mcp.rows.map(r => r.record_id));
+    if (args.metric === 'consultancy_spend') {
+      assert.deepEqual(viaAsk.data.rows[0].consultancy, mcp.rows[0].consultancy);
+      assert.ok(viaAsk.cite.some(c => c.label.includes(mcp.rows[0].consultancy.expenditure_note)));
+    }
     assert.deepEqual([...new Set(viaAsk.cite.map(c => c.url))].sort(), [...new Set(mcp.citations.map(c => c.url))].sort());
   }
   const bad = await runTool({ ...env, kb: async () => { throw Error('No KB'); } }, 'annual_reports', { view: 'compare' });
@@ -266,4 +271,24 @@ test('profile preserves missing and zero totals as separate cases', async () => 
   assert.match(zero.non_consultancy.count_note, /reports 0 contracts.*add up to 11/);
   assert.equal(zero.consultancy.count_note, undefined);
   assert.ok(profile.citations.some(c => /Non-consultancy.*add up to 11/.test(c.text)));
+});
+
+test('a reported spending total and both conflicting parts survive profiles and comparisons', async () => {
+  const args = { body: 'Clean Energy Regulator', year: '2025-26' };
+  const profile = await call({ ...args, view: 'profile' });
+  cited(profile);
+  const { consultancy, non_consultancy } = profile.rows[0];
+  assert.equal(consultancy.expenditure_thousands, 1);
+  assert.equal(consultancy.new_expenditure_thousands, 84);
+  assert.equal(consultancy.ongoing_expenditure_thousands, 31);
+  assert.match(consultancy.expenditure_note, /add up to 115/);
+  assert.match(non_consultancy.expenditure_note, /add up to 68,550/);
+  for (const [metric, value, part] of [['consultancy_spend', 1, consultancy], ['non_consultancy_spend', 69000, non_consultancy]]) {
+    const compare = await call({ ...args, view: 'compare', metric });
+    cited(compare);
+    assert.equal(compare.rows[0].value, value);
+    assert.ok(compare.citations[1].text.includes(part.expenditure_note));
+    assert.ok(profile.citations[1].text.includes(part.expenditure_note));
+    assert.match(compare.notes.join(' '), /published totals/);
+  }
 });

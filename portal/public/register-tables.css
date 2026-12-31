@@ -7,6 +7,10 @@
   --money-ink: var(--bronze-ink);
   --money-wash: var(--bronze-wash);
 }
+/* Instrument pages provide ordinary paging links when scripts are disabled. */
+@media (scripting: none) {
+  .instrument-content .dt-paging { display: none; }
+}
 #subject-interests [data-register-table],
 [data-register-table="ssr-interests-table"] {
   --money-ink: var(--interests-ink);

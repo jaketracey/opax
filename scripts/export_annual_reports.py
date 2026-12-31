@@ -103,6 +103,9 @@ def scale_flags(headline_rows):
             if med and len(vals) >= 3 and e >= 100 * vals[0] and e > med * 10:
                 reasons.append("100 times or more this body's figure in another year")
             if reasons:
+                # Older readers default to $'000 for every spending component
+                # unless a table supplies an explicit unit.
+                c["unit"] = "Labelled in thousands of dollars including GST, scale uncertain"
                 c["scale_check"] = ("Possibly entered in dollars rather than thousands of dollars ("
                                     + "; ".join(reasons) + "). Shown as published; check the annual report.")
 
@@ -159,6 +162,20 @@ def field_by_label(fields, *labels):
         if norm_label(label) in want:
             return value
     return None
+
+
+def contract_figures(fields):
+    # The two templates use different keys. Match the printed labels exactly:
+    # norm_label would discard the difference between $ and $'000.
+    cells = {label: value for label, value in fields.values()}
+    values = {}
+    for label, prefix in (("Total", ""), ("New contracts", "new_"), ("Ongoing contracts", "ongoing_")):
+        values[prefix + "contracts"] = cells.get(label + " | Number")
+        values[prefix + "expenditure_thousands"] = cells.get(label + " | Expenditure $'000 (GST inc)")
+    figures = {k: number(v) for k, v in values.items()}
+    raw = {k: v for k, v in values.items() if k not in ("new_contracts", "ongoing_contracts")
+           and v is not None and str(figures[k]) != v}
+    return {**figures, **({"as_published": raw} if raw else {})}
 
 
 def unit_for(table):
@@ -411,12 +428,7 @@ def main(argv=None):
             f = t["fields"]
             src = {"source_item_id": t["id"], "codename": t["codename"], "source_last_modified": t["last_modified"]}
             if fam in ("consultancy", "non_consultancy"):
-                num = field_by_label(f, "Total | Number")
-                spend = field_by_label(f, "Total | Expenditure $'000 (GST inc)")
-                h[fam] = {"contracts": number(num), "expenditure_thousands": number(spend),
-                          **({"as_published": {"contracts": num, "expenditure_thousands": spend}} if (num is not None and str(number(num)) != num) or (spend is not None and str(number(spend)) != spend) else {}),
-                          "new_contracts": number(field_by_label(f, "New contracts | Number")),
-                          "ongoing_contracts": number(field_by_label(f, "Ongoing contracts | Number")), **src}
+                h[fam] = {**contract_figures(f), **src}
             elif fam in ("ongoing", "non_ongoing"):
                 total = staff_total(f)
                 h[fam + "_staff"] = {"headcount": number(total), **({"as_published": total} if total is not None and str(number(total)) != total else {}), **src}

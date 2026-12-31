@@ -1,5 +1,5 @@
 /** Commonwealth annual report disclosures from the Transparency Portal (public/annual-reports). */
-import { contractCountIssue } from '../annual-contract-count.ts'
+import { contractCountIssue, contractSpending } from '../annual-contract-count.ts'
 import { clip, fold, siteUrl } from './record-common'
 import { fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
@@ -318,8 +318,12 @@ export const tool: ToolDefinition = {
         const pick = (part: unknown) => { const o = object(part); return Object.keys(o).length ? Object.fromEntries(Object.entries(o).filter(([k]) => !['source_item_id', 'codename', 'source_last_modified'].includes(k))) : null }
         const contracts = (part: unknown) => {
           const value = pick(part)
-          const issue = value && contractCountIssue(value)
-          return issue ? { ...value, count_note: issue.detail || issue.warning } : value
+          if (!value) return null
+          const issue = contractCountIssue(value)
+          const spending = contractSpending(value)
+          if (issue) value.count_note = issue.detail || issue.warning
+          if (spending?.differs) value.expenditure_note = spending.detail
+          return value
         }
         const sources = ['income_statement', 'consultancy', 'non_consultancy', 'ongoing_staff', 'non_ongoing_staff'].map(k => apiUrl(object(h[k]).codename)).filter(Boolean)
         return { record_id: h.record_id, body: body.name, body_type: body.type, portfolio: object(object(body.reports)[String(h.year)]).portfolio ?? body.portfolio ?? null, year: h.year,
@@ -347,6 +351,10 @@ export const tool: ToolDefinition = {
         total = ranked.length
         picked = ranked.slice(offset, offset + limit).map((h, i) => ({ rank: offset + i + 1, metric: args.metric, value: metric.get(h), unit: metric.unit, ...headlineOut(h) }))
         countText = `${ranked.length} bodies published ${metric.label} for ${year}; ranked highest first.`
+        if ((args.metric === 'consultancy_spend' || args.metric === 'non_consultancy_spend') &&
+            ranked.some(h => contractSpending(part(h))?.differs)) {
+          notes.push('Ranked by published totals. Some differ from new and ongoing contract spending by more than one printed unit. Check expenditure_note and the source table before comparing those figures.')
+        }
         if (args.metric === 'consultancy_contracts') {
           countText = `${ranked.length} bodies reported a consultancy contract count for ${year}. Ranked by the published total.`
           if (ranked.some(h => contractCountIssue(object(h.consultancy)))) {
@@ -366,6 +374,8 @@ export const tool: ToolDefinition = {
           summary,
           (!r.metric || r.metric === 'consultancy_contracts') && consultancy.count_note && `Consultancy contracts. ${consultancy.count_note}`,
           !r.metric && other.count_note && `Non-consultancy contracts. ${other.count_note}`,
+          (!r.metric || r.metric === 'consultancy_spend') && consultancy.expenditure_note && `Consultancy spending. ${consultancy.expenditure_note}`,
+          (!r.metric || r.metric === 'non_consultancy_spend') && other.expenditure_note && `Non-consultancy spending. ${other.expenditure_note}`,
         ].filter(Boolean).join(' ')
         return { kind: 'record' as const, url: String(r.full_record_url), text: clip(text, 600) }
       })]
