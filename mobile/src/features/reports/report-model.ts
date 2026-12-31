@@ -277,6 +277,23 @@ export function contractCountIssue(row: Record<string, PublishedValue>) {
   };
 }
 
+// Compare printed cells, never rescale them. Rounding the two parts and the
+// total separately can account for a difference of one reporting unit.
+export function contractSpendingIssue(row: Record<string, PublishedValue>) {
+  const {
+    expenditure_thousands: total,
+    new_expenditure_thousands: added,
+    ongoing_expenditure_thousands: ongoing,
+  } = row;
+  if (!finite(total) || !finite(added) || !finite(ongoing)) return null;
+  const sum = added + ongoing;
+  if (!finite(sum) || Math.abs(total - sum) <= 1) return null;
+  return {
+    warning: 'Reported spending differs from breakdown',
+    detail: `The table lists spending in thousands of dollars including GST. The new and ongoing amounts add up to ${formatCount(sum)}. The reported total is ${formatCount(total)}.`,
+  };
+}
+
 export function figures(r: OfficialReport): Figure[] {
   const out: Figure[] = [];
   const addCount = (
@@ -341,10 +358,15 @@ export function figures(r: OfficialReport): Figure[] {
       ['non_consultancy', 'Non-consultancy contracts'],
     ] as const) {
       const v = asObject(h[key]);
-      const issue = contractCountIssue(v);
+      const warning = [
+        contractCountIssue(v)?.warning,
+        contractSpendingIssue(v)?.warning,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       if (v.scale_check) {
         if (finite(v.contracts)) {
-          const note = ['Expenditure unit unclear', issue?.warning]
+          const note = ['Expenditure unit unclear', warning]
             .filter(Boolean)
             .join(' · ');
           out.push({
@@ -359,11 +381,11 @@ export function figures(r: OfficialReport): Figure[] {
         out.push({
           label,
           value,
-          spoken: [`${value}, ${label.toLowerCase()}`, issue?.warning]
+          spoken: [`${value}, ${label.toLowerCase()}`, warning]
             .filter(Boolean)
             .join('. '),
           note:
-            issue?.warning ??
+            warning ||
             (finite(v.contracts) ? countLabel(v.contracts) : undefined),
         });
       }
