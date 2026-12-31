@@ -1609,3 +1609,102 @@ test('an unrecorded affiliation cannot open a party profile or imply independenc
     await act(async () => r.unmount());
   }
 });
+
+function councilFixture() {
+  const base = seat('New South Wales');
+  const detail = c.decodeElectorate(pinned(base.detail_url));
+  const capacity = base.representatives.length + 1;
+  const row = { ...base, capacity, chamber: 'nsw_lc', jurisdiction: 'nsw' };
+  const roster = {
+    as_of: row.representation_as_of!,
+    capacity,
+    complete: true,
+    members: row.representatives.map(({ person_id, party }) => ({
+      person_id,
+      party,
+    })),
+    sources: ['list'],
+  };
+  const record = {
+    ...detail,
+    ...row,
+    rosters: [{ ...roster, as_of: '1999-01-01', sources: ['old'] }, roster],
+    sources: {
+      ...detail.sources,
+      list: {
+        label: 'Council list',
+        url: 'https://www.parliament.nsw.gov.au/list.pdf',
+        source_id: 'list',
+      },
+      old: {
+        label: 'Old list',
+        url: 'https://www.parliament.nsw.gov.au/old.pdf',
+        source_id: 'old',
+      },
+    },
+  };
+  mock.directory.mockResolvedValue({
+    ...directory,
+    electorates: result({ ...index, electorates: [row] }),
+  } as never);
+  mockParams.id = mockParams.seat = row.electorate_id;
+  return record;
+}
+
+test('a short council roster shows the dated count on both screens and links only its matching list', async () => {
+  const record = councilFixture();
+  mock.electorateFor.mockResolvedValue(result(c.electorateFor(record)));
+  const count = `${record.representatives.length} members listed for ${record.capacity} seats`;
+  const r = await render(<Electorate />);
+  expect(text(r)).toContain(count);
+  expect(text(r)).not.toContain(`All ${record.representatives.length} members`);
+  expect(text(r)).toContain('View the listed members');
+  await act(async () => r.unmount());
+  const m = await render(<Members />);
+  expect(text(m)).toContain(count);
+  expect(text(m)).toContain(formatDate(record.representation_as_of!, 'short'));
+  expect(text(m)).toContain('doesn’t confirm a vacancy');
+  const line = m.root
+    .findAllByProps({ testID: 'members-source' })
+    .find((n) => n.props.originals);
+  expect(line?.props.originals.map((s: { url: string }) => s.url)).toEqual([
+    record.sources.list.url,
+  ]);
+  await act(async () => m.unmount());
+});
+
+test('an older or missing detail leaves the dated list without an invented source or term starts', async () => {
+  const record = councilFixture();
+  mock.electorateFor
+    .mockResolvedValueOnce(
+      result(
+        c.electorateFor({ ...record, representation_as_of: '1999-01-01' }),
+      ),
+    )
+    .mockRejectedValueOnce(new Error('offline'));
+  for (let i = 0; i < 2; i++) {
+    const m = await render(<Members />);
+    expect(text(m)).toContain('members listed for');
+    const line = m.root
+      .findAllByProps({ testID: 'members-source' })
+      .find((n) => n.props.citation);
+    expect(line?.props.citation).toBe('OPAX electorate record');
+    expect(line?.props.originals ?? []).toEqual([]);
+    expect(m.root.findAllByType(PersonRow).every((n) => !n.props.detail)).toBe(
+      true,
+    );
+    await act(async () => m.unmount());
+  }
+});
+
+test('same date and count alone cannot identify a roster', () => {
+  const record = councilFixture();
+  const roster = record.rosters[1]!;
+  const duplicate = {
+    ...roster,
+    members: roster.members.map((m, i) => (i ? m : roster.members[1]!)),
+  };
+  expect(
+    c.electorateFor({ ...record, rosters: [duplicate] }).rosterSources,
+  ).toEqual([]);
+});

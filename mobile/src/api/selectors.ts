@@ -1498,6 +1498,38 @@ function memberSources(seat: ElectorateDetail): Provenance[] {
     .filter(([id]) => cited.has(id))
     .map(([, s]) => ({ label: s.label, url: s.url, licence: s.licence }));
 }
+// Dates or headcounts alone cannot establish which list the reader is seeing.
+export function sameMembers(
+  left: readonly { person_id: string }[],
+  right: readonly { person_id: string }[],
+) {
+  const ids = new Set(left.map((m) => m.person_id));
+  return (
+    left.length === right.length &&
+    ids.size === left.length &&
+    right.every((m) => ids.delete(m.person_id))
+  );
+}
+
+function rosterSources(seat: ElectorateDetail): Provenance[] {
+  if (seat.representation_status !== 'verified' || !seat.representatives.length)
+    return [];
+  const cited = new Set(
+    seat.rosters
+      .filter(
+        (r) =>
+          r.complete &&
+          r.as_of === seat.representation_as_of &&
+          r.capacity === seat.capacity &&
+          sameMembers(r.members, seat.representatives),
+      )
+      .flatMap((r) => r.sources),
+  );
+  return Object.entries(seat.sources)
+    .filter(([id]) => cited.has(id))
+    .map(([, s]) => ({ label: s.label, url: s.url, licence: s.licence }));
+}
+
 export function electorateFor(seat: ElectorateDetail) {
   return {
     identity: block(
@@ -1549,6 +1581,7 @@ export function electorateFor(seat: ElectorateDetail) {
     })),
     related: seat.relations,
     rosters: seat.rosters,
+    rosterSources: rosterSources(seat),
     terms: seat.terms,
     people: seat.people,
     capacity: seat.capacity,

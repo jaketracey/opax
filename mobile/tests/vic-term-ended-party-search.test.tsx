@@ -721,6 +721,23 @@ describe('the Parties and Electorates lists while the term has ended', () => {
       seats(value).find(
         (s) => s.chamber === 'vic_lc' && s.representatives.length > 1,
       )!;
+    test('names short of capacity are dated in the directory only for verified, active lists', () => {
+      const row = region(null);
+      const seat = { ...row, capacity: row.representatives.length + 1 };
+      const count = `${row.representatives.length} members listed for ${seat.capacity} seats`;
+      expect(electorateLines(seat).member).toContain(count);
+      expect(electorateLines(seat, ended).member).toContain('Last members');
+      expect(
+        electorateLines({ ...seat, representation_status: 'unknown' }).member,
+      ).toBe('');
+      expect(electorateLines({ ...seat, status: 'historical' }).member).toBe(
+        'No longer used',
+      );
+      expect(electorateLines({ ...seat, capacity: 0 }).member).not.toContain(
+        'listed for',
+      );
+    });
+
     const draw = (seat: Electorate, terms: typeof ended) => {
       let view!: TestRenderer.ReactTestRenderer;
       act(() => {
