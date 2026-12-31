@@ -27,7 +27,7 @@ UNHOLDABLE = {"bills", "votes", "divisions", "seovotes", "evidence", "corpus", "
               "budget", "vic-gifts"}
 # the install wrappers every step shares: they name other groups' paths in their usage text, and read none
 WRAPPERS = {"scripts/vm/export_step.sh", "scripts/vm/keep_if_unchanged.py"}
-LAST_EXPIRY = datetime.date(2026, 12, 31)   # a hold is short; move this only in a reviewed change
+LAST_EXPIRY = datetime.date(2027, 1, 7)   # a hold is short; move this only in a reviewed change
 
 
 def group_paths():

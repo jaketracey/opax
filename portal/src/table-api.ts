@@ -1,5 +1,5 @@
 import {stateContractDateBasis} from '../public/state-contracts-table.js'
-import {GRANTS_COVERAGE} from '../public/grants-table.js'
+import {federalAwardId, GRANTS_COVERAGE} from '../public/grants-table.js'
 import {actInvoiceCoverageNotes} from '../public/act-invoices-context.js'
 import {actInvoicesMetadata,actInvoicesPublicCopy} from './act-invoices-metadata.ts'
 import {loadDonorIndex} from './donor-index.ts'
@@ -101,7 +101,14 @@ async function donorSupplierIds(assets: Fetcher | undefined, donor: string): Pro
 function where(table: string, query: Query, except?: string, supplierIds?: string[]) {
   const clauses: string[]=[], values: (string|number)[]=[]
   if (supplierIds) {clauses.push('t.id IN (SELECT value FROM json_each(?))');values.push(JSON.stringify(supplierIds))}
-  if (query.q) {
+  // The grants text index covers recipients, programs and agencies. Match a
+  // complete award reference on the unique ID so a related amendment or a
+  // program mentioning that reference cannot stand in for the selected award.
+  const award = table === 'table_grants' && federalAwardId(query.q)
+  if (award) {
+    clauses.push("t.id = ? AND t.jurisdiction = 'federal'")
+    values.push(award)
+  } else if (query.q) {
     const abnKey = table === 'table_state_contracts' ? 'supplier_abn' : table === 'table_suppliers' ? 'abn' : null
     const search = abnKey ? compactAbns(query.q) : query.q
     const terms=[...new Set(tableTerms(search))]
@@ -186,7 +193,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     const csv=url.searchParams.get('format')==='csv'
     if ((url.searchParams.getAll('format').length>1 || url.searchParams.has('format') && !csv)) return errorResponse(400,'invalid_query')
     const key=stateKey(query,csv)
-    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v5' : name==='grants' && csv ? 'table-v4' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
+    const digest=await tableQueryHash([name==='state-contracts' || name==='grants' ? 'table-v5' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
     const headers=new Headers({'cache-control':'public, max-age=60, s-maxage=60','etag':`"${digest}"`})
     headers.set('content-location','/api/table/'+name+'?'+key)
     if (url.searchParams.size || csv || name==='act-invoices') headers.set('x-robots-tag','noindex')

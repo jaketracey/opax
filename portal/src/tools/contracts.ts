@@ -69,19 +69,23 @@ async function actInvoices(env: ToolEnv, args: Record<string, unknown>, limit: n
 
 async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: number) {
   const jurisdiction = String(args.jurisdiction).toUpperCase()
+  // The SA annual disclosures give a financial year but no individual award dates.
+  const dateKey = jurisdiction === 'SA' ? 'financial_year' : 'award_date'
   // Count citations should reproduce the same search, even when other
   // jurisdictions publish similarly named contracts or suppliers.
   const query: Query = {
     filters: {jurisdiction:[jurisdiction], ...(args.financial_year ? {financial_year:[String(args.financial_year)]} : {})},
     q: [args.query, args.agency, args.supplier].filter(Boolean).join(' '),
-    sort: {key:args.rank_by === 'date' ? 'award_date' : 'amount', dir:'desc'},
+    sort: {key:args.rank_by === 'date' ? dateKey : 'amount', dir:'desc'},
   }
   const list = siteUrl(env, STATE_CONTRACTS_PATH + '?' + serializeQuery(query, 't'))
   const [page, receipt] = await Promise.all([
     tableRows(env, 'state-contracts', Object.fromEntries(new URLSearchParams(serializeQuery({...query,pageSize:limit})))),
     readToolAsset(env, '/state-contracts/manifest.json') as Promise<{ sources?: Record<string, { coverage?: string }> } | null>,
   ])
-  const notes = ['Agency and supplier arguments search for words in the record. Values describe the published award or contract arrangement.']
+  const notes = ['Agency and supplier arguments search for words in the record. Values describe the published award or contract arrangement. Actual payments can differ.']
+  if (query.sort?.key === 'financial_year')
+    notes.push('Records are sorted by financial year. The order of awards within each year is unknown.')
   if (page.rows.some(row => row.submissions != null))
     notes.push('The number of submissions is the published total. It does not identify unsuccessful bidders or count distinct suppliers.')
   const coverage = receipt?.sources?.[jurisdiction]?.coverage
@@ -91,12 +95,16 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
   const rows = page.rows.map(row => {
     const supplier = typeof row.supplier === 'string' && row.supplier ? row.supplier : null
     const amount = typeof row.amount === 'number' ? row.amount : null
+    const value = amount === null ? 'a contract without an amount in this record'
+      : amount.toLocaleString('en-AU', { style:'currency', currency:'AUD' })
     const date = typeof row.award_date === 'string' ? row.award_date : null
+    const year = typeof row.financial_year === 'string' ? row.financial_year : null
     const basis = date && typeof row.date_basis === 'string' ? row.date_basis : null
     const start = typeof row.start_date === 'string' ? row.start_date : basis === 'Contract start' ? date : null
     const end = typeof row.end_date === 'string' ? row.end_date : null
     const extra = typeof row.detail_url === 'string' ? row.detail_url : null
     const qualifiers = [row.value_basis, date && basis && `${basis} ${shortDate(date)}`,
+      !date && year ? `Financial year ${year}` : null,
       start && basis !== 'Contract start' ? `Contract start ${shortDate(start)}` : null,
       end ? `End date ${shortDate(end)}` : null,
       extra?.startsWith('https://deangelis.com.au/') ? 'supplier from the October 2026 Victorian contracts extract' : null,
@@ -104,9 +112,9 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
       row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
     citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
       ...(amount === null ? {} : { value: amount }),
-      text: `${row.agency} disclosed ${amount === null ? 'a contract without an amount in this record' : aud(amount)} for "${clip(row.title, 120)}"${supplier ? ` with ${supplier}` : ''}${qualifiers ? ` (${qualifiers})` : ''}.` })
+      text: `${row.agency} disclosed ${value} for "${clip(row.title, 120)}"${supplier ? ` with ${supplier}` : ''}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
-      record_date: date, date_basis: basis, award_date: basis === 'Award date' ? date : null,
+      record_date: date, date_basis: basis, award_date: basis === 'Award date' ? date : null, financial_year: year,
       start_date: start, end_date: end, supplier_abn: row.supplier_abn ?? null,
       ...(row.contract_type ? { contract_type: row.contract_type } : {}),
       ...(row.unspsc ? { unspsc: row.unspsc } : {}),

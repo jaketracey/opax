@@ -115,9 +115,13 @@ export function scoreMoneyRanking(payload,expected,selection,graph){
  // Recipient rankings also carry donation-only amounts per financial year and in total.
  if(expected.typed&&!selection.party)for(const amount of donationAmounts(graph,selection))amounts.add(dollars(amount))
  for(const amount of answer.match(/\$\d+(?:,\d{3})*(?:\.\d{2})?/g)??[])check(amounts.has(amount),'unbound amount '+amount)
- const map=answer.match(/\[(?:See these(?: donations)?|See all receipt types) on the money map\]\(([^)]+)\)/)?.[1]
+ const ledger=graph.meta.uncapped&&expected.typed
+ const map=ledger?answer.match(/\[See (?:these donations|all receipt types) in the receipts ledger\]\(([^)]+)\)/)?.[1]
+   :answer.match(/\[(?:See these(?: donations)?|See all receipt types) on the money map\]\(([^)]+)\)/)?.[1]
  check(!!map,'map link')
- if(map){const p=new URL(map,'https://opax.test').searchParams
+ if(map){const link=new URL(map,'https://opax.test'),p=link.searchParams
+  check(link.pathname===(ledger?'/money/receipts':'/money'),'receipt destination')
+  check(p.get('receipt')===(expected.measure==='donations'?'donations':null),'receipt measure')
   check(p.get('jur')==='federal'&&p.get('type')==='receipts','map jurisdiction/type')
   check(!selection.industry||p.get('industry')===selection.industry,'map industry')
   check(!selection.party||p.get('party')==='party:'+selection.party,'map party')

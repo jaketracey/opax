@@ -28,7 +28,7 @@ export const stateContractColumns = [
   { key: 'award_date', label: 'Record date', type: 'date', basisKey: 'date_basis' },
   { key: 'start_date', label: 'Contract start', type: 'date' },
   { key: 'end_date', label: 'End date', type: 'date' },
-  facet('financial_year', 'Financial year'),
+  { ...facet('financial_year', 'Financial year'), sortable: true, hideWhenConstant: false },
   text('contract_number', 'Contract number'),
   text('value_basis', 'Value basis'),
   text('procurement_method', 'Procurement method'),
@@ -51,7 +51,7 @@ export const stateContractsTableConfig = (jurisdictions = []) => ({
   id: 'state-contracts-table', caption: 'State and territory contract disclosures', pageType: 'state-contracts',
   // Keep a valid jurisdiction selected even if a search has no matches there.
   columns: stateContractColumns.map(c => c.key === 'jurisdiction' ? { ...c, facetOptions: jurisdictions } : c),
-  columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'end_date', 'contract_number'],
+  columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'financial_year', 'end_date', 'contract_number'],
   source: { endpoint: STATE_CONTRACTS_ENDPOINT }, defaultSort: { key: 'award_date', dir: 'desc' },
   pageSize: 50, urlKey: 't',
   searchGuide: {hint:'Supplier, ABN or contract', nouns:['contract record','contract records']},
@@ -61,7 +61,7 @@ export const stateContractsTableConfig = (jurisdictions = []) => ({
     { icon: '↗', label: 'Open publisher source', href: row => typeof row.url === 'string' ? row.url : null },
   ],
   export: { filename: 'state-contracts.csv' },
-  phone: { figure: ['amount'], meta: ['supplier', 'agency', 'jurisdiction', 'award_date', {key:'end_date', label:'End date'}, {key:'value_basis', omit:['Disclosed value']}] },
+  phone: { figure: ['amount'], meta: [{key:'financial_year', label:'FY'}, 'supplier', 'agency', 'jurisdiction', 'award_date', {key:'end_date', label:'End date'}, {key:'value_basis', omit:['Disclosed value']}] },
 });
 
 // Each record belongs to one jurisdiction. The table's jurisdiction facet counts

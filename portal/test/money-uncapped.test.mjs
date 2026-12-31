@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 import {runInNewContext} from 'node:vm';
 import {moneyGold} from '../../scripts/gold_money.mjs';
+import {receiptGraph} from '../public/donor-disclosure.js';
+import {buildFlows,filterFlows,parseLedgerParams} from '../public/ledger.js';
 import {donationGraph} from '../public/money-receipts.js';
 import {resolveFlow,receiptTypeNote} from '../public/money-explain.js';
 import {makeQuizContext} from '../public/quiz.js';
@@ -54,6 +56,46 @@ test('Ask fossil-fuel facts include off-map donors and cannot read poisoned draw
   assert.equal(dated.answer_status,'calculated');
   assert.equal(dated.measure,'donations');
   assert.match(dated.money_reading,/2022–23 to 2024–25/);
+});
+
+test('Ask opens the federal ledger with the same figures, including off-map sources and each comparison side', async () => {
+  const assets={fetch:async request=>new URL(request.url).pathname==='/graph/money-receipts.json'?Response.json(graph):new Response('',{status:404})};
+  const projected=receiptGraph(graph);
+  const donations=buildFlows(projected,{donationsOnly:true}), all=buildFlows(projected);
+  const tally=(href,donationsOnly=true)=>{
+    const url=new URL(href,'https://opax.test');
+    assert.equal(url.pathname,'/money/receipts');
+    const view=parseLedgerParams(url.searchParams,graph);
+    assert.ok(view.ok,view.error);
+    assert.equal(view.donationsOnly,donationsOnly);
+    return filterFlows(donationsOnly?donations:all,view.filters).reduce(([amount,count],row)=>[amount+row.total,count+row.count],[0,0]);
+  };
+  const ask=async question=>await api.federalPartyMoneyAnswer({question},assets)??await api.rankedMoneyAnswer({question},assets);
+  const ranking=await ask('Who funds Labor in 2023?');
+  const total=ranking.sources.find(s=>s.title==='Whole selection');
+  assert.deepEqual(tally(total.href),[2540158,387]);
+  const rows=ranking.sources.filter(s=>s.receipt);
+  assert.equal(rows.length,5);
+  for (const source of rows) assert.equal(tally(source.href)[0],source.receipt.amount);
+  const links=[...ranking.answer.matchAll(/\[See [^\]]+ in the receipts ledger\]\(([^)]+)\)/g)].map(m=>m[1]);
+  assert.equal(links.length,2);
+  assert.deepEqual(tally(links[0]),[2540158,387]);
+  assert.deepEqual(tally(links[1],false),[23146779,1822]);
+  assert.match(ranking.answer,/all-types column covers only the ranked sources.*\$23,146,779/);
+  assert.equal(ranking.sources.find(s=>s.title==='All receipt types').href,links[1]);
+  for (const question of ['How did gambling money to Labor change from 2020 to 2021?',
+    'Who gets more gambling money, Labor or Liberal?', 'Who gets more donations from mining or gambling, Labor?',
+    'How much has Westpac donated?']) {
+    const result=await ask(question);
+    const sources=result.sources.filter(s=>s.href!=='/methods');
+    assert.equal(sources.length,question.includes('Westpac')?1:2,question);
+    const inline=[...result.answer.matchAll(/\[See [^\]]+ in the receipts ledger\]\(([^)]+)\)/g)].map(m=>m[1]);
+    assert.deepEqual(inline,sources.map(s=>new URL(s.href,'https://opax.com.au').href));
+    for (const source of sources) {
+      const amount=tally(source.href)[0];
+      assert.ok(source.title.includes('$'+amount.toLocaleString('en-AU')),source.title);
+    }
+  }
 });
 
 test('money_totals uses uncapped donation cells for party and industry ranks', async () => {

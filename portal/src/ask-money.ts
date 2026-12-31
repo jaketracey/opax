@@ -44,15 +44,36 @@ const recordCount=(n:number)=>`${n.toLocaleString('en-AU')} disclosed receipt ${
 const sourceCopy=(text:string)=>plain(text).replace(/\s+/g,' ').trim()
 type MoneyAnswerPayload={answer:string;citations:Record<string,number[][]>;sources:{resource:string;title:string;href:string;url:string;kind:string;snippet:string;cited:boolean;source?:string;dateLabel?:string;date?:string;receipt?:ReceiptFact}[];answer_status:string;money_ranking:boolean;measure?:ReceiptTotals['measure']|'donor_declared';measure_label?:string;donor_declared_only?:boolean;donor_declared_aud?:number;records?:number;coverage:ReceiptTotals['period_coverage']&{held_since?:string|null;held_until?:string|null};money_context?:string;money_question?:string;money_facts?:MoneyFacts;scope?:{state:string;party?:string}}
 type ReceiptTotals = Exclude<ReturnType<typeof receiptAnswer>, null | {needs_scope:boolean}>
-/** The money map links that close an answer. A donation-led answer links the
- * map's Donation-only view of the same selection, and the all-types view too
- * when the answer also shows all receipt types. */
-function moneyMapLinks(result:ReceiptTotals,url:string,showsAllTypes:boolean):string {
-  if(!result.typed)return `[See these on the money map](${url})`
-  if(result.measure!=='donations')return `[See all receipt types on the money map](${url})`
-  const donations=new URL(url);donations.searchParams.set('receipt','donations')
-  return `[See these donations on the money map](${donations.href})`+(showsAllTypes?` · [See all receipt types on the money map](${url})`:'')
+/** Federal rankings include donors beyond the drawing cap. Use the ledger for
+ * those figures, preserving the exact IDs and period selected by the calculator.
+ * State maps, legacy data and donor-only declarations retain their own views. */
+function receiptUrl(graph:ReceiptGraph,result:ReceiptTotals,href=result.sources[0].url) {
+  const url=new URL(href)
+  if(graph.meta.uncapped&&result.jurisdiction==='federal'&&result.typed){
+    url.pathname='/money/receipts'
+    if(result.measure==='donations')url.searchParams.set('receipt','donations')
+  }
+  return url
 }
+
+function receiptLinks(result:ReceiptTotals,url:URL,showsAllTypes:boolean):string {
+  const where=url.pathname==='/money/receipts'?'in the receipts ledger':'on the money map'
+  if(!result.typed)return `[See these ${where}](${url.href})`
+  const all=new URL(url);all.searchParams.delete('receipt')
+  const allLink=`[See all receipt types ${where}](${all.href})`
+  if(result.measure!=='donations')return allLink
+  const donations=new URL(url);donations.searchParams.set('receipt','donations')
+  return `[See these donations ${where}](${donations.href})`+(showsAllTypes?' · '+allLink:'')
+}
+
+/** The ledger accepts one party, industry or interval per URL. A pooled URL
+ * can drop one comparison side or include intervening years. */
+function comparisonLinks(graph:ReceiptGraph,result:ReceiptTotals,sides:{name:string;url:URL}[]) {
+  const selection=receiptUrl(graph,result)
+  if(selection.pathname!=='/money/receipts')return receiptLinks(result,selection,false)
+  return sides.map(({name,url})=>`[See ${plain(name)} in the receipts ledger](${url.href})`).join(' · ')
+}
+
 type FollowUp = {label:string; question:string}
 
 /**
@@ -86,12 +107,18 @@ function moneyContext(result:ReceiptTotals, years?:number[]) {
 
 /** A row with its own measure_label is a side whose pairs have no receipt types:
  * it keeps that label and period, and links its own map view. */
-function partialMoneyComparison(rows:{name:string;total_aud:number;url:string;measure_label?:string;period?:string|null}[],result:ReceiptTotals,note:string){
+function partialMoneyComparison(graph:ReceiptGraph,rows:{name:string;total_aud:number;url:string;measure_label?:string;period?:string|null}[],result:ReceiptTotals,note:string){
   const own=rows.filter(r=>r.measure_label),shared=rows.filter(r=>!r.measure_label)
   const named=own.length&&shared.length===1&&result.typed&&result.measure==='donations'
-  const links=[...(shared.length?[named?`[See ${plain(shared[0].name)} donations on the money map](${(()=>{const u=new URL(shared[0].url);u.searchParams.set('receipt','donations');return u.href})()})`:moneyMapLinks(result,shared[0].url,false)]:[]),...own.map(r=>`[See ${plain(r.name)} on the money map](${r.url})`)].join(' · ')
+  const links=[...shared.map(row=>{
+    const url=receiptUrl(graph,result,row.url)
+    if(url.pathname==='/money/receipts'&&(named||shared.length>1))return `[See ${plain(row.name)} in the receipts ledger](${url.href})`
+    if(!named)return receiptLinks(result,url,false)
+    url.searchParams.set('receipt','donations')
+    return `[See ${plain(row.name)} donations on the money map](${url.href})`
+  }),...own.map(r=>`[See ${plain(r.name)} on the money map](${r.url})`)].join(' · ')
   const answer=rows.map(r=>`${plain(r.name)} recorded ${aud(r.total_aud)} in ${r.measure_label??result.measure_label}, ${r.measure_label?r.period:result.period}.`).join(' ')+` ${note}\n\nThese figures are party-level totals for the matching records in OPAX’s published selection.\n\n${links}`
-  const resource='receipt-comparison-held',url=rows[0].url
+  const resource='receipt-comparison-held',url=rows[0].measure_label?rows[0].url:receiptUrl(graph,result,rows[0].url).href
   return {answer,answer_status:'calculated',comparison_complete:false,money_ranking:true,measure:result.measure,measure_label:result.measure_label,coverage:result.period_coverage,citations:{[resource]:[[0,Array.from(answer).length]]},sources:[{resource,title:'Matching comparison records',href:url,url,kind:'receipt',snippet:answer,cited:true}]}
 }
 
@@ -103,7 +130,7 @@ function heldMoneyComparison(result:ReceiptTotals,graph:ReceiptGraph,partyCompar
   const held=receiptAnswer(graph,`Who receives the most disclosed receipts from ${from}${to}?`,result.jurisdiction,'https://opax.com.au')
   if(!held||'needs_scope' in held||'needs_period' in held||!held.receipts)return null
   const rows=partyComparison?held.by_party:held.by_industry
-  const payload=partialMoneyComparison(rows.map(r=>{const url=new URL(held.sources[0].url);if(partyComparison)url.searchParams.set('party',r.id);else url.searchParams.set('industry',r.id);return {name:r.name,total_aud:r.total_aud,url:url.href}}),held,note)
+  const payload=partialMoneyComparison(graph,rows.map(r=>{const url=new URL(held.sources[0].url);if(partyComparison)url.searchParams.set('party',r.id);else url.searchParams.set('industry',r.id);return {name:r.name,total_aud:r.total_aud,url:url.href}}),held,note)
   const prefix='Held-period figures: '
   return {...payload,answer:prefix+payload.answer,citations:Object.fromEntries(Object.entries(payload.citations).map(([id,ranges])=>[id,ranges.map(([a,b])=>[a+prefix.length,b+prefix.length])])),coverage:{...result.period_coverage,held_since:held.period_coverage.since,held_until:held.period_coverage.until}}
 }
@@ -160,8 +187,8 @@ function comparedYearAnswer(result:ReceiptTotals, graph:ReceiptGraph, query:stri
     const note=[outside.length&&first!==undefined&&last!==undefined?`The published records run from ${financialYear(first)} to ${financialYear(last)}.`
         :absent.length?`The AEC records no matching receipts in ${absent.map(financialYear).join(' and ')}.`:'',
       untyped.length?`The AEC data OPAX holds for ${untyped.map(financialYear).join(' and ')} doesn't split receipts by type, so it can't be set beside ${typedFigures(result)}.`:''].filter(Boolean).join(' ')
-    if(held.length)return {...partialMoneyComparison(held.map(r=>({name:result.selected_parties[0]+' in '+financialYear(r.year),total_aud:r.total_aud,url:r.sources[0].url})),held[0],note),coverage:result.period_coverage,...(reading?{reading}:{})}
-    if(result.receipts)return {...partialMoneyComparison([{name:result.selected_parties[0],total_aud:result.total_aud,url:result.sources[0].url}],result,note),coverage:result.period_coverage,...(reading?{reading}:{})}
+    if(held.length)return {...partialMoneyComparison(graph,held.map(r=>({name:result.selected_parties[0]+' in '+financialYear(r.year),total_aud:r.total_aud,url:r.sources[0].url})),held[0],note),coverage:result.period_coverage,...(reading?{reading}:{})}
+    if(result.receipts)return {...partialMoneyComparison(graph,[{name:result.selected_parties[0],total_aud:result.total_aud,url:result.sources[0].url}],result,note),coverage:result.period_coverage,...(reading?{reading}:{})}
     return heldMoneyComparison(result,graph,true,note)??clarify('Choose a held financial year in the [money map](/money) to compare the recorded figures.','evidence_gap')
   }
   const fy=financialYear
@@ -181,13 +208,15 @@ function comparedYearAnswer(result:ReceiptTotals, graph:ReceiptGraph, query:stri
   const context=moneyContext({...result,by_donor:[...new Map([...earlier.by_donor,...later.by_donor].map(d=>[d.id,d])).values()]},years)
   answer+=`\n\n${context}`
   answer+=`\n\n| Financial year | ${receiptMeasureHeading(result.measure,false,'comparison')} | Records |\n| --- | ---: | ---: |`
+  const sides=[]
   for(const row of [earlier,later]) {
     answer+=`\n| ${fy(row.year)} | ${aud(row.total_aud)} | ${row.receipts.toLocaleString('en-AU')} |`
-    const url=new URL(row.sources[0].url)
+    const url=receiptUrl(graph,row)
+    sides.push({name:fy(row.year),url})
     cite(`${fy(row.year)}: ${aud(row.total_aud)}`,url.pathname+url.search,`${party}${from}: ${aud(row.total_aud)} across ${recordCount(row.receipts)} in ${fy(row.year)}. Based on ${disclosureRegister(result.jurisdiction)} in this published selection.`,2)
   }
   answer+='\n\nThese figures are party-level totals for the matching financial years in OPAX’s published selection.'
-  answer+=`\n\n${moneyMapLinks(result,result.sources[0].url,false)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
+  answer+=`\n\n${comparisonLinks(graph,result,sides)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
   const money_facts=moneyFacts(undefined,'financial year',context,[earlier,later].map(row=>({name:fy(row.year),total_aud:row.total_aud,receipts:row.receipts})))
   if(money_facts){money_facts.measure=result.measure;money_facts.measure_label=result.measure_label}
   return {answer,citations,sources,answer_status:'calculated',money_ranking:true,measure:result.measure,measure_label:result.measure_label,coverage:result.period_coverage,money_context:context,money_facts,scope:{state:result.jurisdiction,party:result.selected_parties[0]},...(reading?{reading}:{})}
@@ -203,7 +232,10 @@ function comparedMoneyAnswer(result:ReceiptTotals, graph:ReceiptGraph, query:str
   if(!samePeriodFundingComparison(query))return null
   const dimension=partyComparison?result.selected_parties:result.selected_industries
   const values=partyComparison?result.by_party:result.by_industry
-  const rows=dimension.map(name=>values.find(r=>partyComparison?r.name===name:r.id===name) || {id:name,name:name.replaceAll('_',' '),total_aud:0,receipts:0})
+  const rows=dimension.map(name=>values.find(r=>partyComparison?r.name===name:r.id===name) || {
+    id:partyComparison?graph.nodes.find(n=>n.kind==='party'&&n.label===name)?.id||name:name,
+    name:name.replaceAll('_',' '),total_aud:0,receipts:0,
+  })
     .map(r=>({...r,name:industryComparison?r.name.charAt(0).toUpperCase()+r.name.slice(1):r.name})).sort((a,b)=>b.total_aud-a.total_aud)
   const [first,second]=rows
   const money_question=partyComparison && (result.selected_industries.length || result.selected_donors.length<=1)
@@ -213,20 +245,24 @@ function comparedMoneyAnswer(result:ReceiptTotals, graph:ReceiptGraph, query:str
   // Absence from a selected export does not establish an actual zero.
   if(rows.some(r=>!r.receipts)){
     const held=rows.filter(r=>r.receipts>0)
-    const partyUrl=(name:string)=>{const url=new URL(result.sources[0].url);if(partyComparison)url.searchParams.set('party',graph.nodes.find(n=>n.kind==='party'&&n.label===name)?.id||name);return url.href}
+    const sideUrl=(id:string)=>{
+      const url=new URL(result.sources[0].url)
+      url.searchParams.set(partyComparison?'party':'industry',id)
+      return url.href
+    }
     // A side with no typed records may still hold records without a receipt-type
     // breakdown: give its all-types total under its own label, not as like for like.
     const untyped=partyComparison&&result.typed?rows.filter(r=>!r.receipts).flatMap(r=>{
       const bounds=result.requested_years
       const side=receiptAnswer(graph,query,result.jurisdiction,'https://opax.com.au',{party:r.name,...(bounds.from!==null?{from:String(bounds.from)}:{}),...(bounds.to!==null?{to:String(bounds.to)}:{})})
-      return side&&'type_breakdown' in side&&side.receipts>0?[{name:r.name,total_aud:side.total_aud,url:partyUrl(r.name),measure_label:side.measure_label,period:side.period}]:[]
+      return side&&'type_breakdown' in side&&side.receipts>0?[{name:r.name,total_aud:side.total_aud,url:sideUrl(r.id),measure_label:side.measure_label,period:side.period}]:[]
     }):[]
     if(held.length&&untyped.length){
       const names=untyped.map(r=>plain(r.name)).join(' and ')
       const note=`The AEC data OPAX holds for ${names} doesn't split receipts by type, so ${untyped.length===1?'its total':'their totals'} can't be set beside ${typedFigures(result)} as like for like.`
-      return {...partialMoneyComparison([...held.map(r=>({name:r.name,total_aud:r.total_aud,url:partyUrl(r.name)})),...untyped],result,note),money_question}
+      return {...partialMoneyComparison(graph,[...held.map(r=>({name:r.name,total_aud:r.total_aud,url:sideUrl(r.id)})),...untyped],result,note),money_question}
     }
-    return held.length?{...partialMoneyComparison(held.map(r=>({name:r.name,total_aud:r.total_aud,url:partyUrl(r.name)})),result,'One comparison side has matching records; the comparison needs records for both sides.'),money_question}:{...(heldMoneyComparison(result,graph,partyComparison,'The requested comparison needs matching records for both sides.')??{answer:'Choose a held period in the [money map](/money) for this comparison.',citations:{},sources:[],answer_status:'evidence_gap',money_ranking:true}),money_question}
+    return held.length?{...partialMoneyComparison(graph,held.map(r=>({name:r.name,total_aud:r.total_aud,url:sideUrl(r.id)})),result,'One comparison side has matching records; the comparison needs records for both sides.'),money_question}:{...(heldMoneyComparison(result,graph,partyComparison,'The requested comparison needs matching records for both sides.')??{answer:'Choose a held period in the [money map](/money) for this comparison.',citations:{},sources:[],answer_status:'evidence_gap',money_ranking:true}),money_question}
   }
   const difference=Math.round((first.total_aud-second.total_aud)*100)/100
   const sector=result.selected_industries.map(industryModifier).join(' and ')
@@ -245,17 +281,18 @@ function comparedMoneyAnswer(result:ReceiptTotals, graph:ReceiptGraph, query:str
   const context=moneyContext(result)
   answer+=`\n\n${context}`
   answer+=`\n\n| ${partyComparison?'Recipient party':'Source industry'} | ${receiptMeasureHeading(result.measure,false,'comparison')} | Records |\n| --- | ---: | ---: |`
+  const sides=[]
   for(const row of rows) {
     const identity=result.by_donor.find(d=>d.id===row.id);
       const donorName=identity ? (identity.href ? `[${plain(row.name)}](${new URL(identity.href,'https://opax.com.au').href})` : plain(row.name)) : plain(row.name);
       answer+=`\n| ${donorName} | ${aud(row.total_aud)} | ${row.receipts.toLocaleString('en-AU')} |`
-    const params=new URLSearchParams(new URL(result.sources[0].url).search)
-    if(partyComparison)params.set('party',graph.nodes.find(n=>n.kind==='party'&&n.label===row.name)?.id||row.id)
-    else params.set('industry',row.id)
-    cite(`${row.name}: ${aud(row.total_aud)}`,'/money?'+params,`${row.name}: ${aud(row.total_aud)} across ${recordCount(row.receipts)}. Period: ${result.period}. Based on ${disclosureRegister(result.jurisdiction)} in this published selection.`,2)
+    const url=receiptUrl(graph,result)
+    url.searchParams.set(partyComparison?'party':'industry',row.id)
+    sides.push({name:row.name,url})
+    cite(`${row.name}: ${aud(row.total_aud)}`,url.pathname+url.search,`${row.name}: ${aud(row.total_aud)} across ${recordCount(row.receipts)}. Period: ${result.period}. Based on ${disclosureRegister(result.jurisdiction)} in this published selection.`,2)
   }
   answer+='\n\nThese figures are party-level totals from the same financial-year selection in OPAX’s published receipts.'
-  answer+=`\n\n${moneyMapLinks(result,result.sources[0].url,false)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
+  answer+=`\n\n${comparisonLinks(graph,result,sides)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
   const money_facts=moneyFacts(money_question,partyComparison?'recipient party':'donor industry',context,rows,result.jurisdiction,result.selected_parties[0])
   if(money_facts){money_facts.measure=result.measure;money_facts.measure_label=result.measure_label}
   return {answer,citations,sources,answer_status:'calculated',money_ranking:true,measure:result.measure,measure_label:result.measure_label,coverage:result.period_coverage,money_context:context,money_question,money_facts,scope:{state:result.jurisdiction,...(bounds.from!==null?{from:String(bounds.from)}:{}),...(bounds.to!==null?{to:String(bounds.to)}:{})}}
@@ -512,9 +549,10 @@ export function donorTotalMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph):M
     if(split?.publicFunding[0])answer+='\n\n'+publicFundingLine(name,party,split.publicFunding[0])
   }
   answer+=result.typed?'\n\nThese donation figures count each gift once from the parties’ own returns. Amounts below the disclosure threshold are outside the register.':'\n\nThese records have no receipt-type breakdown; they cannot establish a donation-only total, and payments reported by both sides can appear twice.'
-  const resource='donor-total',url=result.sources[0].url,snippet=sourceCopy(answer)
+  const selection=receiptUrl(graph,result)
+  const resource='donor-total',url=selection.href,snippet=sourceCopy(answer)
   const citations={[resource]:[[0,Array.from(answer).length]]}
-  answer+='\n\n'+moneyMapLinks(result,url,false)
+  answer+='\n\n'+receiptLinks(result,selection,false)
   return {answer,answer_status:'calculated',money_ranking:true,measure:result.measure,measure_label:label,coverage:result.period_coverage,citations,
     sources:[{resource,title:`${name}: ${aud(result.total_aud)} in ${label}`,href:url,url,kind:'receipt',snippet,cited:true}],scope:{state:result.jurisdiction,...(result.selected_parties.length===1?{party:result.selected_parties[0]}:{})}}
 }
@@ -524,10 +562,11 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
   const declared=donorDeclaredMoneyAnswer(result,graph)
   if(declared)return declared
   const jurisdiction=result.jurisdiction
+  const selection=receiptUrl(graph,result)
   const donorIntent = !/\b(?:receiv\w*|takes?|gets?)\b/i.test(query) && (/\b(?:biggest|largest|top)\b[^?.]{0,60}\bdonors?\b/i.test(query) || (/^who\s+donat\w*\b/i.test(query) && !/\bto who(?:m)?\b/i.test(query)))
   const fromDonors=result.selected_parties.length>0 || donorIntent
   const allFlows=!result.selected_parties.length && !result.selected_industries.length && !result.selected_donors.length && !fromDonors
-  const connections=new Map<string,{id:string;name:string;party:string;donor:string;total_aud:number;receipts:number;all_types_aud:number;other_receipts_aud:number;associated?:string}>()
+  const connections=new Map<string,{id:string;name:string;party:string;party_id:string;donor:string;total_aud:number;receipts:number;all_types_aud:number;other_receipts_aud:number;associated?:string}>()
   for(const f of result.flows){
     const key=f.donor_id+'|'+f.party_id,old=connections.get(key)
     if(old){old.total_aud+=f.total_aud;old.receipts+=f.receipts;old.all_types_aud+=f.all_types_aud;old.other_receipts_aud+=f.other_receipts_aud}
@@ -590,9 +629,9 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
     citations[resource]=[[start,Array.from(answer).length]]
     sources.push({resource,title,href,url:href,kind:'receipt',snippet:sourceCopy(snippet),cited:true,source:disclosureRegister(jurisdiction),dateLabel:'Calculated by OPAX',date:typeof graph.meta.generated==='string'?graph.meta.generated:undefined,...(receipt?{receipt}:{})})
   }
-  cite(0,'How OPAX counts money',result.sources[0].url,`${options.total?recipient:who.name}: ${aud(options.total?result.total_aud:who.total_aud)} in ${label}. Calculation grouped by ${fromDonors?'source':'recipient party'}. `+lead+tag(who))
+  cite(0,'How OPAX counts money',selection.href,`${options.total?recipient:who.name}: ${aud(options.total?result.total_aud:who.total_aud)} in ${label}. Calculation grouped by ${fromDonors?'source':'recipient party'}. `+lead+tag(who))
   const second=options.total?`Largest sources: ${plain(who.name)} (${aud(who.total_aud)})${rows[1]?`, ${plain(rows[1].name)} (${aud(rows[1].total_aud)})`:''}.`:rows[1]?`${plain(rows[1].name)} follows on ${aud(rows[1].total_aud)}; the selection totals ${aud(result.total_aud)}.`:`The selection totals ${aud(result.total_aud)}.`
-  if(ranked.length>1||fromDonors||allFlows){const start=Array.from(answer).length;answer+=' '+second+(result.typed&&result.measure!=='receipts_all'?` The leader has ${aud(who.all_types_aud)} across all receipt types${who.other_receipts_aud>=who.all_types_aud/2?' (mostly other receipts)':''}.`:'');cite(start,'Selection totals',result.sources[0].url,answer.slice(start))}
+  if(ranked.length>1||fromDonors||allFlows){const start=Array.from(answer).length;answer+=' '+second+(result.typed&&result.measure!=='receipts_all'?` The leader has ${aud(who.all_types_aud)} across all receipt types${who.other_receipts_aud>=who.all_types_aud/2?' (mostly other receipts)':''}.`:'');cite(start,'Selection totals',selection.href,answer.slice(start))}
   // Recipient rankings also show donation-only amounts (AEC "Donation Received"),
   // per financial year for a window of up to six years, and in total.
   const recipients=result.typed&&!fromDonors&&!allFlows
@@ -604,7 +643,9 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
   if(donationsCol){
     const start=Array.from(answer).length,total=ranked.reduce((sum,r)=>sum+donated(r),0)
     answer+=` Donations received (AEC receipt type: Donation Received): ${aud(total)}.`
-    cite(start,'Donations in this selection',result.sources[0].url,answer.slice(start))
+    const donations=new URL(selection)
+    if(donations.pathname==='/money/receipts')donations.searchParams.set('receipt','donations')
+    cite(start,'Donations in this selection',donations.href,answer.slice(start))
   }
   const donationCells=(row:object)=>yearCols.map(y=>` ${aud(donatedIn(row,y))} |`).join('')+(donationsCol?` ${aud(donated(row))} |`:'')
   const sumCells=(list:object[])=>yearCols.map(y=>` ${aud(list.reduce((sum,r)=>sum+donatedIn(r,y),0))} |`).join('')+(donationsCol?` ${aud(list.reduce((sum,r)=>sum+donated(r),0))} |`:'')
@@ -612,10 +653,11 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
     answer+=`\n\n| ${allFlows?'Source → party':fromDonors?'Source':'Recipient'} | ${heading} | Share | ${result.typed&&result.measure!=='receipts_all'?'All receipt types':'Records'} |${yearCols.map(y=>` Donations ${financialYear(y)} |`).join('')}${donationsCol?' Donations total |':''}\n| --- | ---: | ---: | ---: |${yearCols.map(()=>' ---: |').join('')}${donationsCol?' ---: |':''}`
     const share=(amount:number)=>result.total_aud?amount/result.total_aud*100<0.5&&amount>0?'<1%':`${Math.round(amount/result.total_aud*100)}%`:'0%'
     const appendRow=(row:typeof who)=>{
-      const params=new URLSearchParams(new URL(result.sources[0].url).search)
-      if(row.party)params.set('party',graph.nodes.find(n=>n.kind==='party'&&n.label===row.party)?.id??row.party)
+      const params=new URLSearchParams(selection.search)
+      if('party_id' in row&&typeof row.party_id==='string')params.set('party',row.party_id)
+      else if(!fromDonors&&!allFlows)params.set('party',row.id)
       if(fromDonors||allFlows)params.set('focus',row.id)
-      const url='/money?'+params,start=Array.from(answer).length
+      const url=selection.pathname+'?'+params,start=Array.from(answer).length
       const finance=result.measure==='receipts_all'&&(industry==='finance'||graph.nodes.find(n=>n.id===row.id)?.industry==='finance')
       const amount=aud(row.total_aud)
       const identity=result.by_donor.find(d=>d.id===row.id),name=identity?.href?`[${plain(row.name)}](${new URL(identity.href,'https://opax.com.au').href})`:plain(row.name)
@@ -630,27 +672,35 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
       const rest=ranked.slice(rows.length),amount=rest.reduce((sum,r)=>sum+r.total_aud,0),records=rest.reduce((sum,r)=>sum+r.receipts,0),all=rest.reduce((sum,r)=>sum+r.all_types_aud,0),other=rest.reduce((sum,r)=>sum+r.other_receipts_aud,0)
       const start=Array.from(answer).length,includesLoans=''
       answer+=`\n| Other ${fromDonors||allFlows?'sources':'parties'} (${more} more in the selection) | ${aud(amount)}${includesLoans} | ${share(amount)} | ${result.typed&&result.measure!=='receipts_all'?aud(all)+(other>=all/2&&other>0?' (mostly other receipts)':''):records.toLocaleString('en-AU')} |${sumCells(rest)}`
-      cite(start,'Remaining sources',result.sources[0].url,`${aud(amount)} in ${measure_label}, ${period}; ${records} records across ${more} sources; share ${share(amount)}${result.typed&&result.measure!=='receipts_all'?`; all receipt types ${aud(all)}`:''}.`)
+      cite(start,'Remaining sources',selection.href,`${aud(amount)} in ${measure_label}, ${period}; ${records} records across ${more} sources; share ${share(amount)}${result.typed&&result.measure!=='receipts_all'?`; all receipt types ${aud(all)}`:''}.`)
     }
     const start=Array.from(answer).length,includesLoans=''
     // The total sums the rows shown.
     const shownAll=ranked.reduce((sum,r)=>sum+r.all_types_aud,0),shownOther=ranked.reduce((sum,r)=>sum+r.other_receipts_aud,0)
     const allTotal=aud(Math.round(shownAll*100)/100)+(shownOther>=shownAll/2&&shownOther>0?' (mostly other receipts)':'')
     answer+=`\n| Total, ${ranked.length} ${fromDonors||allFlows?ranked.length===1?'source':'sources':ranked.length===1?'party':'parties'} | ${aud(result.total_aud)}${includesLoans} | 100% | ${result.typed&&result.measure!=='receipts_all'?allTotal:result.receipts.toLocaleString('en-AU')} |${sumCells(ranked)}`
-    cite(start,'Whole selection',result.sources[0].url,`${aud(result.total_aud)} in ${measure_label}, ${period}; ${ranked.length} ${fromDonors||allFlows?'sources':'parties'} with figures in this measure; ${result.receipts} records; share 100%; all receipt types ${aud(Math.round(shownAll*100)/100)}.`)
+    cite(start,'Whole selection',selection.href,`${aud(result.total_aud)} in ${measure_label}, ${period}; ${ranked.length} ${fromDonors||allFlows?'sources':'parties'} with figures in this measure; ${result.receipts} records; share 100%; all receipt types ${aud(Math.round(shownAll*100)/100)}.`)
+    if(selection.pathname==='/money/receipts'&&result.measure==='donations'&&Math.round(shownAll*100)!==Math.round(result.all_types_aud*100)){
+      const all=new URL(selection);all.searchParams.delete('receipt')
+      const note=`The all-types column covers only the ranked ${fromDonors?'sources':allFlows?'connections':'parties'}. The ledger includes those without a donation, bringing all receipts to ${aud(result.all_types_aud)}.`
+      answer+='\n\n'
+      const marker=Array.from(answer).length
+      answer+=note
+      cite(marker,'All receipt types',all.href,note)
+    }
   }
   if(industry){
     const named=result.by_donor.filter(d=>d.total_aud>0&&(!options.bankGrouping||/\bbank(?:ing)?\b/i.test(d.name))).slice(0,3)
     const start=Array.from(answer).length
-    answer+=`\n\nOPAX groups ${result.by_donor.length} sources as ${sector}-linked${options.bankGrouping?' (banks, insurers and investment firms)':''}; ${options.bankGrouping?'named banks':'the largest'}: `+named.map(d=>{const url=new URL(result.sources[0].url);url.searchParams.set('focus',d.id);return `[${plain(d.name)}](${url.href}) (${aud(d.total_aud)})`}).join(', ')+'.'
-    cite(start,'Sources in this grouping',result.sources[0].url,answer.slice(start))
+    answer+=`\n\nOPAX groups ${result.by_donor.length} sources as ${sector}-linked${options.bankGrouping?' (banks, insurers and investment firms)':''}; ${options.bankGrouping?'named banks':'the largest'}: `+named.map(d=>{const url=new URL(selection);url.searchParams.set('focus',d.id);return `[${plain(d.name)}](${url.href}) (${aud(d.total_aud)})`}).join(', ')+'.'
+    cite(start,'Sources in this grouping',selection.href,answer.slice(start))
   }
   const caveat=result.typed?'These figures are party-level totals from recipient returns in OPAX’s published selection; amounts below each year’s disclosure threshold sit outside the register.':`These figures are party-level totals, including branches, for OPAX’s published ${jurisdiction==='federal'?'AEC':'disclosure'} selection; payments reported by both sides can appear twice.`
   const start=Array.from(answer).length
   answer+='\n\n'+caveat
-  cite(start,'What these figures count',result.sources[0].url,caveat)
+  cite(start,'What these figures count',selection.href,caveat)
   const build=typeof graph.meta.generated==='string'?graph.meta.generated:'the published graph'
-  answer+=`\n\nSource: ${jurisdiction==='federal'?'AEC Transparency Register returns':disclosureRegister(jurisdiction)}, OPAX build of ${build}. ${moneyMapLinks(result,result.sources[0].url,ranked.length>1||fromDonors||allFlows)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
+  answer+=`\n\nSource: ${jurisdiction==='federal'?'AEC Transparency Register returns':disclosureRegister(jurisdiction)}, OPAX build of ${build}. ${receiptLinks(result,selection,ranked.length>1||fromDonors||allFlows)} · [How OPAX counts money](/money/explain) · [Download the calculation data](https://opax.com.au${file})`
   if(options.member)answer+=` · [${plain(options.member.name)}’s declared interests](${options.member.href})`
   const context=moneyContext(result)
   const money_question=fundingScopeQuestion({party:result.selected_parties[0],industry,

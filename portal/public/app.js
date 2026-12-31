@@ -1814,7 +1814,7 @@ async function openMoneyRecords(kind, params) {
   const body = $('money-records-body'); body.innerHTML = '<p class="status">Loading the records…</p>';
   try {
     if (grantTable) {
-      const mod = await import('/grants-table.js?v=95a0182a23');
+      const mod = await import('/grants-table.js?v=f26ec3d66c');
       if (generation !== moneyRecordsGeneration) return;
       const controller = new AbortController();
       moneyRecordsHandle = {destroy() {controller.abort();}};
@@ -1873,7 +1873,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=3b724329d4');
+    const mod = await import('/grant-recipient.js?v=581a775853');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -17213,7 +17213,7 @@ function syncPathMeta() {
   const desc = landed
     ? BOOT_META.description
     : path.startsWith('/money/grants')
-      ? 'Every published federal and Queensland grant award by recipient, program and electorate: which seats got the money, who held them, and which recipients also donate.'
+      ? 'Find grants for selected recipients by agency or program. Federal awards show funding commitments. Queensland reports annual spending.'
     : path.startsWith('/money/contracts')
       ? VIEW_DESCRIPTIONS.discover
     : view && view !== "ask"

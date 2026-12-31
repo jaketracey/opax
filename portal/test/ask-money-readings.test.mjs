@@ -57,8 +57,9 @@ for(const [question,reading,from,to] of [
  assert.match(out.measure_label,/AEC receipt type/)
  // Cited, with the money explorer filtered to the window it read.
  assert.ok(out.sources.length>1&&Object.keys(out.citations).length>0)
- const map=new URL(out.answer.match(/\[See these donations on the money map\]\(([^)]+)\)/)[1])
- assert.equal(map.searchParams.get('industry'),'fossil_fuels');assert.equal(map.searchParams.get('from'),String(from));assert.equal(map.searchParams.get('to'),String(to))
+ const ledger=new URL(out.answer.match(/\[See these donations in the receipts ledger\]\(([^)]+)\)/)[1])
+ assert.equal(ledger.pathname,'/money/receipts');assert.equal(ledger.searchParams.get('receipt'),'donations')
+ assert.equal(ledger.searchParams.get('industry'),'fossil_fuels');assert.equal(ledger.searchParams.get('from'),String(from));assert.equal(ledger.searchParams.get('to'),String(to))
  // Other readings are one tap away, and none of them is the question asked.
  const labels=out.money_followups.map(f=>f.label)
  assert.ok(labels.includes('All years'),labels.join())

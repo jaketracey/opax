@@ -7,6 +7,9 @@ const registers = [
 ];
 export const GRANTS_SEARCH_KEYS = ['recipient', 'program', 'agency'];
 
+// The recipient route accepts complete GrantConnect IDs, including amendments.
+export const federalAwardId = value => typeof value === 'string' && /^GA\d+(?:-A\d+)?$/i.test(value) ? value.toUpperCase() : null;
+
 /** @returns {import('./datatable.js?v=a72805bf43').DataTableConfig} */
 export function grantsTableConfig(params = new URLSearchParams()) {
   const jur = ['federal', 'qld'].includes(params.get('jur')) ? params.get('jur') : '';
@@ -15,7 +18,8 @@ export function grantsTableConfig(params = new URLSearchParams()) {
     source: {endpoint: '/api/table/grants', params: jur ? {'f.jurisdiction': JSON.stringify([jur])} : {}},
     pageSize: 50, defaultSort: {key: 'amount', dir: 'desc'},
     searchGuide: {
-      hint: 'Recipient, program or agency', nouns: ['funding record','funding records'], label: 'Filter grants by government',
+      hint: jur === 'qld' ? 'Recipient, program or agency' : 'Recipient, GA ID, program or agency',
+      nouns: ['funding record','funding records'], label: 'Filter grants by government',
       params: jur ? {jur} : {},
       empty: {
         message: 'No results in this selection. The recipient may still have received funding. Clear the filters or check the original records.',
@@ -41,9 +45,13 @@ export function grantsTableConfig(params = new URLSearchParams()) {
       {key: 'electorate', label: 'Electorate', type: 'category', facet: 'multi'},
     ],
     columnsVisible: ['recipient', 'title', 'agency', 'jurisdiction', 'amount', 'year', 'electorate'],
-    primaryLink: row => row.recipientAvailable === 1
-      && ['federal', 'qld'].includes(row.jurisdiction) && /^(?:abn|name):/.test(row.recipientId || '')
-      ? `/money/grants/${row.jurisdiction}/recipient/${encodeURIComponent(row.recipientId)}` : null,
+    primaryLink: row => {
+      if (row.recipientAvailable !== 1 || !['federal', 'qld'].includes(row.jurisdiction) || !/^(?:abn|name):/.test(row.recipientId || '')) return null;
+      const recipient = `/money/grants/${row.jurisdiction}/recipient/${encodeURIComponent(row.recipientId)}`;
+      const award = row.jurisdiction === 'federal' && federalAwardId(row.id);
+      return award ? recipient + '?award=' + award : recipient;
+    },
+    primaryLinkCaption: (row, link) => link.includes('?award=') ? `Award ${row.id}` : '',
     phone: {figure: ['amount'], meta: ['jurisdiction', 'year', 'title', 'program', 'agency', 'electorate', 'start_date']},
     export: {filename: 'grants.csv'},
   };

@@ -49,6 +49,21 @@ function definitionList(entries) {
   }
   return list;
 }
+function scrollableTable(table) {
+  const region = node('div', null, 'table-scroll');
+  region.setAttribute('role', 'region');
+  region.setAttribute('aria-label', table.caption.textContent);
+  region.tabIndex = 0;
+  // WebKit can focus a scrolling region without moving it on arrow keys.
+  region.addEventListener('keydown', event => {
+    if (event.target !== region || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || region.scrollWidth <= region.clientWidth) return;
+    event.preventDefault();
+    region.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
+  });
+  region.append(table);
+  return region;
+}
 function valueTable(title, rows, nameFor = value => node('span', value)) {
   const table = node('table', null, 'grant-recipient-table');
   table.append(node('caption', title));
@@ -60,7 +75,7 @@ function valueTable(title, rows, nameFor = value => node('span', value)) {
     const row = node('tr'), th = node('th'), td = node('td', money(value));
     th.scope = 'row'; th.append(nameFor(name)); row.append(th, td); body.append(row);
   }
-  table.append(body); return table;
+  table.append(body); return scrollableTable(table);
 }
 function financialYears(years, title = 'Value by financial year') {
   const table = node('table', null, 'grant-recipient-table'); table.append(node('caption', title));
@@ -72,7 +87,7 @@ function financialYears(years, title = 'Value by financial year') {
     const row = node('tr'), th = node('th', year); th.scope = 'row';
     row.append(th, node('td', money(value)), node('td', NUMBER.format(count))); body.append(row);
   }
-  table.append(body); return table;
+  table.append(body); return scrollableTable(table);
 }
 function donorYears(years) {
   const rows = [];
@@ -136,25 +151,25 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     actions.append(link(`/ask?view=search&q=${encodeURIComponent('"' + data.n + '"')}`, 'Search parliamentary records'));
     if(data.d){const href=donorDisclosure(donorIndex.get(data.d.n.toLowerCase()) || {label:data.d.n}).href;if(href)actions.append(link(href,'View receipt source profile'));}
     downloadUrl = URL.createObjectURL(new Blob([JSON.stringify({ ...data, source_url: SOURCES[jurisdiction], source_meta: index.meta }, null, 2)], { type: 'application/json' }));
-    const download = link(downloadUrl, 'Download recipient data'); download.download = `${jurisdiction}-${fileKey(id)}.json`; actions.append(download);
-    header.append(actions); root.append(header);
+    const download = link(downloadUrl, 'Download recipient records (JSON)'); download.download = `${jurisdiction}-${fileKey(id)}.json`; actions.append(download);
+    root.append(header);
     const selectedAward = jurisdiction === 'federal' ? new URLSearchParams(location.search).get('award') : null;
     const grants = Array.isArray(data.grants) ? data.grants : [];
     const selectedIndex = grants.findIndex(g => g.id === selectedAward);
     if (selectedIndex >= 0) {
       const award = grants[selectedIndex], featured = section(`Grant award ${award.id}`, 'featured-award');
       featured.append(node('p', awardMoney(award.v), 'grant-recipient-award-value'), node('p', award.desc || award.n));
-      featured.append(definitionList([['Recipient', data.n], ['Agency', award.ag], ['Agreement starts', award.s], ['Program', award.pr]]));
+      featured.append(definitionList([['Recipient', data.n], ['Agency', award.ag], ['Agreement starts', award.s], ['Financial year', award.fy], ['Program', award.pr]]));
       featured.append(node('p', 'Published award value, not evidence of payments received.', 'grant-recipient-note'));
-      const original = link(recipientSourceUrl(jurisdiction, award), award.guid ? 'Read the original GrantConnect award' : 'Find this award on GrantConnect', 'grant-recipient-source-link'); original.target = '_blank'; original.rel = 'noopener'; featured.append(original);
+      const original = link(recipientSourceUrl(jurisdiction, award), award.guid ? 'Read the original GrantConnect award' : `Search GrantConnect for ${award.id}`, 'grant-recipient-source-link'); original.target = '_blank'; original.rel = 'noopener'; featured.append(original);
       const program = recipientAwardProgram(index.programs, award);
       if (program) {
         const compare = node('p', null, 'grant-recipient-note');
         compare.append(link(`/money/grants?${new URLSearchParams({ jur: jurisdiction, program: program.id })}`, 'Compare awards in this program'));
         featured.append(compare);
       }
-      root.append(featured);
-    }
+      root.append(featured, actions);
+    } else header.append(actions);
     const metrics = node('dl', null, 'grant-recipient-metrics');
     for (const [label, value, exact] of [[qld ? 'Published expenditure' : 'Published award value', compactMoney(data.t), money(data.t)], [recordNoun, NUMBER.format(data.c)], ['Financial years', data.y0 === data.y1 ? data.y0 : `${data.y0 || '—'} to ${data.y1 || '—'}`]]) {
       const item = node('div'), figure = node('dd', value); if (exact && exact !== value) figure.title = exact;

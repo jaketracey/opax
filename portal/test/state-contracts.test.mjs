@@ -182,6 +182,42 @@ test('a future start is labelled in the grid, phone row, contract record and sha
   assert.equal(item.card.stat.label, 'Published total contract value');
 });
 
+test('annual disclosures keep their financial year without inventing an award date', async t => {
+  const ids = ['sa:dit:2023-24:7', 'sa:dit:2021-22:70'];
+  const selected = ids.map(id => awards.find(({row}) => row.id === id));
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':selected}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const result = await contracts.handler(env, {jurisdiction:'sa'});
+  assert.match(result.citations[2].text, /\$360,439,949\.10/);
+  assert.match(result.notes.join(' '), /Actual payments can differ/);
+  const list = await stateContractsPage(new URL(result.list), env, () => '');
+  const doc = new JSDOM(list.prerender).window.document;
+  const rows = doc.querySelectorAll('tbody tr');
+  assert.equal(rows.length, 2);
+  for (const [index, {row}] of selected.entries()) {
+    const item = result.rows[index];
+    assert.equal(item.financial_year, row.financial_year);
+    assert.equal(item.award_date, null);
+    assert.equal(item.record_date, null);
+    assert.equal(item.date_basis, null);
+    assert.equal(result.citations[index + 1].url, row.url);
+    assert.ok(result.citations[index + 1].text.includes('Financial year ' + row.financial_year));
+    assert.equal(rows[index].querySelector('[data-label="Financial year"]').textContent, row.financial_year);
+    assert.ok(rows[index].querySelector('.dt-phone-meta').textContent.includes('FY ' + row.financial_year));
+    const record = await stateContractsPage(new URL(item.full_record_url), env, (_title, desc, body) => desc + body);
+    assert.ok(record.description.includes('FY ' + row.financial_year));
+    assert.ok(record.card.kicker.includes('FY ' + row.financial_year));
+  }
+  assert.ok(doc.querySelector('button[data-sort="financial_year"]'));
+  assert.ok(doc.querySelector('option[value="financial_year:desc"]'));
+  assert.doesNotMatch(doc.querySelector('[data-contract-coverage="SA"]').textContent, /null|undefined|Record dates/);
+  const latest = await contracts.handler(env, {jurisdiction:'sa', rank_by:'date'});
+  assert.equal(new URL(latest.list).searchParams.get('t.sort'), 'financial_year:desc');
+  assert.deepEqual(latest.rows.map(r => r.financial_year), ['2023-24','2021-22']);
+  assert.match(latest.notes.join(' '), /sorted by financial year/i);
+});
+
 test('central register listings retain missing suppliers and archived NT details retain winning suppliers', async () => {
   const ids = new Set(['vic:buying-for-victoria:233407', 'wa:tenders-wa:143229', 'nt:qtol:25791']);
   const selected = awards.filter(({row}) => ids.has(row.id));
@@ -261,7 +297,9 @@ test('jurisdiction links retain search, other filters and sorting but start on t
       assert.ok(doc.querySelector(`details.ui-disclosure a[href="${source.url}"]`));
     }
     const scope = code => doc.querySelector(`[data-contract-jurisdiction="${code}"]`);
-    assert.equal(doc.querySelector('[data-contract-coverage]:not([hidden])').textContent,receipt.sources.TAS.coverage);
+    const coverage = doc.querySelector('[data-contract-coverage]:not([hidden])').textContent;
+    assert.ok(coverage.includes(receipt.sources.TAS.coverage));
+    assert.ok(coverage.includes(shortDate(receipt.sources.TAS.earliest) + ' to ' + shortDate(receipt.sources.TAS.latest)));
     assert.equal(doc.querySelector('.dt-guide strong').textContent,'2 contract records');
     const search = new dom.window.FormData(doc.querySelector('form[role=search]'));
     assert.equal(search.get('t.q'),'health');
