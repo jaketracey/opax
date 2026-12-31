@@ -1,3 +1,8 @@
+import {
+  partyReturnScope,
+  mapSourcesScope,
+  partyRecordsScope,
+} from './money/records';
 import { PullRefresh } from './people/PullRefresh';
 import { associatedLine, donorAssociatedTo } from '../api/associated';
 import { RouteOptions } from '../navigation/preview';
@@ -23,6 +28,7 @@ import {
   counted,
   disclosureYearNote,
   formatCount,
+  formatFinancialYear,
   formatDate,
   formatMoney,
   formatMoneyCompact,
@@ -685,9 +691,14 @@ function PartyContent({
       about={() => ({
         title: 'Receipts',
         notes: [
-          'AEC disclosure data: donations under the disclosure threshold are not reported and cannot appear here, so totals are a floor, not a ceiling.',
-          'Sources are the largest donor-to-party flows in the disclosure returns, largest first; they are not all of the party’s receipts. No sequence or causal link is inferred.',
-          disclosureYearNote,
+          ...(receipts?.node.typed
+            ? [partyReturnScope, mapSourcesScope]
+            : [
+                partyRecordsScope,
+                'Some gifts below the disclosure threshold may be missing.',
+                'Sources are the largest donor-to-party flows in the disclosure returns, largest first; they are not all of the party’s receipts. No sequence or causal link is inferred.',
+                disclosureYearNote,
+              ]),
           ...(fundingRecord ? fundingNotes(fundingRecord, label) : []),
           partyPartialNote(view.receipts.partial),
         ],
@@ -708,9 +719,14 @@ function PartyContent({
             </Text>
           ) : null}
           <Text wordSafe variant="footnote" testID="party-money-caveat">
-            A floor, not a ceiling.
+            {data.node.typed ? partyReturnScope : partyRecordsScope}
           </Text>
           <View>
+            {data.node.typed && data.donors.length > 0 ? (
+              <Text wordSafe variant="footnote">
+                {mapSourcesScope}
+              </Text>
+            ) : null}
             {data.donors.slice(0, 8).map((donor, i) => (
               <MoneyRow
                 key={donor.id}
@@ -1272,15 +1288,18 @@ function ReceiptsTotal({
 }: {
   node: Pick<
     NonNullable<View_['receipts']['data']>['node'],
-    'total' | 'count' | 'firstYear' | 'lastYear'
+    'total' | 'count' | 'firstYear' | 'lastYear' | 'typed'
   >;
 }) {
+  const year = node.typed ? formatFinancialYear : String;
   const line = [
-    `disclosed, from ${formatCount(node.count)} ${node.count === 1 ? 'donation or receipt' : 'donations and receipts'}`,
+    node.typed
+      ? `disclosed, from ${counted(node.count, 'itemised receipt', 'itemised receipts')}`
+      : `disclosed, from ${formatCount(node.count)} ${node.count === 1 ? 'donation or receipt' : 'donations and receipts'}`,
     node.firstYear !== undefined && node.lastYear !== undefined
       ? node.firstYear === node.lastYear
-        ? String(node.firstYear)
-        : `${node.firstYear} to ${node.lastYear}`
+        ? year(node.firstYear)
+        : `${year(node.firstYear)} to ${year(node.lastYear)}`
       : null,
   ]
     .filter(Boolean)

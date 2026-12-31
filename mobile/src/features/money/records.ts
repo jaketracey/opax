@@ -137,6 +137,11 @@ export const typedReceiptsScope =
 export const partyRecordsScope =
   'All receipt types in party and donor returns, so one gift can appear twice. Includes transfers within the party.';
 
+export const partyReturnScope =
+  'Itemised receipts from the party’s own annual returns. Each receipt counts once. Public funding, government payments and transfers within the party are excluded.';
+export const mapSourcesScope =
+  'Only sources on the money map are listed. These include the largest sources across all years and some with large public contracts or grants.';
+
 /**
  * The words for a money page's AEC section, so the heading, the figure line,
  * the caveat and the bars say what the figure counts. A party's figure is its
@@ -150,6 +155,14 @@ export function receiptSectionWords(
   typed: boolean,
 ) {
   if (kind === 'party') {
+    if (typed)
+      return {
+        title: 'Money received',
+        one: 'itemised receipt',
+        many: 'itemised receipts',
+        caveat: partyReturnScope,
+        barsTitle: 'Money received by year',
+      };
     const flagged = graph.meta.receipt_types !== undefined;
     return {
       title: 'Money received',

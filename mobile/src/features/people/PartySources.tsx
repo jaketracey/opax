@@ -8,6 +8,7 @@ import {
   counted,
   disclosureYearNote,
   formatDisclosureYear,
+  formatFinancialYear,
 } from '../../design/format';
 import { FixedPage, ClearBarRest, useScreenColumn } from '../../design/layout';
 import { MoneyRow } from '../../design/rows';
@@ -24,6 +25,7 @@ import { moneyRecordRoute } from '../../navigation/routes';
 import { shareRecord } from '../../navigation/share';
 import { presentSource } from '../../navigation/sheets';
 import { useCatalogRecord } from '../bills/useCatalogRecord';
+import { mapSourcesScope } from '../money/records';
 import { BlockSource } from '../your-mp/Evidence';
 import { pageActions } from './PageActions';
 import { useFloatingBarFoot } from '../../navigation/floating-bar';
@@ -53,19 +55,20 @@ export default function PartySources() {
   const label = view?.label ?? input;
   const receipts = view?.receipts;
   const years = receipts?.data?.byYear.filter((y) => y.donors.length) ?? [];
+  const typed = !!receipts?.data?.node.typed;
+  const yearLabel = typed ? formatFinancialYear : formatDisclosureYear;
+  const scope = typed
+    ? 'Up to eight sources per financial year, ranked by all receipt types the party reported to the AEC. These include more than donations.'
+    : 'Up to eight sources per year. Older records may include both sides of the same gift.';
   const sections = years.map((y) => ({
-    title:
-      y.year === 'undated' ? 'Undated' : formatDisclosureYear(Number(y.year)),
+    title: y.year === 'undated' ? 'Undated' : yearLabel(Number(y.year)),
     data: y.donors.slice(0, 8),
   }));
   const webPath = `/subject/party/${encodeURIComponent(label)}`;
   const about = {
     citation: 'AEC disclosure returns',
     asOf: receipts?.asAt ?? null,
-    notes: [
-      'The largest donor-to-party flows each year, largest first; they are not all of the party’s receipts.',
-      disclosureYearNote,
-    ],
+    notes: [scope, mapSourcesScope, ...(!typed ? [disclosureYearNote] : [])],
   };
   const { onLayout, content } = useScreenColumn('readable');
   const foot = useFloatingBarFoot();
@@ -116,6 +119,21 @@ export default function PartySources() {
               contentContainerStyle={[styles.content, content, foot]}
               sections={sections}
               keyExtractor={(d, i) => `${d.id}-${i}`}
+              ListHeaderComponent={
+                sections.length ? (
+                  <View style={styles.intro} testID="party-sources-scope">
+                    <Text wordSafe variant="groupHeader">
+                      {label}
+                    </Text>
+                    <Text wordSafe variant="secondary">
+                      {scope}
+                    </Text>
+                    <Text wordSafe variant="footnote">
+                      {mapSourcesScope}
+                    </Text>
+                  </View>
+                ) : null
+              }
               renderSectionHeader={({ section }) => (
                 <View style={styles.header}>
                   <Text
@@ -162,7 +180,12 @@ export default function PartySources() {
                 ) : (
                   <ContentUnavailable
                     symbol="banknote"
-                    title="No sources disclosed"
+                    title={
+                      typed
+                        ? 'No listed sources on the map'
+                        : 'No sources disclosed'
+                    }
+                    body={typed ? mapSourcesScope : undefined}
                     testID="party-sources-empty"
                   />
                 )
@@ -199,6 +222,7 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.paper },
     content: { paddingBottom: rhythm.section },
+    intro: { gap: rhythm.line, paddingBottom: rhythm.group },
     header: { backgroundColor: colors.paper, paddingVertical: rhythm.tight },
     foot: { paddingTop: rhythm.group, gap: rhythm.line },
   }),

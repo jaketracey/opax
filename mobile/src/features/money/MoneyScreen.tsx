@@ -1801,16 +1801,18 @@ function ListBody({
     ...(grants ? [grantsSource.label] : []),
     ...(contracts ? [contractsSource.label] : []),
   ];
+  const returnNodes = graph.nodes.filter((n) => n.kind === 'party' && !n.via);
+  const partyWords = receiptSectionWords(
+    'party',
+    graph,
+    returnNodes.length > 0 && returnNodes.every((n) => n.typed),
+  );
   const donationsBlock = filters.donations ? (
     <FigureBlock
       value={formatMoneyCompact(donations.total)}
       ink="money"
       label={donationsLine}
-      caveat={
-        donations.subset
-          ? donationsCaveat
-          : receiptSectionWords('party', graph, false).caveat
-      }
+      caveat={donations.subset ? donationsCaveat : partyWords.caveat}
       accessibilityLabel={`${moneyAccessibilityLabel(donations.total, true)}, ${donationsLine}`}
       citation={moneySourceDetails(record, {
         citation: shortSource,
@@ -1832,7 +1834,6 @@ function ListBody({
   );
   const record_ = (node: MoneyNode) =>
     moneyFocusRoute(node.id, jurisdiction, filters, node.label, 'map');
-  const partyWords = receiptSectionWords('party', graph, false);
   const partyRow = (node: MoneyNode, index: number) => (
     <PartyMoneyRow
       key={node.id}
