@@ -187,3 +187,69 @@ test('a division can be saved or discussed with its own source after moving betw
     if (key === 'federal-representatives-10620') assert.match(html,/OPAX shows up to 2,000 characters/);
   }
 });
+
+function recordViews(d, entry = null) {
+  const ctx = divisionPage();
+  ctx.renderDivisionDoc({ d, entry, bills: d.bills || [] }, d.slug, false);
+  return [
+    ctx.$('doc-title').textContent + ' ' + ctx.$('doc-meta').innerHTML + ' ' + ctx.$('doc-bill').innerHTML,
+    renderDivisionAnswer(d, [], new Map()).html.split('<h2>How each member voted</h2>')[0],
+  ];
+}
+
+const readDivision = key => JSON.parse(readFileSync(new URL('../public/divisions/division-' + key + '.json', import.meta.url)));
+
+test('a missing question or a heading copied into the question field is identified beside the result', () => {
+  for (const [key, reference, entry] of [
+    ['federal-senate-10707', 'Division 12', { stage: 'Limitation of debate' }],
+    ['federal-senate-10113', 'Division 2', { stage: 'Third reading' }],
+    ['federal-senate-oa-2026-11-26-8', 'Division 8', { stage: 'Second reading' }],
+    ['vic-lc-2026-12-23-1', 'OPAX division 1', null],
+  ]) {
+    const d = readDivision(key);
+    assert.ok(d.question === null || d.question === d.name);
+    for (const html of recordViews(d, entry)) {
+      assert.ok(html.includes(reference), key);
+      assert.ok(html.includes('href="' + d.source_url + '"'), key);
+      assert.match(html, /no separate wording for the question put/);
+      assert.doesNotMatch(html, /<h2>Question<\/h2>/);
+      assert.equal(html.split(d.name).length - 1, 1, 'keep the full heading once even when a bill stage leads');
+    }
+  }
+});
+
+test('two identical Victorian amendments keep their wording and distinct order on the same sitting day', () => {
+  const votes = [3, 4].map(n => readDivision('vic-lc-2026-12-23-' + n));
+  assert.equal(votes[0].question, votes[1].question);
+  assert.notEqual(votes[0].result, votes[1].result);
+  for (const [i, d] of votes.entries()) {
+    for (const html of recordViews(d)) {
+      assert.ok(html.includes('OPAX division ' + (i + 3)));
+      assert.ok(html.includes(d.question));
+      assert.doesNotMatch(html, /no separate wording|earlier record|list is partial/);
+    }
+  }
+});
+
+test('the reader discloses retained and partial rolls independently even when headcounts match', () => {
+  const nsw = readDivision('nsw-lc-2026-11-19-5');
+  const senate = readDivision('federal-senate-10701');
+  const house = readDivision('federal-representatives-4199');
+  assert.equal(nsw.noes, 28);
+  assert.equal(nsw.members.filter(m => m.vote === 'no').length, 27);
+  assert.equal(house.ayes + house.noes, house.members.length);
+  for (const html of recordViews(nsw)) {
+    assert.match(html, /no separate wording/);
+    assert.match(html, /kept the earlier record/);
+    assert.match(html, /member list is partial/);
+    assert.doesNotMatch(html, /fewer names/);
+  }
+  for (const html of recordViews(senate)) {
+    assert.match(html, /kept the earlier record.*fewer names/);
+    assert.doesNotMatch(html, /member list is partial/);
+  }
+  for (const html of recordViews(house)) {
+    assert.match(html, /member list is partial/);
+    assert.doesNotMatch(html, /earlier record/);
+  }
+});

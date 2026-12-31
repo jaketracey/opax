@@ -178,7 +178,7 @@ export const MODULE_STAMPS = [
   ['money-connections.js', 'donor-disclosure.js'], ['money-connections.js', 'canonical-urls.js'], ['money-connections.js', 'datatable.js'],
   ['map-research.js','datatable.js'],
   ['map-research.js','money-connections.js'],
-  ['electorates.js', 'canonical-urls.js'],
+  ['electorates.js', 'canonical-urls.js'], ['electorates.js', 'member-seats.js'],
   // The term-end rule reads vic-election.js's dates: both importers must name the same copy of it, or a
   // browser loads two (vic-term.js was hand-versioned and went stale when vic-election.js next changed).
   ['vic-term.js', 'vic-election.js'], ['electorates.js', 'vic-election.js'], ['electorates.js', 'vic-term.js'],
@@ -203,7 +203,7 @@ export const MODULE_STAMPS = [
   ['app.js','donor-views.js'], ['app.js','map-research.js'],
   ['ask-person.js', 'labels.js'],
   ['app.js', 'canonical-urls.js'], ['app.js', 'growth-modules.js'], ['app.js', 'ask-person.js'], ['app.js', 'suppliers.js'],
-  ['app.js', 'labels.js'], ['app.js', 'electorates.js'], ['app.js', 'division-markdown.js'], ['app.js', 'quiz.js'], ['app.js', 'timemachine.js'],
+  ['app.js', 'labels.js'], ['app.js', 'electorates.js'], ['app.js', 'division-markdown.js'], ['app.js', 'bill-text.js'], ['app.js', 'quiz.js'], ['app.js', 'timemachine.js'],
   ['app.js', 'sa-hansard.js'],
   // The transcript line for a restored conversation: the Worker runs the same file, so the page must not run an old one.
   ['app.js', 'transcript-note.js'],
@@ -329,7 +329,7 @@ const HEADER_RULE_LIMIT = 100
 // Stamped so a changed file is a new URL, but left on the default module cache:
 // _headers is at the 100 rules Workers Assets allows, and an immutable rule each
 // would pass it. A small module that is cheap to revalidate belongs here.
-const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'lobbying.js', 'bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js', 'tide.js'])
+const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'lobbying.js', 'bill-questions.js', 'bill-text.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'member-seats.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js', 'tide.js'])
 const DEV_ONLY = /(?:^|\/)(?:[a-z]+-test\.html|ui-workbench\.[a-z]+|datatable-workbench[\w.-]*)$/
 
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true })

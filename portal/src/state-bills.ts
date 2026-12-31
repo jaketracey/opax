@@ -7,7 +7,7 @@ type Licence={status:string;name:string;policy_url:string;policy_receipt:Receipt
 type Event=Receipt & {stage:string;date:string;house:string|null}
 export type StateBill=Receipt & {key:string;jurisdiction:'tas'|'act';source_id:string|null;title:string;parliament:number|null;sponsor_name:string|null;
   introduced_date:string|null;introduction_basis:string;status:string;status_as_of:string;source_updated_date:string|null;stage:string|null;last_action:Event|null;
-  events:Event[];sources:{kind:string;label:string;url:string;document_date:string|null;body_status:string}[];licence:Licence;
+  events:Event[];sources:(Receipt & {kind:string;label:string;url:string;document_date:string|null;body_status:string})[];licence:Licence;
   official:{name:string;href:string}|null;source_notes?:string[];metadata_receipts?:Receipt[];version_index_missing?:boolean;bill_url?:string|null}
 export type StateBillsHub={schema:number;jurisdiction:'tas'|'act';generated_at:string;scope:string;licence:Licence;bills:StateBill[]}
 export type StateBillsRead=(jurisdiction:'tas'|'act')=>Promise<StateBillsHub>
@@ -27,7 +27,7 @@ export const stateBillsReader=(assets:Fetcher):StateBillsRead=>async j=>{
 export function clearedStateBills(h:StateBillsHub):StateBill[]{
   if(!h || h.schema!==1 || !['tas','act'].includes(h.jurisdiction) || !Array.isArray(h.bills))return []
   const j=h.jurisdiction,policy=j==='tas'?origins[j]+'/':origins[j]+'/functions/footer/reuse-policy'
-  return h.bills.filter(b=>b?.jurisdiction===j && new RegExp(`^au-${j}-[a-z0-9-]+$`).test(b.key) && typeof b.title==='string'
+  const rows:StateBill[]=h.bills.filter(b=>b?.jurisdiction===j && new RegExp(`^au-${j}-[a-z0-9-]+$`).test(b.key) && typeof b.title==='string'
     && source(b,j) && b.licence?.status==='metadata-only' && b.licence.text_allowed===false && b.licence.policy_url===policy && source(b.licence.policy_receipt,j) && b.licence.policy_receipt.source_url===policy
     && Array.isArray(b.events) && Array.isArray(b.sources) && b.events.every(e=>source(e,j) && /^\d{4}-\d{2}-\d{2}$/.test(e.date))
     && b.sources.every(d=>d.body_status==='held' && safeLink(d.url))
@@ -35,6 +35,68 @@ export function clearedStateBills(h:StateBillsHub):StateBill[]{
     && Object.hasOwn(statuses,b.status)).map(b=>({...b,
       metadata_receipts:Array.isArray(b.metadata_receipts)?b.metadata_receipts.filter(r=>source(r,j)):[],
       official:b.official && normal(b.sponsor_name||'')===normal(b.official.name) && PERSON_PATHS.exact[b.official.name]===b.official.href?b.official:null}))
+  if(j==='act') reconcileActDocuments(rows)
+  else for(const b of rows) b.sources=b.sources.map(d=>d.kind==='text' && /^(Clause notes|Fact sheet) \(Reprint of Bill\)$/i.test(d.label)
+    ? {...d,kind:'explanatory'} : d)
+  return rows
+}
+const actTitleId=(url?:string|null)=>url?.match(/^https?:\/\/(?:www\.)?legislation\.act\.gov\.au\/b\/(db_\d+)\/?$/)?.[1]
+const actTextId=(url:string)=>url.match(/^https?:\/\/(?:www\.)?legislation\.act\.gov\.au\/(?:View|DownloadFile)\/b\/(db_\d+)\//)?.[1]
+const sameReceipt=(a:Receipt,b:Receipt)=>a.sha256===b.sha256 && a.source_url===b.source_url && a.snapshot===b.snapshot
+
+// Older exports flattened headings marked up as paragraphs into the preceding
+// bill. Work only on the cleared copies and keep the original volume receipt.
+function reconcileActDocuments(rows:StateBill[]){
+  const owners=new Map<string,StateBill|null>()
+  for(const b of rows){
+    const id=actTitleId(b.bill_url)
+    if(!id)continue
+    if(!b.source_id && b.sources.some(d=>d.kind==='text' && actTextId(d.url)===id && sameReceipt(d,b))) b.source_id=id
+    if(id===b.source_id)owners.set(id,owners.has(id)?null:b)
+  }
+  for(const b of rows){
+    if(!b.sources.length)continue
+    const docs=b.sources, kept:StateBill['sources']=[]
+    for(let i=0;i<docs.length;i++){
+      const d=docs[i], heading=actTitleId(d.url), id=heading || actTextId(d.url)
+      if(!id || id===b.source_id){
+        kept.push(id && d.kind==='related' && /^presented$/i.test(d.label) ? {...d,kind:'text'} : d)
+        continue
+      }
+      const owner=owners.get(id)
+      if(heading){
+        // Never attach another title's block to this bill, even if the
+        // intended recipient cannot be verified from the retained metadata.
+        let end=i+1
+        while(end<docs.length && !actTitleId(docs[end].url))end++
+        const group=docs.slice(i+1,end)
+        if(owner?.version_index_missing && !owner.sources.length && owner.parliament===b.parliament
+          && owner.title===d.label && sameReceipt(d,b) && b.source_url.endsWith('/bills_volume')
+          && b.metadata_receipts?.some(r=>sameReceipt(r,owner))
+          && owner.metadata_receipts?.some(r=>r.source_url.endsWith('/summary_of_bills') && b.metadata_receipts?.some(s=>sameReceipt(s,r)))
+          && group[0]?.kind==='text' && actTextId(group[0].url)===id
+          && group.every(item=>sameReceipt(item,b) && (!actTextId(item.url) || actTextId(item.url)===id))){
+          owner.sources=group
+          delete owner.version_index_missing
+          // Keep the same volume, summary and status-list receipts as a
+          // directly parsed heading, including the list's own observation date.
+          owner.metadata_receipts=[...owner.metadata_receipts,{source_url:owner.source_url,snapshot:owner.snapshot,sha256:owner.sha256}]
+          owner.source_url=b.source_url
+          owner.snapshot=b.snapshot
+          owner.sha256=b.sha256
+        }
+        i=end-1
+      }else if(owner && owner.parliament===b.parliament && sameReceipt(owner,b) && owner.sources.length
+        && owner.sources.every((item,n)=>docs[i+n]?.url===item.url && docs[i+n].label===item.label
+          && sameReceipt(item,b) && sameReceipt(docs[i+n],b))){
+        // A second list under a repeated heading duplicates the next bill's
+        // entire group. Keep subsequent documents belonging to this bill.
+        i+=owner.sources.length-1
+        b.source_notes=[...(b.source_notes||[]),'A duplicate document list for another bill in the Assembly volume was excluded.']
+      }
+    }
+    b.sources=kept
+  }
 }
 const publishers={tas:'Parliament of Tasmania',act:'ACT Legislative Assembly'}
 const publisher=(r:Receipt)=>r.source_url.startsWith(origins.tas+'/')?publishers.tas:publishers.act

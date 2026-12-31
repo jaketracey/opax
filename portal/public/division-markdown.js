@@ -80,13 +80,59 @@ export function divisionPlain(text) {
 // votes_ingest.read_legacy caps TVFY summaries at 2,000 Unicode code points.
 // Some originals are exactly that length. Explain the limit without claiming
 // there is more, and measure the source before stripping a bill title or stage.
-export function divisionLimitHTML(division) {
+function atDivisionLimit(division) {
   const href = division.source_url || division.url;
   const text = division.question;
-  if (typeof text !== 'string' || text.length < 2000 || [...text].length !== 2000 ||
-      !/^https:\/\/theyvoteforyou\.org\.au\/divisions\/(?:senate|representatives)\/\d{4}-\d{2}-\d{2}(?:\/\d+)?$/.test(href)) return '';
-  return '<aside class="fineprint">OPAX shows up to 2,000 characters. ' +
+  return typeof text === 'string' && text.length >= 2000 && [...text].length === 2000 &&
+    /^https:\/\/theyvoteforyou\.org\.au\/divisions\/(?:senate|representatives)\/\d{4}-\d{2}-\d{2}(?:\/\d+)?$/.test(href);
+}
+const limitNotice = 'OPAX shows up to 2,000 characters.';
+export function divisionLimitHTML(division) {
+  if (!atDivisionLimit(division)) return '';
+  const href = division.source_url || division.url;
+  return '<aside class="fineprint">' + limitNotice + ' ' +
     '<a href="' + escape(href) + '" rel="noopener noreferrer" target="_blank">Read the source on They Vote For You&nbsp;↗︎</a></aside>';
+}
+
+// Older federal keys end in database IDs. Use the source's division number
+// instead. State keys carry OPAX's own sequence within a chamber and day.
+function divisionReference(d) {
+  const federal = /^https:\/\/theyvoteforyou\.org\.au\/divisions\/(senate|representatives)\/(\d{4}-\d{2}-\d{2})\/(\d+)$/.exec(d.source_url || d.url)
+    || /^federal-(senate|representatives)-oa-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(d.key);
+  if (federal && (!d.jurisdiction || d.jurisdiction === 'federal') && federal[1] === d.house && federal[2] === d.date) return 'Division ' + federal[3];
+  const state = /^(vic|nsw|qld)-(la|lc)-(\d{4}-\d{2}-\d{2})-(\d+)$/.exec(d.key);
+  if (state && state[1] === d.jurisdiction && state[1] + '_' + state[2] === d.house && state[3] === d.date) return 'OPAX division ' + state[4];
+  return '';
+}
+
+/** The detail page links to the original beside the tally. Keep limitations
+ * there too, before a long extract or roll, in both versions of the page. */
+export function divisionReading(d, title) {
+  const question = String(d.question || '').trim();
+  const name = String(d.name || '').trim();
+  // export_division_pages falls back to the name. Some state motions are
+  // themselves the title, so keep explicit questions as questions.
+  const titleOnly = !question || (question === name && !/^(?:That|The question|Question)\b/i.test(question));
+  const notes = [];
+  if (titleOnly) notes.push('This record has no separate wording for the question put.');
+  if (atDivisionLimit(d)) notes.push(limitNotice);
+  if (d._meta?.member_coverage === 'partial') notes.push('The member list is partial.');
+  if (d._meta?.refresh_retained) {
+    const reason = d._meta.refresh_retained_reason;
+    notes.push(reason === 'named-member-count-regression'
+      ? 'OPAX kept the earlier record because a later update listed fewer names.'
+      : reason === 'source-facts-changed'
+        ? 'OPAX kept the earlier record because source details changed.'
+        : 'OPAX kept the earlier record after a later update.');
+  }
+  const text = question || name;
+  const notice = notes.length ? '<aside class="fineprint">' + notes.join(' ') + '</aside>' : '';
+  const summary = !titleOnly && /^https:\/\/theyvoteforyou\.org\.au\/divisions\//.test(d.source_url || d.url);
+  return {
+    reference: divisionReference(d), summary,
+    heading: titleOnly ? 'Division details' : summary ? 'Summary from They Vote For You' : 'Question',
+    html: notice + (titleOnly && text.replace(/\s+/g, ' ') === title ? '' : renderDivisionMarkdown(text)),
+  };
 }
 
 export function renderDivisionMarkdown(text, depth = 0) {

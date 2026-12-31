@@ -52,9 +52,13 @@ test('a member\'s seat rows: current seats first, the same for the app and the W
   assert.deepEqual(memberSeats(null), []);
   assert.equal(findPerson([seatPerson], 'ro banks'), seatPerson);
   assert.equal(findPerson([seatPerson, {...seatPerson}], 'Rowan Banks'), null, 'two people with one name: neither');
-  assert.equal(electorates.CHAMBERS, CHAMBERS);
-  assert.equal(electorates.findPerson, findPerson);
-  assert.equal(electorates.memberSeats, memberSeats);
+  // The browser uses a stamped module URL. Node loads that as a separate
+  // instance, so compare the results of both imports on the same records.
+  assert.deepEqual(electorates.CHAMBERS, CHAMBERS);
+  for (const person of [seatPerson, {electorates: seatPerson.electorates.map(e => ({...e, current: false}))}, null])
+    assert.deepEqual(electorates.memberSeats(person), memberSeats(person));
+  for (const people of [[seatPerson], [seatPerson, {...seatPerson}], []])
+    assert.equal(electorates.findPerson(people, 'ro banks'), findPerson(people, 'ro banks'));
   assert.match(app, /electorateReference\?\.module\.memberSeats\(electorateReference\.person\)/);
 });
 

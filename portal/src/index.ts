@@ -107,7 +107,7 @@ import { operatorAuthorized } from './operator-auth'
 import { deliverReplyEmails, REPLY_EMAIL_CRON } from './community-notifications'
 import { partyUrl, personUrl, personNameKey } from '../public/party-page.js'
 import { formerReferencePeople, referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
-import { findPerson } from '../public/member-seats.js'
+import { findPerson, rosterCountNote } from '../public/member-seats.js'
 import { profileLead } from '../public/profile-jurisdictions.js'
 import { NO_HANSARD_HELD } from '../public/held-back-transcripts.js'
 import {foldDonorName} from '../public/donor-entity.js'
@@ -5271,7 +5271,7 @@ async function billMeta(key: string, env: Env): Promise<PageMeta> {
   const opening = [
     status ? `${status}.` : '',
     b.introduced ? (b.status === 'exposure_draft'
-      ? `Released for public consultation on ${longDate(b.introduced)}, not yet introduced to Parliament.`
+      ? `Released for public consultation on ${longDate(b.introduced)}.`
       : `Introduced${house ? ` in the ${house}` : ''} on ${longDate(b.introduced)}.`) : '',
   ].filter(Boolean).join(' ')
   const counts: string[] = []
@@ -5324,7 +5324,7 @@ async function billMeta(key: string, env: Env): Promise<PageMeta> {
 interface ElectorateSummary {
   electorate_id: string; slug: string; name: string; jurisdiction: string; chamber: string;
   state_code: string; status: string; url: string; detail_url: string;
-  representation_as_of: string | null; election_count: number; dissolved_for?: string | null;
+  representation_status?: string; representation_as_of: string | null; capacity?: number; election_count: number; dissolved_for?: string | null;
   representatives: { person_id: string; party?: string; person: { name: string } }[];
 }
 interface ElectoratePerson {
@@ -5372,9 +5372,14 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
   const named = (members: ElectorateSummary['representatives']) => members.map((m) => `${m.person.name}${m.party ? ` (${m.party})` : ''}`).join(', ')
   const result = e.jurisdiction === 'vic' && !url.searchParams.has('asof')
     ? declarationFor(e, await sharedAssetJson<unknown>(env, VIC_DECLARATIONS).catch(() => null)) : null
-  const representation = vicSeatEnded(e, data!.electorates)
+  const coverage = rosterCountNote(e.representation_status, e.representation_as_of, e.representatives.length, e.capacity)
+  // The summary has only the latest roster. A different date needs the detail file the page loads.
+  const otherDate = url.searchParams.has('asof') && url.searchParams.get('asof') !== e.representation_as_of
+  const representation = otherDate ? 'See the representation history for the selected date.'
+    : vicSeatEnded(e, data!.electorates)
     ? vicSeatVacantAtExpiry(e) ? vicVacantSentence(e, !!result)
       : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e, !!result)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
+    : coverage ? `${coverage} ${named(e.representatives)}.`
     : e.representatives.length
     ? `${named(e.representatives)}.${e.representation_as_of ? ' Parliamentary roster as at ' + longDate(e.representation_as_of) + '.' : ''}`
     : e.status === 'historical' ? 'Historical electorate. See the representation history.'
@@ -5387,7 +5392,7 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
     ? `See the five members elected to the Victorian Legislative Council for ${e.name} on 28 November 2026, in election order, and the official result.`
     : `${place} ${result ? elected : representation + (e.election_count ? ` ${count} on record.` : '')}`
   const nsw = e.chamber === 'nsw_la' && e.slug.startsWith('nsw-nsw-la-nsw-') && !url.searchParams.has('asof')
-  const members = e.representatives.length === 1 ? `Recorded member · ${named(e.representatives)}.` : 'See the parliamentary record for this electorate.'
+  const members = !otherDate && e.representatives.length === 1 ? `Recorded member · ${named(e.representatives)}.` : 'See the parliamentary record for this electorate.'
   const description = result || vicSeatEnded(e, data!.electorates) ? clip(facts)
     : withTail(`${place} ${members}`, nsw ? 'Check 2027 voting dates and 2023 results.' : e.election_count ? `Explore ${count} and the source records.` : 'Check representation and sources.')
   const canonical = `${SITE_ORIGIN}${e.url}`

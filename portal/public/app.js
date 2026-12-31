@@ -51,9 +51,9 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=96ac132627").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=ac955cae96").then(module => { voteTables = module; }));
 let divisionMarkdown;
-const divisionMarkdownReady = import('/division-markdown.js?v=b3a55920f4').then(module => { divisionMarkdown = module; });
+const divisionMarkdownReady = import('/division-markdown.js?v=b2069837b0').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
 // Shared chair modules revalidate on each use; keep browser and Worker imports identical.
 let divisionAgainst;
@@ -8319,7 +8319,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=3fa7ab6df1").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=9f8ab1c1e9").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -9427,7 +9427,7 @@ async function openBillText(bill) {
   const generation = billTextGeneration;
   const slot = $('bill-text-slot');
   try {
-    const module = await import('/bill-text.js?v=20261228');
+    const module = await import('/bill-text.js?v=f3eac268d9');
     if (generation !== billTextGeneration || billView !== `bill:${bill.key}` || !slot?.isConnected) return;
     const handle = billTextHandle = module.mountBillText(slot, { bill,
       // The error notice under the model's overview of a version, in the shared wording (labels.js).
@@ -9440,12 +9440,7 @@ async function openBillText(bill) {
         history.replaceState(null, '', url.pathname + url.search + url.hash); syncPathMeta();
       },
     });
-    // No published text, or the check failed: the block collapses rather than
-    // standing as an error (a failed optional block). A reader who came for the
-    // text by its anchor still gets the reader's own sentence and links.
     await handle.ready;
-    if (generation !== billTextGeneration || !slot.isConnected) return;
-    slot.hidden = Boolean(slot.querySelector('#bill-full-text[data-state]')) && location.hash !== '#bill-full-text';
   } catch {
     if (generation === billTextGeneration && slot?.isConnected) slot.hidden = true;
   }
@@ -9644,7 +9639,7 @@ const BILL_SOURCE_NAMES = {
   billhome: "Bill home", text: "Bill text", em: "Explanatory memorandum",
   exposure_draft: "Exposure draft", consultation: "Consultation page",
   em_revised: "Revised explanatory memorandum", em_supp: "Supplementary explanatory memorandum",
-  digest: "Bills Digest", frl_act: "The Act on the Federal Register",
+  digest: "Bills Digest", speech: "Second reading speech", frl_act: "The Act on the Federal Register",
 };
 
 function billSourcesHTML(sources) {
@@ -10258,16 +10253,22 @@ function billActsHTML(bill) {
    documents it was written from. No card around it (principle 2). */
 function billSummaryHTML(bill) {
   const s = growthModules.approvedBillSummary(bill.summary);
-  const originals = billOriginals(bill.sources);
   // No summary yet: the block is left out; the record's own blocks follow.
   if (!s) return "";
+  // Keep all matching documents together. A version label alone cannot
+  // distinguish two supplementary memoranda for the same bill.
+  let kind = s.basis;
+  if (kind === "em" && s.describes_version === "revised") kind = "em_revised";
+  if (kind === "em" && s.describes_version === "supplementary") kind = "em_supp";
+  if (kind === "text" && bill.status === "exposure_draft") kind = "exposure_draft";
+  const originals = billOriginals([...(bill.sources || [])].sort((a, b) => Number(b.kind === kind) - Number(a.kind === kind)));
   const sentences = (s.sentences || []).filter(Boolean);
   const changes = (s.changes || []).filter(Boolean);
   const attribution = `${s.attribution || "Written by a model from the explanatory memorandum; not the record"}.`;
   const note = `${attribution}${s.describes_version ? ` Describes the bill ${s.describes_version}.` : ""}`;
-  const basis = s.basis === "text" && s.source_version && s.describes_version
+  const basis = kind === "text" && s.describes_version
     ? `Bill text ${s.describes_version}`
-    : BILL_SOURCE_NAMES[s.basis] || "Explanatory memorandum";
+    : BILL_SOURCE_NAMES[kind] || "Summary sources";
   return `<section class="ui-section bill-section bill-summary" data-accent="bills" aria-labelledby="bill-summary-head">
     <div class="ui-section-head bill-section-head">
       <h2 class="ui-section-title" id="bill-summary-head">In short</h2>
@@ -10298,9 +10299,13 @@ function billRelatedHTML(bill) {
   }
   if (bill?.became) lines.push(`Introduced to Parliament as <a ${entityHrefAttr(`/bill/${encodeURIComponent(bill.became)}`)}>this bill</a>.`);
   const c = bill?.consultation;
-  if (bill?.status === "exposure_draft" && c?.url) {
-    const when = c.closes ? `Consultation closes ${esc(fmtDate(c.closes))}` : "Open for consultation";
-    lines.push(`${when}: <a href="${esc(safeUrl(c.url) || "#")}" rel="noopener" target="_blank">have your say ↗︎</a>`);
+  if (bill?.status === "exposure_draft") {
+    if (safeUrl(c?.url)) {
+      const when = c.closes ? ` · Closing date ${esc(fmtDate(c.closes))}` : " · No closing date recorded";
+      lines.push(`<a href="${esc(c.url)}" rel="noopener" target="_blank">Consultation details ↗︎</a>${when}`);
+    }
+    // A matching title is a search lead, not evidence of succession.
+    if (!bill.became && bill.title) lines.push(`<a ${entityHrefAttr(directoryHash("bill", { q: bill.title }))}>Search bills by this title</a>`);
   }
   return lines.length ? `<p class="ui-page-meta bill-related">${lines.join("<br>")}</p>` : "";
 }
@@ -10379,12 +10384,11 @@ async function openBill(key, manageFocus) {
   // One meta line: when and where it began and who brought it. "Sponsor not
   // recorded" is not drawn as a party; it is said once, in How it moved's sheet.
   const began = [
-    bill.introduced ? `${draft ? "Released" : "Introduced"} ${esc(fmtDate(bill.introduced))}` : draft ? "Government exposure draft" : "",
+    bill.introduced ? `${draft ? "Released for consultation" : "Introduced"} ${esc(fmtDate(bill.introduced))}` : draft ? "Government exposure draft" : "",
     sponsorLinks.length ? `by ${sponsorLinks.slice(0, 3).join(", ")}${sponsorLinks.length > 3 ? ` and ${sponsorLinks.length - 3} others` : ""}` : "",
     house && !draft ? `in the ${esc(house)}` : "",
   ].filter(Boolean).join(" ");
   const metaBits = [
-    draft && bill.introduced ? "Government exposure draft, not yet introduced" : "",
     began,
     billParty(bill.sponsor_party) && billParty(bill.sponsor_party) !== "Not recorded" ? partyChipHTML(billParty(bill.sponsor_party)) : "",
     billPortfolio(bill) ? esc(billPortfolio(bill)) : "",
@@ -14925,12 +14929,15 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
   currentDoc = { slug, kind: "division", title: d.name || d.question || "", url: d.source_url, labels: { kind: "division" } };
   setStatus($("doc-status"), "");
   const { title, house } = divisionHeading(d, entry);
+  const reading = divisionMarkdown.divisionReading(d, title);
   $("doc-title").textContent = title;
   // They Vote For You counts the federal divisions; a state division is read from its Hansard.
   // A federal day They Vote For You has not published yet is read from OpenAustralia's Hansard XML.
   const federal = !d.jurisdiction || d.jurisdiction === "federal";
   const openAustralia = federal && /^https:\/\/data\.openaustralia\.org\.au\//.test(String(d.source_url || ""));
-  const countSource = openAustralia ? "The division in the Hansard on OpenAustralia" : federal ? "The count on They Vote For You" : "The division in the official Hansard";
+  const countSource = openAustralia ? "The division in the Hansard on OpenAustralia"
+    : !federal ? "The division in the official Hansard"
+    : reading.summary ? "Summary and count on They Vote For You" : "The count on They Vote For You";
   const countBy = openAustralia ? "OpenAustralia" : federal ? "They Vote For You" : "Official Hansard";
   setCrumbs(bills[0]?.key
     ? crumbsFor("/bills", { label: bills[0].title, href: `/bill/${encodeURIComponent(bills[0].key)}` }, "Division")
@@ -14941,18 +14948,13 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
   $("doc-meta").innerHTML = [
     billOutcomeLabelHTML(d.result || entry?.outcome),
     esc(`${ayes.toLocaleString()} ayes, ${noes.toLocaleString()} noes`),
-    esc(house), d.date ? esc(fmtDate(d.date)).replace(/ /g, "\u00a0") : "",
+    esc(house), esc(reading.reference), d.date ? esc(fmtDate(d.date)).replace(/ /g, "\u00a0") : "",
     safeUrl(d.source_url) ? `<a href="${esc(d.source_url)}" rel="noopener noreferrer" target="_blank">${esc(countSource)} ↗︎</a>` : "",
   ].filter(Boolean).join(" ·\u00a0");
-  const question = billQuestion(d.question || d.name || "");
-  // The available text stays open under the title. A record with only a name shows it
-  // when the heading has not already said it.
-  const questionHTML = question && (d.question || billFlat(question) !== title)
-    ? `<div class="division-question division-markdown">${billNoteHTML(d.question || d.name)}${divisionMarkdown.divisionLimitHTML(d)}</div>` : "";
   const communitySource = encodeURIComponent("/doc/" + slug);
   const ask = askHash(bills[0]?.title ? `How did parliament vote on the ${bills[0].title}?` : `What was the ${house} division of ${fmtDate(d.date)} about?`);
   $("doc-bill").innerHTML = `
-    ${questionHTML}
+    <div class="division-question division-markdown">${reading.html}</div>
     ${divisionBillsHTML(bills)}
     <div class="page-actions">
       <a class="ui-button" href="${esc(ask)}">Ask the record about this</a>
@@ -14987,7 +14989,7 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
       updated: retrieved, dateLabel: retrieved ? "As at" : "Updated", source: countBy,
       originals: [safeUrl(d.source_url) && { label: countSource, href: d.source_url }, ...bills.map((b) => ({ label: b.title, href: `/bill/${encodeURIComponent(b.key)}` }))].filter(Boolean),
       notes: [
-        members.length ? `${members.length} members named; ${absent} absent.` : "The names come from the division's own record; the tally lists only the counts.",
+        members.length ? `${members.length} members named.${absent ? ` ${absent} recorded as absent.` : ""}` : "The names come from the division's own record; the tally lists only the counts.",
         federal && (d.house === "representatives" || (d.house === "senate" && !meta.party_dated))
           ? "Where dated records are unavailable, a party label from the division source may reflect a later affiliation."
           : "Party is each member's recorded affiliation on the day where it was observed.",

@@ -225,9 +225,19 @@ class StateBillsTests(unittest.TestCase):
         presented=[d for d in by['au-act-10-39000bfe24fb34ae']['sources'] if d['label']=='As presented']
         self.assertEqual(act_bill_id(presented[0]['url']),'db_65320')
         self.assertEqual(presented[0]['correction']['finding'],'state-datasets-005')
-        self.assertEqual((hub['counts']['bills'],hub['counts']['gaps'],hub['counts']['statuses'].get('unknown',0)),(276,26,0))
+        self.assertEqual((hub['counts']['bills'],hub['counts']['gaps'],hub['counts']['statuses'].get('unknown',0)),(276,24,0))
         ids=[b['source_id'] for b in hub['bills'] if b['source_id']]
         self.assertEqual(len(ids),len(set(ids)))
+        self.assertEqual(len(ids),276)
+        for identifier, count in [('db_68446',11),('db_68300',12),('db_68404',9),('db_73536',7),('db_74273',3),('db_66780',7)]:
+            row = next(b for b in hub['bills'] if b['source_id'] == identifier)
+            self.assertEqual(len(row['sources']), count, identifier)
+        for b in hub['bills']:
+            for d in b['sources']:
+                if act_bill_id(d['url']):
+                    self.assertEqual(act_bill_id(d['url']),b['source_id'],b['key'])
+                if d['label'].lower() == 'presented':
+                    self.assertEqual(d['kind'],'text')
         for b in hub['bills']:
             ev=[(e['stage'],e['date'],e['house']) for e in b['events']]
             self.assertEqual(len(ev),len(set(ev)),b['key'])
@@ -237,6 +247,8 @@ class StateBillsTests(unittest.TestCase):
         hub,_=build('tas')
         by={b['key']:b for b in hub['bills']}
         self.assertEqual(by['au-tas-2024-53']['stage'],'Negatived')
+        texts = [d['label'] for d in by['au-tas-2026-30']['sources'] if d['kind']=='text']
+        self.assertEqual(texts,['Text of Bill as introduced','Reprint of Bill'])
         homes=by['au-tas-2026-48']
         self.assertEqual((homes['introduced_date'],homes['status'],homes['last_action']['date']),
                          ('2026-10-27','assented','2026-12-18'))
