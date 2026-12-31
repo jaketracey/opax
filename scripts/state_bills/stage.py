@@ -63,7 +63,12 @@ def rights(j, r):
 
 def document(label, url, source):
     low = label.lower()
-    kind = "text" if any(x in low for x in ("as introduced", "as presented", "reprint", "bill as amended")) else "explanatory" if any(x in low for x in ("explanatory", "clause notes", "fact sheet", "second reading")) else "amendment" if "amendment" in low else "related"
+    if any(x in low for x in ("explanatory", "clause notes", "fact sheet", "second reading")):
+        kind = "explanatory"
+    elif any(x in low for x in ("as introduced", "as presented", "reprint", "bill as amended")) or (low == "presented" and act_bill_id(url)):
+        kind = "text"
+    else:
+        kind = "amendment" if "amendment" in low else "related"
     return {"kind": kind, "label": label, "url": url, "document_date": None,
         "body_status": "held", "body_reason": "Document-level reuse rights not cleared; original link only", **provenance(source)}
 
@@ -159,8 +164,24 @@ def tas_bill(body, receipt, licence, current_urls):
         "sources": links, "licence": licence, "official": None, **provenance(receipt)}
 
 
-def act_sections(body):
+def act_sections(body, summaries=None):
     soup = BeautifulSoup(body, "html.parser")
+    # Some volume headings are standalone paragraphs between document lists.
+    # Require the Assembly summary and the next list's text to identify the
+    # same bill before treating one as a heading.
+    if summaries:
+        for p in soup.find_all("p"):
+            link = p.find("a", href=True)
+            if not link or text(p) != text(link) or "Bill" not in text(link):
+                continue
+            identifier = act_bill_id(link["href"])
+            entries = summaries.get(title_key(text(p)), [])
+            if not identifier or sum(e["title"] == text(p) and e["id"] == identifier for e in entries) != 1:
+                continue
+            following = p.find_next_sibling()
+            first = following.find("a", href=True) if following and following.name == "ul" else None
+            if first and act_bill_id(first["href"]) == identifier and text(first).lower() == "as presented":
+                p.name = "h4"
     result = []
     for h in soup.find_all("h4"):
         if "Bill" not in text(h):
@@ -335,7 +356,7 @@ def act_bills(volume, summary, listing, receipts, parliament, licence):
                                               "href": href, "id": act_bill_id(href), "origin": origin})
     statuses = act_list(listing, receipts["list"])
     bills, matched, volume_seen = [], set(), {}
-    for heading, nodes in act_sections(volume):
+    for heading, nodes in act_sections(volume, summaries):
         title = text(heading)
         key = title_key(title)
         if key in volume_seen:
@@ -385,7 +406,7 @@ def act_bills(volume, summary, listing, receipts, parliament, licence):
                 links.append(document(text(a), u, receipts["volume"]))
                 if not bill_url and act_bill_id(u) and urlsplit(u).path.lower().startswith("/b/"):
                     bill_url = u
-        source_id = bill_url.rsplit("/", 1)[-1] if bill_url else None
+        source_id = act_bill_id(bill_url)
         events = list(status["events"]) if status else []
         existing = {(e["stage"], e["date"], e["house"]) for e in events}
         events.extend(e for e in act_version_events(nodes, receipts["volume"])
@@ -408,7 +429,7 @@ def act_bills(volume, summary, listing, receipts, parliament, licence):
         s = statuses[k]
         entry, _ = act_summary_for(k, None, summaries)
         sponsor, introduced, bill_url = (entry["sponsor"], entry["date"], entry["href"]) if entry else (None, None, None)
-        source_id = bill_url.rsplit("/", 1)[-1] if bill_url else None
+        source_id = act_bill_id(bill_url)
         events = sorted(s["events"], key=lambda e: (e["date"], e["stage"]))
         last = events[-1] if events else None
         bills.append({"key": f"au-act-{parliament}-" + hashlib.sha256(k.encode()).hexdigest()[:16], "jurisdiction": "act", "source_id": source_id, "number": None,
@@ -418,7 +439,18 @@ def act_bills(volume, summary, listing, receipts, parliament, licence):
             "events": events, "stage_values": [], "sources": [], "licence": licence, "official": None, "bill_url": bill_url, "version_index_missing": True,
             "metadata_receipts": [provenance(receipts["summary"])], **provenance(receipts["list"])})
     by_id = Counter(b["source_id"] for b in bills if b["source_id"])
+    # A repeated heading in the volume can include the complete document
+    # list of the following bill. Only remove an exact repeat (including
+    # receipt, URLs and labels) under a different verified bill identifier.
+    owners = {b["source_id"]: b for b in bills if b["source_id"] and by_id[b["source_id"]] == 1
+              and any(e["id"] == b["source_id"] and e["title"] == b["title"] for e in summaries.get(title_key(b["title"]), []))}
     for b in bills:
+        for i, doc in enumerate(b["sources"]):
+            owner = owners.get(act_bill_id(doc["url"]))
+            if doc["kind"] == "text" and owner and owner is not b and owner["sources"] and b["sources"][i:i+len(owner["sources"])] == owner["sources"]:
+                del b["sources"][i:i+len(owner["sources"])]
+                b["source_notes"].append("A duplicate document list for another bill in the Assembly volume was excluded.")
+                break
         if b["source_id"] and by_id[b["source_id"]] > 1:
             b.setdefault("source_notes", []).append("The source links this identifier from more than one bill title; bill records kept separate by title and Assembly.")
     return bills, [{"title": statuses[k]["title"], "reason": "Status-list bill absent from version index"} for k in unmatched]
@@ -488,6 +520,12 @@ def build(j, root=ROOT, write=False):
             gaps.extend({**g, "parliament": parliament} for g in holes)
         scope = "Current Eleventh and previous Tenth Assembly version indexes joined to published summaries and status lists. Source component dates differ; status dates are shown separately from acquisition."
     apply_corrections("bills-" + j, bills)
+    if j == "act":
+        for b in bills:
+            for doc in b["sources"]:
+                identifier = act_bill_id(doc["url"])
+                if identifier and identifier != b["source_id"]:
+                    raise ValueError(f"ACT document for {identifier} under {b['key']} needs review")
     roster = json.loads((root / "portal/public/parliamentarians.json").read_bytes())["people"]
     paths = json.loads((root / "portal/public/person-paths.js").read_text().split("export const PERSON_PATHS = ", 1)[1].strip().rstrip(";"))["exact"]
     for bill in bills:

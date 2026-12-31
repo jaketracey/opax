@@ -97,3 +97,41 @@ test('the 2,000-character limit is qualified only for the relevant source and le
    {...d, source_url:url.replace('.au/', '.au.example/')}, {...d, source_url:'javascript:bad'},
  ]) assert.equal(markdown.divisionLimitHTML(item), '');
 });
+
+test('division references require a matching chamber and date, and never use a legacy key as a number', () => {
+ const d = { key:'federal-senate-123', house:'senate', jurisdiction:'federal', date:'2026-11-26' };
+ const url = 'https://theyvoteforyou.org.au/divisions/senate/2026-11-26/6';
+ const reference = change => markdown.divisionReading({...d, ...change}, 'Division').reference;
+ assert.equal(reference({source_url:url}), 'Division 6');
+ assert.equal(reference({key:'federal-senate-oa-2026-11-26-1'}), 'Division 1');
+ for (const change of [
+  {}, {source_url:url.replace('.au/', '.au.example/')}, {source_url:url, house:'representatives'},
+  {source_url:url, date:'2026-11-25'}, {key:'federal-senate-oa-2026-11-24-1'},
+  {key:'vic-lc-2026-11-26-2', house:'vic_lc', jurisdiction:'nsw'},
+ ]) assert.equal(reference(change), '');
+});
+
+test('the original stays beside the result and the length notice precedes the open source summary', () => {
+ const d = read('divisions/division-federal-representatives-10620.json');
+ const { html } = renderDivisionAnswer(d, [], new Map());
+ const text = render(d.question);
+ assert.ok(html.includes(text));
+ assert.ok(html.indexOf('href="' + d.source_url + '"') < html.indexOf('Summary from They Vote For You'));
+ assert.ok(html.indexOf('OPAX shows up to 2,000 characters') < html.indexOf(text));
+ assert.equal(html.split('OPAX shows up to 2,000 characters').length - 1, 1);
+ assert.match(markdown.divisionLimitHTML(d), /Read the source on They Vote For You/);
+});
+
+test('the reader omits a repeated plain heading while keeping links, explicit motions and source text', () => {
+ const name = 'Treasury Laws  Amendment Bill 2026';
+ const same = markdown.divisionReading({name, question:name}, divisionPlain(name));
+ assert.match(same.html, /no separate wording/);
+ assert.doesNotMatch(same.html, /Treasury Laws/);
+ const linked = '[Background](https://example.org/)';
+ const detail = markdown.divisionReading({name:linked, question:linked}, 'Background');
+ assert.match(detail.html, /href="https:\/\/example.org\/"/);
+ const question = 'That the bill be now read a third time.';
+ const motion = markdown.divisionReading({name:question, question}, question);
+ assert.equal(motion.heading, 'Question');
+ assert.equal(motion.html, render(question));
+});

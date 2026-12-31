@@ -17,7 +17,7 @@ import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'js
 import {VIC_RESULTS, vicFormerRole, type VicTermRow} from '../public/vic-term.js'
 import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
 import {sittingWeekLink, sydneyDay} from '../public/hubs-data.js'
-import {renderDivisionMarkdown, divisionLimitHTML, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
+import {divisionReading, type DivisionCoverage, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
 import {votedAgainstParty, votedAgainstPartyHTML} from '../public/division-against-party.js'
 import {guardTableURL,parseQuery,serializeQuery,type DataTableConfig} from '../public/datatable.js'
 import {interestTableData,interestTableConfig,partyMoneyData,partyMoneyTableConfig,registerTableHTML} from '../public/register-tables.js'
@@ -73,7 +73,7 @@ export interface Division {
   members?: { name: string; person_id?: string; person_slug?: string; party?: string; vote: string; party_source?: { basis: string; url?: string | null; source_party?: string }; party_withheld?: { source_party: string; reason?: string } }[];
   bills?: { key: string; title: string; url?: string }[];
   /** Set by the division export when the chamber's own dated party record covers this date (scripts/vote_parties.py). */
-  _meta?: { party_dated?: { record: string; from: string; through: string } };
+  _meta?: DivisionCoverage & { party_dated?: { record: string; from: string; through: string } };
 }
 interface Vote { question?: string; name?: string; title?: string; stage?: string; date?: string; vote?: string; division_slug?: string; source_url?: string }
 interface Votes { name: string; jurisdiction: string; for?: Vote[]; against?: Vote[] }
@@ -583,7 +583,10 @@ function divisionVotes(d: Division, people: Person[], slugs: Map<string,string>,
     : `Party labels are those recorded for this division, except for ${plural(fromRoster)} the division record lists without a party: their labels are the ones a dated parliamentary roster records for them on this date.${senate ? senateNote.replace(' These are', ' The others are') : house ? houseNote : ''}`
   const correctedNote=corrected ? ` For ${plural(corrected)}, the division record gives a party not held on this date; the label shown is the party dated service records give for this date.` : ''
   const heldNote=withheld ? ` For ${count(withheld)} of them, the division record gives a party that dated records leave unclear for this date, so it is not shown.` : ''
-  let html=`<h3>How each party voted</h3><p>${origin}${correctedNote}${ayes!==d.ayes || noes!==d.noes ? ` The member list is partial: ${ayes} recorded ayes and ${noes} recorded noes; the official tally above remains the source total.` : ''}</p>`
+  const countNote=ayes!==d.ayes || noes!==d.noes
+    ? `${d._meta?.member_coverage==='partial' ? '' : ' The member list is partial.'} The list names ${ayes} ayes and ${noes} noes. The tally above gives the source totals.`
+    : ''
+  let html=`<h3>How each party voted</h3><p>${origin}${correctedNote}${countNote}</p>`
   // Said before the lines when they describe a minority of the members, so a short list is not read as the whole vote.
   const minority=parties.length>0 && missing>0 && labelled*2<listed
   if(minority) html+=`<p>These party lines cover only ${count(labelled)} of the ${plural(listed)} listed. No party is recorded for the other ${count(missing)} on this date.${heldNote}</p>`
@@ -611,9 +614,10 @@ function divisionVotes(d: Division, people: Person[], slugs: Map<string,string>,
 export function renderDivisionAnswer(d: Division, people: Person[], slugs: Map<string,string>, sittingPath = ''): RenderedContent {
   const title = divisionPlain(d.name || d.question || 'Parliamentary division').split(/(?<=[.!?])\s/)[0]
   const description = `${chamber(d.house)}, ${d.date || 'Date not recorded'}. ${d.result || d.outcome || 'Result not recorded'}: ayes ${d.ayes ?? 'not recorded'}, noes ${d.noes ?? 'not recorded'}.`
-  const records = [d.source_url || d.url ? link(d.source_url || d.url || '', 'View original', 'noopener noreferrer') : '',
+  const reading = divisionReading(d, title)
+  const records = [reading.reference, d.source_url || d.url ? link(d.source_url || d.url || '', 'View original', 'noopener noreferrer') : '',
     sittingPath ? link(sittingPath, 'View sitting week') : ''].filter(Boolean)
-  let body = `${records.length ? '<p>' + records.join(' · ') + '</p>' : ''}<h2>Question</h2><div class="division-markdown">${renderDivisionMarkdown(d.question || d.name || 'Question not recorded')}${divisionLimitHTML(d)}</div><h2>How each member voted</h2>`
+  let body = `${records.length ? '<p>' + records.join(' · ') + '</p>' : ''}<h2>${reading.heading}</h2><div class="division-markdown">${reading.html}</div><h2>How each member voted</h2>`
   body += divisionVotes(d,people,slugs)
   body += `<h2>Related bills</h2><ul>${(d.bills || []).map(b=>`<li>${link(`/bill/${b.key}`,b.title)}</li>`).join('')}</ul><p>Only formal divisions leave a per-member record. A procedural vote is not necessarily a vote for or against a bill.</p>`
   return {html:answerBlock(title,description,body),description}

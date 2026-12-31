@@ -31,11 +31,11 @@
       "lapsed": 8
     },
     "events": 911,
-    "document_links": 1804,
-    "held_bodies": 1804,
+    "document_links": 1799,
+    "held_bodies": 1799,
     "linked_sponsors": 0,
     "missing_sponsors": 2,
-    "gaps": 26
+    "gaps": 24
   },
   "bills": [
     {
@@ -3265,7 +3265,7 @@
       "stage_values": [],
       "sources": [
         {
-          "kind": "related",
+          "kind": "text",
           "label": "presented",
           "url": "https://www.legislation.act.gov.au/View/b/db_74082/20260325-89401/html/db_74082.html",
           "document_date": null,
@@ -6076,39 +6076,6 @@
           "sha256": "d5ad41e423f8bdf6a02d933d8dc805157fefd5ec36892ad374e0f27283c223fa"
         },
         {
-          "kind": "text",
-          "label": "As presented",
-          "url": "https://www.legislation.act.gov.au/View/b/db_74273/current/html/db_74273.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/bills/bills_volume",
-          "snapshot": "2026-12-24T07:47:27.848749+00:00",
-          "sha256": "d5ad41e423f8bdf6a02d933d8dc805157fefd5ec36892ad374e0f27283c223fa"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Explanatory Statement, including Compatibility Statement for the Human Rights Act 2024",
-          "url": "https://www.legislation.act.gov.au/View/es/db_74274/current/html/db_74274.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/bills/bills_volume",
-          "snapshot": "2026-12-24T07:47:27.848749+00:00",
-          "sha256": "d5ad41e423f8bdf6a02d933d8dc805157fefd5ec36892ad374e0f27283c223fa"
-        },
-        {
-          "kind": "related",
-          "label": "Scrutiny Committee Report",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0004/3069499/Scrutiny-Report-19-Final.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/bills/bills_volume",
-          "snapshot": "2026-12-24T07:47:27.848749+00:00",
-          "sha256": "d5ad41e423f8bdf6a02d933d8dc805157fefd5ec36892ad374e0f27283c223fa"
-        },
-        {
           "kind": "related",
           "label": "Scrutiny Committee Report",
           "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0012/2985699/Scrutiny-Report-13-Final.pdf",
@@ -6147,7 +6114,8 @@
       "official": null,
       "bill_url": "https://www.legislation.act.gov.au/b/db_73536",
       "source_notes": [
-        "Version index repeats this bill heading; distinct document links combined."
+        "Version index repeats this bill heading; distinct document links combined.",
+        "A duplicate document list for another bill in the Assembly volume was excluded."
       ],
       "metadata_receipts": [
         {
@@ -22187,7 +22155,7 @@
       "stage_values": [],
       "sources": [
         {
-          "kind": "related",
+          "kind": "text",
           "label": "presented",
           "url": "https://www.legislation.act.gov.au/View/b/db_68423/20230920-81986/html/db_68423.html",
           "document_date": null,
@@ -22458,259 +22426,6 @@
           "kind": "amendment",
           "label": "Birth, Deaths and Marriages Registration Amendment Act 2024",
           "url": "https://www.legislation.act.gov.au/a/2024-9",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Building (Swimming Pool Safety) Legislation Amendment Bill 2023",
-          "url": "https://www.legislation.act.gov.au/b/db_68300",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "text",
-          "label": "As presented",
-          "url": "https://www.legislation.act.gov.au/View/b/db_68300/20230830-81816/html/db_68300.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Explanatory Statement, including Compatibility Statement for the Human Rights Act 2004",
-          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20230830-81817/html/db_68330.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Revised Explanatory Statement",
-          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20231101-82189/html/db_68330.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Supplementary Explanatory Statement—Government Amendments",
-          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20231101-82190/html/db_68330.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Presentation Speech",
-          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week08/2360.htm",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Scrutiny Committee Report",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0005/2286725/Scrutiny-Report-34-Final.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Government response to Scrutiny Committee",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0006/2301945/afcd01fae4388f60789fbb84560fb6b506509b24.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Scrutiny Committee Report Government Response Comment",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0009/2311011/Scrutiny-Report-36-Final.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Government Further Response to Scrutiny Committee",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/2312949/ee2f8554eb1700c2bff84704c8ffcdfce65aa76d.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Government Amendments",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0019/2313406/MoP105F1.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Hansard debate, 1 November 2023",
-          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week12/p3625-p3741.htm#p3718",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Building (Swimming Pool Safety) Legislation Amendment Act 2023",
-          "url": "https://www.legislation.act.gov.au/a/2023-46",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Building and Construction Legislation Amendment Bill 2023",
-          "url": "https://www.legislation.act.gov.au/b/db_68404",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "text",
-          "label": "As presented",
-          "url": "https://www.legislation.act.gov.au/View/b/db_68404/20230914-81939/html/db_68404.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Explanatory Statement, including Compatibility Statement for the Human Rights Act 2004",
-          "url": "https://www.legislation.act.gov.au/View/es/db_68427/20230914-81940/html/db_68427.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "explanatory",
-          "label": "Supplementary Explanatory Statement—Government Amendments",
-          "url": "https://www.legislation.act.gov.au/View/es/db_68427/20231129-82380/html/db_68427.html",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Presentation Speech",
-          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week09/2820.htm",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Scrutiny Committee Report",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0015/2302611/Scrutiny-report-35.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Government response to Scrutiny Committee",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/2324622/8619415a8d48b16b4bad186a826b2da9410256d6.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Government Amendments",
-          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0004/2335729/MoP108F.pdf",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "related",
-          "label": "Hansard debate, 29 November 2023",
-          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week13/p3945-p4043.htm#p3979",
-          "document_date": null,
-          "body_status": "held",
-          "body_reason": "Document-level reuse rights not cleared; original link only",
-          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
-          "snapshot": "2026-12-24T07:48:50.916188+00:00",
-          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
-        },
-        {
-          "kind": "amendment",
-          "label": "Building and Construction Legislation Amendment Act 2023",
-          "url": "https://www.legislation.act.gov.au/a/2023-55",
           "document_date": null,
           "body_status": "held",
           "body_reason": "Document-level reuse rights not cleared; original link only",
@@ -23275,7 +22990,107 @@
         }
       ],
       "stage_values": [],
-      "sources": [],
+      "sources": [
+        {
+          "kind": "text",
+          "label": "As presented",
+          "url": "https://www.legislation.act.gov.au/View/b/db_68404/20230914-81939/html/db_68404.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "explanatory",
+          "label": "Explanatory Statement, including Compatibility Statement for the Human Rights Act 2004",
+          "url": "https://www.legislation.act.gov.au/View/es/db_68427/20230914-81940/html/db_68427.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "explanatory",
+          "label": "Supplementary Explanatory Statement—Government Amendments",
+          "url": "https://www.legislation.act.gov.au/View/es/db_68427/20231129-82380/html/db_68427.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Presentation Speech",
+          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week09/2820.htm",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Scrutiny Committee Report",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0015/2302611/Scrutiny-report-35.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Government response to Scrutiny Committee",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/2324622/8619415a8d48b16b4bad186a826b2da9410256d6.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "amendment",
+          "label": "Government Amendments",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0004/2335729/MoP108F.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Hansard debate, 29 November 2023",
+          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week13/p3945-p4043.htm#p3979",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "amendment",
+          "label": "Building and Construction Legislation Amendment Act 2023",
+          "url": "https://www.legislation.act.gov.au/a/2023-55",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        }
+      ],
       "licence": {
         "status": "metadata-only",
         "name": "CC BY-NC-ND 4.0; third-party exceptions",
@@ -23291,17 +23106,22 @@
       },
       "official": null,
       "bill_url": "http://www.legislation.act.gov.au/b/db_68404",
-      "version_index_missing": true,
+      "source_notes": [],
       "metadata_receipts": [
         {
           "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/summary_of_bills",
           "snapshot": "2026-12-24T07:49:11.003174+00:00",
           "sha256": "4c8a6bf79301a1844a0f610dc0b9d8c148779df8f6d0353b33560dd8b5d8b81f"
+        },
+        {
+          "source_url": "https://www.parliament.act.gov.au/__data/assets/word_doc/0013/2406100/Report-Bills-List-34.docx",
+          "snapshot": "2026-12-24T07:49:51.591981+00:00",
+          "sha256": "ad7d36884e169559f94b2704ab1d65698910a07f0afed97152329800571acb9a"
         }
       ],
-      "source_url": "https://www.parliament.act.gov.au/__data/assets/word_doc/0013/2406100/Report-Bills-List-34.docx",
-      "snapshot": "2026-12-24T07:49:51.591981+00:00",
-      "sha256": "ad7d36884e169559f94b2704ab1d65698910a07f0afed97152329800571acb9a"
+      "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+      "snapshot": "2026-12-24T07:48:50.916188+00:00",
+      "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
     },
     {
       "key": "au-act-10-95ce7f2eb9b7b358",
@@ -23924,7 +23744,140 @@
         }
       ],
       "stage_values": [],
-      "sources": [],
+      "sources": [
+        {
+          "kind": "text",
+          "label": "As presented",
+          "url": "https://www.legislation.act.gov.au/View/b/db_68300/20230830-81816/html/db_68300.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "explanatory",
+          "label": "Explanatory Statement, including Compatibility Statement for the Human Rights Act 2004",
+          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20230830-81817/html/db_68330.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "explanatory",
+          "label": "Revised Explanatory Statement",
+          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20231101-82189/html/db_68330.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "explanatory",
+          "label": "Supplementary Explanatory Statement—Government Amendments",
+          "url": "https://www.legislation.act.gov.au/View/es/db_68330/20231101-82190/html/db_68330.html",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Presentation Speech",
+          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week08/2360.htm",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Scrutiny Committee Report",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0005/2286725/Scrutiny-Report-34-Final.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Government response to Scrutiny Committee",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0006/2301945/afcd01fae4388f60789fbb84560fb6b506509b24.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Scrutiny Committee Report Government Response Comment",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0009/2311011/Scrutiny-Report-36-Final.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Government Further Response to Scrutiny Committee",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/2312949/ee2f8554eb1700c2bff84704c8ffcdfce65aa76d.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "amendment",
+          "label": "Government Amendments",
+          "url": "https://www.parliament.act.gov.au/__data/assets/pdf_file/0019/2313406/MoP105F1.pdf",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "related",
+          "label": "Hansard debate, 1 November 2023",
+          "url": "https://www.hansard.act.gov.au/hansard/10th-assembly/2023/HTML/week12/p3625-p3741.htm#p3718",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        },
+        {
+          "kind": "amendment",
+          "label": "Building (Swimming Pool Safety) Legislation Amendment Act 2023",
+          "url": "https://www.legislation.act.gov.au/a/2023-46",
+          "document_date": null,
+          "body_status": "held",
+          "body_reason": "Document-level reuse rights not cleared; original link only",
+          "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+          "snapshot": "2026-12-24T07:48:50.916188+00:00",
+          "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
+        }
+      ],
       "licence": {
         "status": "metadata-only",
         "name": "CC BY-NC-ND 4.0; third-party exceptions",
@@ -23940,17 +23893,22 @@
       },
       "official": null,
       "bill_url": "http://www.legislation.act.gov.au/b/db_68300",
-      "version_index_missing": true,
+      "source_notes": [],
       "metadata_receipts": [
         {
           "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/summary_of_bills",
           "snapshot": "2026-12-24T07:49:11.003174+00:00",
           "sha256": "4c8a6bf79301a1844a0f610dc0b9d8c148779df8f6d0353b33560dd8b5d8b81f"
+        },
+        {
+          "source_url": "https://www.parliament.act.gov.au/__data/assets/word_doc/0013/2406100/Report-Bills-List-34.docx",
+          "snapshot": "2026-12-24T07:49:51.591981+00:00",
+          "sha256": "ad7d36884e169559f94b2704ab1d65698910a07f0afed97152329800571acb9a"
         }
       ],
-      "source_url": "https://www.parliament.act.gov.au/__data/assets/word_doc/0013/2406100/Report-Bills-List-34.docx",
-      "snapshot": "2026-12-24T07:49:51.591981+00:00",
-      "sha256": "ad7d36884e169559f94b2704ab1d65698910a07f0afed97152329800571acb9a"
+      "source_url": "https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/bills_volume",
+      "snapshot": "2026-12-24T07:48:50.916188+00:00",
+      "sha256": "63eaa068d5455d89bbbb5c64190286dd6141f703e891a3eff4e7d57331b3ced1"
     },
     {
       "key": "au-act-10-406997161aa6fdb3",
@@ -29952,7 +29910,7 @@
     {
       "key": "au-act-10-f6f9c3dea0dd3be1",
       "jurisdiction": "act",
-      "source_id": "",
+      "source_id": "db_66780",
       "number": null,
       "title": "Background Checking Legislation Amendment Bill 2022",
       "parliament": 10,
@@ -45493,16 +45451,6 @@
       "title": "Workers Compensation (Nurse Practitioners) Amendment Bill 2026",
       "reason": "Status-list bill absent from version index",
       "parliament": 11
-    },
-    {
-      "title": "Building and Construction Legislation Amendment Bill 2023",
-      "reason": "Status-list bill absent from version index",
-      "parliament": 10
-    },
-    {
-      "title": "Building (Swimming Pool Safety) Legislation Amendment Bill 2023",
-      "reason": "Status-list bill absent from version index",
-      "parliament": 10
     }
   ]
 }

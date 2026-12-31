@@ -25,6 +25,7 @@ import { lendingLines } from './declared-debts'
 import { industryModifier } from '../receipt-copy'
 import { resolvePersonName } from '../person-name-matching'
 import { rosterProfileParty, type RosterListObservation } from '../../public/roster-party.js'
+import { rosterCountNote } from '../../public/member-seats.js'
 import { chamberLabel } from '../../public/party-page.js'
 import { vicSeatEnded, type VicTermRow } from '../../public/vic-term.js'
 import { peopleWithReference, type RosterPerson as Person } from './reference-people'
@@ -326,25 +327,33 @@ async function datedParties(deps: ToolDeps): Promise<DatedParties | null> {
 }
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʼ`]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim()
 /** A seat's current members, when the words given are an electorate's name ("Bendigo West", "the member for Kew"). */
-export interface NamedSeat { electorate: string; jurisdiction: string; chamber: string; house: string; as_of: string | null; url: string; members: { name: string; party: string | null }[] }
-const SEAT_ASK = /^(?:(?:who is|the|current|sitting|federal|state)\s+)*(?:member|mp|representatives?|members)\s+(?:for|of)\s+(?:the\s+)?/i
+export interface NamedSeat { electorate: string; jurisdiction: string; chamber: string; house: string; as_of: string | null; url: string; coverage?: string; members: { name: string; party: string | null }[] }
+const SEAT_ASK = /^(?:(?:who (?:is|are)|the|current|sitting|federal|state)\s+)*(?:members?|mps?|representatives?|senators?)\s+(?:for|of)\s+/i
 async function namedSeats(deps: ToolDeps, asked: string): Promise<NamedSeat[]> {
   // Keep qualifiers on the request, never infer them from the electorate name.
   const prefix = SEAT_ASK.exec(asked)?.[0] ?? ''
-  const federal = /\bfederal\b/i.test(prefix), state = /\bstate\b/i.test(prefix)
-  const want = fold(asked.slice(prefix.length).replace(/^(?:the\s+)?(?:electorate|seat|district|division|region)\s+of\s+/i, '').replace(/\s+(?:electorate|region|district)$|[?.!]+$/gi, ''))
-  const seats = (await datedParties(deps))?.seats as (VicTermRow & { status?: string; url?: string; representation_as_of?: string | null; representatives?: { party?: string | null; person?: { name?: string } }[] })[] | undefined
-  if (!want || !seats) return []
+  const federal = /\bfederal\b/i.test(prefix), state = /\bstate\b/i.test(prefix), senate = /\bsenators?\b/i.test(prefix)
+  const place = fold(asked.slice(prefix.length).replace(/[?.!]+$/, '')).replace(/^(?:the )?(?:electorate|seat|district|division|region) of /, '').replace(/ (?:electorate|region|district)$/, '')
+  const seats = (await datedParties(deps))?.seats as (VicTermRow & { status?: string; url?: string; capacity?: number; representation_status?: string; representation_as_of?: string | null; representatives?: { party?: string | null; person?: { name?: string } }[] })[] | undefined
+  if (!place || !seats) return []
+  // Preserve the article in a published name such as The Entrance.
+  const want = prefix && place.startsWith('the ') && !seats.some(s => fold(s.name) === place) ? place.slice(4) : place
   return seats.filter(s => s.status === 'current' && fold(String(s.name)) === want &&
+    (!senate || (s.jurisdiction === 'federal' && s.chamber === 'senate')) &&
     (!federal || s.jurisdiction === 'federal') && (!state || (s.jurisdiction && s.jurisdiction !== 'federal')) &&
     !vicSeatEnded(s, seats) && /^\/subject\/electorate\/[a-z0-9-]+$/.test(String(s.url)))
-    .map(s => ({ electorate: String(s.name), jurisdiction: String(s.jurisdiction), chamber: String(s.chamber), house: chamberLabel(String(s.chamber)), as_of: s.representation_as_of ?? null, url: (deps.origin ?? 'https://opax.com.au') + s.url,
-      members: (s.representatives ?? []).flatMap(r => r.person?.name ? [{ name: r.person.name, party: r.party ?? null }] : []) }))
+    .map(s => {
+      const members = (s.representatives ?? []).flatMap(r => r.person?.name ? [{ name: r.person.name, party: r.party ?? null }] : [])
+      const coverage = rosterCountNote(s.representation_status, s.representation_as_of, members.length, s.capacity)
+      return { electorate: String(s.name), jurisdiction: String(s.jurisdiction), chamber: String(s.chamber), house: chamberLabel(String(s.chamber)),
+        as_of: s.representation_as_of ?? null, url: (deps.origin ?? 'https://opax.com.au') + s.url, members, ...(coverage ? { coverage } : {}) }
+    })
     .filter(s => s.members.length)
 }
 /** One seat's members in a sentence, dated by the official list they come from. */
 export const seatText = (s: NamedSeat) => {
   const who = s.members.map(m => m.name + (m.party ? ` (${m.party})` : '')), dated = s.as_of ? `, on the parliamentary roster of ${displayDate(s.as_of)}` : ''
+  if (s.coverage) return `${s.electorate}, ${s.house}. ${s.coverage} Listed members include ${who.join(', ')}`
   return s.members.length === 1 ? `The member for ${s.electorate} in the ${s.house} is ${who[0]}${dated}` : `The members for ${s.electorate} in the ${s.house} are ${who.slice(0, -1).join(', ')} and ${who.at(-1)}${dated}`
 }
 export async function findPeople(deps: ToolDeps, input: { name: string; limit?: number }): Promise<ToolResult> {
@@ -391,7 +400,8 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
       : seats.length ? [] : SEAT_ASK.test(name) ? ['OPAX cannot confirm a representative for this seat from its dated rosters. Do not substitute a member of a different parliament or assume a vacancy.']
       : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`]),
       // Some seats share a surname (Cook, Page, Reid): the person asked about, or the question of which one, comes first.
-      ...seats.map(s => `${seatText(s)}. ${hits.length || clarification ? `Use this only if the question is about the electorate of ${s.electorate}, not a person.` : `"${s.electorate}" is an electorate: use these current members, not whoever is called its member in an older speech.`}`)],
+      ...seats.map(s => `${seatText(s)}. ${hits.length || clarification ? `Use this only if the question is about the electorate of ${s.electorate}, not a person.`
+        : s.coverage ? 'Keep the roster date and coverage with the names.' : `"${s.electorate}" is an electorate: use these current members, not whoever is called its member in an older speech.`}`)],
   }
 }
 

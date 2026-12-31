@@ -109,12 +109,20 @@ const {tool:legislation}=await import('data:text/javascript;base64,'+Buffer.from
 const lookup=(args,data=hubs)=>legislation.handler({origin:'https://opax.test',asset:async path=>data[path.split('/')[1].slice(6)]},{kind:'state_bill',...args});
 
 test('ACT bills without version links retain a verified route to the Assembly or register',async()=>{
+ // Simulate a volume without the two nested headings. Their summary entries
+ // use HTTP, so the independently available Assembly route must survive.
+ const missing=structuredClone(hubs);
+ for(const b of missing.act.bills.filter(b=>['db_68404','db_68300'].includes(b.source_id))){
+  b.sources=[];
+  b.version_index_missing=true;
+  b.bill_url='http://www.legislation.act.gov.au/b/'+b.source_id;
+ }
  for(const [key,id] of [['au-act-10-fd0ac0b9d8ab4bc6','db_68404'],['au-act-10-2756a1c8930d5db5','db_68300']]){
-  const doc=new JSDOM((await render('?bill='+key)).prerender).window.document;
+  const doc=new JSDOM((await render('?bill='+key,async j=>missing[j])).prerender).window.document;
   const summary='https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/summary_of_bills';
   assert.equal(doc.querySelector('#bill-versions ~ p a')?.href,summary);
   assert.ok(!doc.querySelector('a[href^="http:"]'));
-  const result=await lookup({record_id:key});
+  const result=await lookup({record_id:key},missing);
   assert.equal(result.rows[0].summary_url,summary);
   assert.equal(result.rows[0].bill_url,null);
   assert.equal(result.rows[0].version_index_missing,true);
@@ -156,6 +164,9 @@ test('large state bill details retain all stages and bounded link metadata witho
  const changed=structuredClone(hubs);
  for(const key of ['au-act-10-ba638d78f551eba4','au-tas-2026-30']){
   const b=changed[key.split('-')[1]].bills.find(b=>b.key===key);
+  // Keep exercising truncation with 34 links to this record, without
+  // relying on the unrelated Building documents in the older snapshot.
+  if(b.jurisdiction==='act')b.sources=Array.from({length:34},(_,i)=>({...b.sources[0],url:b.sources[0].url+'#part-'+i}));
   b.sources[0].text='HELD DOCUMENT BODY';
   b.events[0].body='HELD STAGE BODY';
   const result=await lookup({record_id:key},changed);
@@ -179,4 +190,34 @@ test('a size-limited state search includes citations only for the rows on this p
  assert.ok(result.rows.length>0 && result.rows.length<8);
  assert.equal(result.next_offset,result.rows.length);
  for(const citation of result.citations)assert.ok(result.rows.some(row=>citation.text.startsWith(row.record_id)));
+});
+
+test('ACT volume headings and duplicate material stay with their own publisher IDs',async()=>{
+ const snapshot=JSON.stringify(hubs.act);
+ const bills=clearedStateBills(hubs.act);
+ assert.equal(bills.filter(b=>b.version_index_missing).length,24);
+ assert.equal(new Set(bills.map(b=>b.source_id).filter(Boolean)).size,276);
+ for(const [id,total] of [['db_68446',11],['db_68300',12],['db_68404',9],['db_73536',7],['db_74273',3],['db_66780',7],['db_74082',7]]){
+  const b=bills.find(b=>b.source_id===id);
+  const row=(await lookup({record_id:b.key})).rows[0];
+  assert.equal(row.source_id,id);
+  assert.equal(row.documents_total,total,id);
+  assert.equal(row.documents.filter(d=>d.kind==='text').length,1,id);
+  const doc=new JSDOM((await render('?bill='+b.key)).prerender).window.document;
+  const links=[...doc.querySelectorAll('#bill-versions ~ ul a')].map(a=>a.href);
+  assert.deepEqual(links,row.documents.map(d=>d.url));
+  for(const d of b.sources){
+   const match=d.url.match(/\/b\/(db_\d+)/);
+   if(match)assert.equal(match[1],id);
+   assert.ok(row.source_receipts.some(r=>r.sha256===d.sha256 && r.source_url===d.source_url));
+  }
+  assert.equal(stateBillsTableRows([b])[0].source_id,id);
+ }
+ assert.equal(JSON.stringify(hubs.act),snapshot,'a request must not change retained data');
+});
+
+test('Tasmanian reprint notes and fact sheets are explanatory, distinct from the two bill texts',async()=>{
+ const row=(await lookup({record_id:'au-tas-2026-30'})).rows[0];
+ assert.deepEqual(row.documents.filter(d=>d.kind==='text').map(d=>d.label),['Text of Bill as introduced','Reprint of Bill']);
+ assert.equal(row.documents.filter(d=>d.kind==='explanatory' && d.label.includes('(Reprint')).length,2);
 });

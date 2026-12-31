@@ -16,11 +16,11 @@
       "lapsed": 8
     },
     "events": 911,
-    "document_links": 1804,
-    "held_bodies": 1804,
+    "document_links": 1799,
+    "held_bodies": 1799,
     "linked_sponsors": 0,
     "missing_sponsors": 2,
-    "gaps": 26
+    "gaps": 24
   },
   "licence": {
     "status": "metadata-only",
@@ -207,16 +207,6 @@
       "title": "Workers Compensation (Nurse Practitioners) Amendment Bill 2026",
       "reason": "Status-list bill absent from version index",
       "parliament": 11
-    },
-    {
-      "title": "Building and Construction Legislation Amendment Bill 2023",
-      "reason": "Status-list bill absent from version index",
-      "parliament": 10
-    },
-    {
-      "title": "Building (Swimming Pool Safety) Legislation Amendment Bill 2023",
-      "reason": "Status-list bill absent from version index",
-      "parliament": 10
     }
   ]
 }

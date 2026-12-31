@@ -62,6 +62,15 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
       const a = sourceLink(source.url, source.kind === 'billhome' ? 'Official bill home' : source.kind === 'exposure_draft' ? 'Original exposure draft' : 'Original bill document');
       if (a) links.append(a);
     }
+    // Some older records have only an explanatory memorandum or the final Act.
+    if (!links.childElementCount) {
+      const related = { em: 'Explanatory memorandum', frl_act: 'Act on the Federal Register', digest: 'Bills Digest' };
+      for (const source of bill.sources || []) {
+        if (!Object.hasOwn(related, source.kind)) continue;
+        const a = sourceLink(source.url, related[source.kind]);
+        if (a) links.append(a);
+      }
+    }
     return links;
   }
   function clearVersion() {
@@ -82,12 +91,18 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
     });
     const field = element('div', null, 'bill-text-version-field'); field.append(label, select); controls.append(field);
     if (!selected) {
-      notice.textContent = 'The requested text version is not published in this file. Choose one of the listed versions or open the official source.';
+      notice.textContent = 'The requested text version is not published in this file. Choose one of the listed versions.';
       controls.append(originalSources()); return;
     }
     const source = sourceLink(selected.source_url, `Original ${selected.format === 'pdf' ? 'PDF' : 'document'}`);
     if (source) controls.append(source);
-    notice.textContent = [Number(selected.pages) > 0 ? `${selected.pages} source pages.` : '', selected.coverage_note, !selected.date ? 'The source does not supply a version date.' : '', manifest.coverage_note].filter(Boolean).join(' ');
+    const summary = bill.summary;
+    const differentVersion = summary?.basis === 'text' && summary.source_version && summary.describes_version
+      && selected.source_version && summary.source_version !== selected.source_version;
+    const summaryNote = differentVersion
+      ? `“In short” describes the bill ${summary.describes_version}${summary.as_of ? ` on ${shortDate(summary.as_of)}` : ''}. You have selected a different version.`
+      : '';
+    notice.textContent = [summaryNote, Number(selected.pages) > 0 ? `${selected.pages} source pages.` : '', selected.coverage_note, !selected.date ? 'The source does not supply a version date.' : '', manifest.coverage_note].filter(Boolean).join(' ');
     const path = billTextPath(bill.key, selected.text_url);
     if (!path || !['complete', 'incomplete'].includes(selected.status)) {
       notice.textContent = [selected.coverage_note || 'No readable text for this version yet.', 'Use the original document for the complete source.'].join(' '); return;
@@ -190,11 +205,13 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
       if (location.hash === '#bill-full-text') root.scrollIntoView({ block: 'start' });
     } catch (error) {
       if (!alive() || error.name === 'AbortError') return;
-      // The page collapses a reader with nothing to read (a failed optional block);
-      // the official documents stay in the bill's source sheets.
+      // Collapse an empty optional block, but keep an explicit text request
+      // visible even when its URL has a version without the usual fragment.
+      manifest = null;
+      container.hidden = !open && !requestedVersion;
       root.dataset.state = error.message === 'not-found' ? 'none' : 'failed';
       controls.replaceChildren(originalSources()); controls.removeAttribute('aria-busy');
-      notice.textContent = error.message === 'not-found' ? 'No full text for this bill yet. The original source may have the document.' : 'Published text versions could not be checked. You can still open the original source.';
+      notice.textContent = error.message === 'not-found' ? 'OPAX has no full text for this bill.' : 'Published text versions could not be checked.';
       if (error.message !== 'not-found') { const retry = element('button', 'Check again', 'secondary'); retry.type = 'button'; retry.addEventListener('click', loadManifest); controls.append(retry); }
       if (location.hash === '#bill-full-text') root.scrollIntoView({ block: 'start' });
     }
@@ -203,6 +220,7 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
   return { ready,
     selectVersion(id, { open: shouldOpen = false } = {}) {
       requestedVersion = id; open = shouldOpen;
+      if (open || id) container.hidden = false;
       if (!manifest) return;
       if (selected?.id === id) {
         if (shouldOpen && (content.hidden || !loadedId)) controls.querySelector('.bill-text-read')?.click();

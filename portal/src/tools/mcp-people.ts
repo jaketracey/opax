@@ -1,5 +1,6 @@
 /** Public MCP: member profiles, electorate lookup and declared interests, read from the same exports as the member pages. */
 import { VIC_DECLARATIONS, declarationFor, vicSeatEnded, vicMembersAtExpiry, vicTermEndDay, type VicTermRow } from '../../public/vic-term.js'
+import { CHAMBERS, rosterCountNote } from '../../public/member-seats.js'
 import { personUrl } from '../../public/party-page.js'
 import { VIC_ELECTION_ASSET, VIC_ELECTION_PLACES } from '../../public/vic-election.js'
 import { findSeats, type VicPlaces } from '../vic-election'
@@ -76,9 +77,13 @@ async function seatItems(env: ToolEnv, matches: SeatRow[], rows: SeatRow[]) {
     }) })) }
 }
 const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat was contested at the election on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then. election_2026 gives the Victorian Electoral Commission’s declared winners separately where available.`
-function seatNotes(items: { representation_status: unknown; representation_as_of: unknown }[], vicEnded: boolean) {
+function seatNotes(items: Awaited<ReturnType<typeof seatItems>>['items'], vicEnded: boolean) {
   return [
     ...(items.some(item => item.representation_status !== 'verified') ? ['Where representation_status is unknown, OPAX holds no dated roster for that seat: an empty representatives list does not mean the seat is vacant.'] : []),
+    ...items.flatMap(item => {
+      const note = rosterCountNote(item.representation_status, item.representation_as_of, item.representatives.length, item.seats)
+      return note ? [`${item.name} (${CHAMBERS[item.chamber] || item.chamber}). ${note}`] : []
+    }),
     ...(vicEnded ? [VIC_TERM_NOTE] : []),
     ...(items.some(item => item.representation_as_of) ? ['Representatives are a dated roster observation (representation_as_of), not a live membership check.'] : [])
   ]

@@ -4163,6 +4163,7 @@ html[data-panel="chat"] footer { display: none; }
    The head takes the page's content column; the reading measure sits on its words. */
 .bill-title, .bill-short, .bill-related { max-width: var(--size-readable); }
 .bill-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-line) var(--space-tight); margin: 0 0 var(--space-line); }
+.bill-status .ui-status { white-space: normal; }
 .bill-status-as { font: var(--type-fine); color: var(--ink-soft); }
 /* Two drawn actions: Ask as a secondary pill, the rest under ⋯. */
 .bill-head .page-actions { margin-top: var(--space-block); }
@@ -5299,6 +5300,7 @@ h1, .hero-intro h1, #subject-title, #bill-title,
    first-paint h1 (src/index.ts data-record-title), so the title is drawn in
    the same type before and after the app takes over. */
 #bill-title, #panel-doc #doc-title, #prerender[data-record-title] > h1 { font:var(--type-record-title); }
+#bill-title { overflow-wrap:anywhere; }
 /* Section headings retain their local spacing and share the home-page scale. */
 h2, .subject-section-title, .report-section h3, .connections-page h2, .allocation-detail h2, .allocation-comparison h2, .allocation-results-heading, .subject-person #subject-sections .subject-section-title, .person-topics-head h2, .person-topics > h2 {
   font:var(--type-heading); color:var(--ink);

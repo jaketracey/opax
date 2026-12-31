@@ -1,11 +1,11 @@
 {
   "status": "approved",
-  "reviewed_commit": "3b9989723b0e3aa4a36140b921b4bfb94de75b84",
-  "review_basis": "Codex review on 24 December 2026. Replayed the metadata projection and verified each receipt against the staged Git bytes. Checked continuity of IDs, stages and links against the previous release. All linked document bodies and summaries remain held. 11 new receipts with requests spaced over 20 seconds apart. October discovery exception retained separately in acquisition notes. 276 bills, 10 changed statuses, 26 absent from the version index, no invented versions. The 11th Assembly status list is dated 11 December.",
+  "reviewed_commit": "7d8748d469af36740a16ff8428df4605246374f1",
+  "review_basis": "Codex review on 31 December 2026. Replayed the same retained source bytes and verified all receipt hashes, bill keys, dates, events, sponsors, statuses and licences against the 24 December release. Metadata only. Document bodies and summaries remain held. 276 bills from 11 receipts. Verified two paragraph headings against the Assembly summary and register text IDs. Reassigned their 21 documents, excluded two headings and a repeated three-link group, confirmed one register ID and two presented labels. 24 version-index gaps remain. The earlier acquisition exception is retained in the notes.",
   "inputs": {
-    "inventory.json": "8e7385ae88ddf95437956d5c43a3da1ed1d21b8ad422dbade16aab03990a1205",
+    "inventory.json": "a70a432410b4a16e42e151392d4291a87a502562635a814485fad5923bd8f817",
     "receipts.json": "d86ef74597afd63ac9489c3486925b597a293fad74a3ea2b50d16020130cfad9",
-    "hub.json": "7c6d3566b0485103d48852b5e6c96376e67c96c05bcba5c0daf4f18e0f22bcba",
+    "hub.json": "08432de8971770e4719fc831c86abc4b8f1ec5c4d27be76c88fcdd9d0bc30af3",
     "acquisition-notes.json": "5ca11504fa063d3d62057c71ae5e099fe1736994e6c865c901c43a17267b8601"
   }
 }
