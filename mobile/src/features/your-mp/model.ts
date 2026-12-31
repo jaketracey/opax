@@ -29,6 +29,18 @@ export type ProfileView = Omit<SelectedProfile, 'personId' | 'blocks'> & {
 export type ElectorateView = Awaited<
   ReturnType<Catalogs['electorateFor']>
 >['data'];
+/** A complete published list can still have fewer names than seats. */
+export function memberCoverage(
+  count: number,
+  capacity: number,
+  asOf: string | null,
+) {
+  if (!count || count >= capacity) return null;
+  const date = asOf ? formatDate(asOf, 'short') : '';
+  return `${formatCount(count)} ${count === 1 ? 'member' : 'members'} listed for ${formatCount(capacity)} seats${date ? ` · ${date}` : ''}`;
+}
+export const memberCoverageNote = 'The list alone doesn’t confirm a vacancy.';
+
 export interface SeatChoice {
   version: 1;
   seatId: string;

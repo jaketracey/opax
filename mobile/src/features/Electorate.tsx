@@ -117,6 +117,8 @@ import {
 import {
   representativeProfile,
   type Directory,
+  memberCoverage,
+  memberCoverageNote,
   type ElectorateView,
 } from './your-mp/model';
 import { useSetAsMyElectorate } from './your-mp/useSetAsMyElectorate';
@@ -869,6 +871,11 @@ function MembersSection({
   // whoever the record holds for that day is the seat's last member. Dates
   // before it stay dated history.
   const ended = term && (!asof || asof >= endedTermDay(term)) ? term : null;
+  const coverage =
+    !ended &&
+    !asof &&
+    !abolished &&
+    memberCoverage(rows.length, view.capacity, view.representatives.asAt);
   const header =
     asof && !ended
       ? `${many ? 'Members' : 'Member'} on ${formatDate(asof)}`
@@ -896,6 +903,11 @@ function MembersSection({
   return (
     <View testID="electorate-members" style={{ gap: rhythm.heading }}>
       <SectionHeader title={header} testID="electorate-members-heading" />
+      {coverage ? (
+        <Text wordSafe variant="secondary" testID="electorate-members-coverage">
+          {coverage}. {memberCoverageNote}
+        </Text>
+      ) : null}
       {ended ? (
         <Text wordSafe variant="secondary" testID="electorate-term-ended">
           {endedTermLine(ended)}
@@ -921,7 +933,11 @@ function MembersSection({
           />
           {rows.length > shown.length ? (
             <FaceStackRow
-              title={`All ${rows.length} ${senate ? 'senators' : 'members'}`}
+              title={
+                coverage
+                  ? 'View the listed members'
+                  : `All ${rows.length} ${senate ? 'senators' : 'members'}`
+              }
               people={rows.map((r) => ({
                 name: r.person.name,
                 slug: representativeProfile(r.person_id, directory)?.slug,

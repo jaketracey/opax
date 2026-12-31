@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import type { Electorate } from '../../api/catalogs';
+import { sameMembers, type Electorate } from '../../api/catalogs';
 import { catalogs } from '../../api/runtime';
 import { formatDate } from '../../design/format';
 import { Group, InsetGroup, Screen } from '../../design/layout';
@@ -15,7 +15,14 @@ import { directoryRoute, personRoute } from '../../navigation/routes';
 import { useTitleOnScroll } from '../../navigation/useTitleOnScroll';
 import { CachedPortrait } from '../CachedPortrait';
 import { byFamilyName } from './FaceStackRow';
-import { representativeProfile, type Directory } from './model';
+import { BlockSource } from './Evidence';
+import {
+  memberCoverage,
+  memberCoverageNote,
+  representativeProfile,
+  type Directory,
+  type ElectorateView,
+} from './model';
 import { stateInRunningCopy } from './state-names';
 import { isRegion } from './StateMembers';
 import { endedParliaments, endedTermLine, termEndedFor } from './term-ended';
@@ -23,6 +30,7 @@ import { endedParliaments, endedTermLine, termEndedFor } from './term-ended';
 type Loaded = {
   directory: Directory;
   seat: Electorate;
+  source?: ElectorateView['representatives'];
   /** Current term starts by person, from the electorate file when it loads. */
   since: Record<string, string>;
 };
@@ -47,11 +55,15 @@ export function membersTitle(
 }
 
 /**
- * The members of a multi-member seat: a state's senators or a Victorian
- * Council region's members. Family name, A to Z; no party grouping.
+ * The members of a multi-member seat, including senators and state
+ * upper houses. Family name, A to Z; no party grouping.
  */
 export default function Members() {
   const { seat: id } = useLocalSearchParams<{ seat: string }>();
+  return <MembersList key={id} id={id} />;
+}
+
+function MembersList({ id }: { id: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState<'missing' | 'error' | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -85,6 +97,23 @@ export default function Members() {
             .electorateFor(value.seat.detail_url)
             .then((file) => {
               if (!active) return;
+              // A cached detail can be from a different edition of the directory.
+              const { seat } = value;
+              const { identity, representatives, capacity, rosterSources } =
+                file.data;
+              if (
+                identity.data?.id !== seat.electorate_id ||
+                representatives.asAt !== seat.representation_as_of ||
+                capacity !== seat.capacity ||
+                !representatives.data ||
+                seat.representation_status !== 'verified' ||
+                seat.status === 'historical' ||
+                !sameMembers(seat.representatives, representatives.data)
+              )
+                return;
+              const source = rosterSources.length
+                ? { ...representatives, sources: rosterSources }
+                : undefined;
               const since: Record<string, string> = {};
               for (const t of file.data.terms)
                 if (
@@ -93,7 +122,9 @@ export default function Members() {
                   (t.end === null || t.end_precision === 'open')
                 )
                   since[t.person_id] = t.start;
-              setLoaded((v) => (v ? { ...v, since } : v));
+              setLoaded((v) =>
+                v?.seat === seat ? { ...v, since, source } : v,
+              );
             })
             .catch(() => undefined);
         }
@@ -147,11 +178,28 @@ export default function Members() {
       </Screen>
     );
   const { seat, directory, since } = loaded;
-  const rows = [...seat.representatives].sort(
+  const confirmed =
+    seat.representation_status === 'verified' && seat.status !== 'historical';
+  const rows = (confirmed ? [...seat.representatives] : []).sort(
     byFamilyName((r) => r.person.name),
   );
   const region = isRegion(seat);
   const victoria = seat.jurisdiction === 'vic';
+  const coverage =
+    !ended &&
+    memberCoverage(rows.length, seat.capacity, seat.representation_as_of);
+  const source = loaded.source ? (
+    <BlockSource block={loaded.source} testID="members-source" />
+  ) : (
+    <SourceLine
+      asOf={seat.representation_as_of}
+      citation="OPAX electorate record"
+      savedAt={
+        directory.electorates.stale ? directory.electorates.savedAt : null
+      }
+      testID="members-source"
+    />
+  );
   return (
     <Screen
       titleInContent
@@ -173,6 +221,14 @@ export default function Members() {
           <Text variant="secondary">
             {victoria ? 'Legislative Council, Victoria' : 'Legislative Council'}
           </Text>
+        ) : null}
+        {coverage ? (
+          <>
+            <Text wordSafe variant="secondary" testID="members-coverage">
+              {coverage}. {memberCoverageNote}
+            </Text>
+            {source}
+          </>
         ) : null}
         {ended ? (
           <Text wordSafe variant="secondary" testID="members-term-ended">
@@ -212,15 +268,7 @@ export default function Members() {
           title={`No confirmed members for ${seat.chamber === 'senate' ? stateInRunningCopy(seat.state_code) : seat.name} yet.`}
         />
       )}
-      <SourceLine
-        asOf={seat.representation_as_of}
-        citation={victoria ? 'Parliament of Victoria' : 'OpenAustralia'}
-        originals={[{ label: seat.name, url: seat.url }]}
-        savedAt={
-          directory.electorates.stale ? directory.electorates.savedAt : null
-        }
-        testID="members-source"
-      />
+      {coverage ? null : source}
       <PageFoot variant="authorised" jurisdiction={seat.jurisdiction} />
     </Screen>
   );

@@ -36,6 +36,7 @@ import {
 import { CachedPortrait } from '../CachedPortrait';
 import { partyFromCode } from '../bills/party-codes';
 import { useSetAsMyElectorate } from '../your-mp/useSetAsMyElectorate';
+import { memberCoverage } from '../your-mp/model';
 import { termEndedFor, type EndedTerms } from '../your-mp/term-ended';
 import type { RecordEntry } from '../split/entry';
 import { placeLine, type PartyRow, type PeopleRow } from './model';
@@ -224,6 +225,10 @@ export function electorateLines(
   if (item.representation_status !== 'verified' || !members.length)
     return { house, member: '', party: null };
   const last = !!termEndedFor(item, ended);
+  const coverage =
+    !last &&
+    memberCoverage(members.length, item.capacity, item.representation_as_of);
+  if (coverage) return { house, member: coverage, party: null };
   if (members.length > 1)
     return {
       house,
