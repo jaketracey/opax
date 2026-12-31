@@ -660,6 +660,27 @@ test('hansard_search preserves proof status and the exact Victorian contribution
   assert.equal((await run('hansard_search', { record_id:row.slug }, env)).items[0].proof,undefined);
 });
 
+test('hansard_search keeps the Clerk’s note and later chair turn out of a named member excerpt', async () => {
+  const { records, env } = corpus(1);
+  const first = 'I am honoured to accept the nomination.';
+  const row = records[0];
+  row.slug = 'speech-1639867';
+  row.title = 'John Pesutto — Speaker - Election — 2026-12-21';
+  row.origin = { collaborators:['John Pesutto'] };
+  row.usermetadata = { classifications: Object.entries({ kind:'speech', state:'vic', chamber:'vic_la', source:'vic_hansard' })
+    .map(([labelset,label]) => ({labelset,label})) };
+  row.extra = { metadata: { date:'2026-12-21', person_id:'vic_john_pesutto', speaker_raw:'John Pesutto', speech_id:1639867, word_count:50 } };
+  row.data.texts = { body:{value:{body:first + ' The Clerk declared the member for Hawthorn duly elected as Speaker. ' +
+    'John Pesutto conducted to the chair by proposer and seconder. The SPEAKER (11:33): ' +
+    'I express my sincere thanks to the house for the great honour conferred on me by electing me Speaker.'}} };
+  const out = await run('hansard_search', {record_id:row.slug,detail:'full'}, env);
+  assert.equal(out.items[0].excerpt,first);
+  assert.equal(out.items[0].text_scope,'first speaking turn only');
+  assert.equal(out.items[0].source_url,'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-2145855009-37613#3');
+  assert.equal(out.items[0].proof,true);
+  assert.equal(out.next_cursor,null);
+});
+
 test('hansard_search returns verbatim excerpts with speaker, date and both links, and pages past examined records', async () => {
   const fixture = corpus(), seen = [];
   let cursor, pages = 0;

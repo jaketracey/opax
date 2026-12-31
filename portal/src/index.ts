@@ -3018,7 +3018,10 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       }
     }
   }
-  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v3' : 'resource-body-v5-hearing-citations', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
+  // Retire cached combined transcripts only for the five reviewed Victorian records.
+  const cacheName = slug.startsWith('press-') ? 'resource-press-v3'
+    : /^speech-(?:1639867|1639905|1640014|1640097|1640137)$/.test(slug) ? 'resource-vic-turns-v1' : 'resource-body-v5-hearing-citations'
+  const cacheKey = cacheRequest(cacheName, `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
   const bypass = cacheBypass(request, url)
   if (!bypass) {
     const hit = await caches.default.match(cacheKey)
@@ -3083,6 +3086,8 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   }
   const vic = labels.source === 'vic_hansard' && !witness && !outside && !r.origin?.url
     ? await reviewedVicProof(slug, speaker, labels, metadata, press.text) : null
+  // Only the proof review can establish that a second anchor belongs to this body.
+  if (labels.source === 'vic_hansard') delete metadata.hansard_continuation
   if (vic) Object.assign(metadata, vic.metadata)
   const hearing = labels.kind === 'speech' && labels.chamber === 'senate_committee' &&
     labels.source === 'committee_senate' && labels.state === 'federal' && metadata.citation_anchor
@@ -3090,7 +3095,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   // Machine summary written by the enrichment pass (ask-task, destination
   // "summary"): lands as the text field "da-summary-t-body". Optional, and
   // withheld from a short speech turn, whose own text is shown instead.
-  const brief = labels.kind === 'speech' && (metadata.chamber_decision || shortTurn(metadata.word_count, press.text)) ? null : texts['da-summary-t-body']?.value?.body?.trim() || null
+  const brief = labels.kind === 'speech' && (metadata.chamber_decision || metadata.hansard_continuation || shortTurn(metadata.word_count, press.text)) ? null : texts['da-summary-t-body']?.value?.body?.trim() || null
   const [presentation] = await joinMixedSpeakers([{resource: r.id || '', speaker_type: labels.speaker_type,
     ...speechPresentation(labels.speaker_type, metadata, r.title || slug)}], env.ASSETS)
   if (labels.speaker_type === 'multi_speaker') { delete labels.party; metadata.person_id = null; metadata.electorate = null }
@@ -6270,11 +6275,16 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
       r.summary?.trim() ||
         `${headline}${r.speaker ? `, issued by ${r.speaker}` : ''}${date ? ` on ${longDate(date)}` : ''}. Official source text.`,
     )
+    // A stored brief can omit the publication day and name people it quotes.
+    // Keep the record's own attribution separate from that text and its notice.
+    const role = typeof r.metadata.role === 'string' ? r.metadata.role.trim() : ''
+    const byline = [date && `Published ${longDate(date)}`, r.speaker, role !== r.speaker && role].filter(Boolean).join(' · ')
+    const original = pressSourceHTML(slug, r.labels.source, r.url, r.summary ? byline : '')
     return {
       ...generic,
       title: `${headline} · OPAX`,
       description,
-      ...briefPrerender(headline, description, r.summary, pressSourceHTML(slug, r.labels.source, r.url)),
+      ...briefPrerender(headline, r.summary ? description : byline || description, r.summary, original),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Article',

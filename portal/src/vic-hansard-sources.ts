@@ -3,7 +3,30 @@
 // unique HTML fragment. Keep an amended or replaced text out of this fallback.
 const proofs = new Map<number, {
   speaker: string; chamber: string; date: string; entry: string; digest: string; decision?: string
+  continuation?: { personId: string; fragment: string; byline: string; interruption: string; decision?: string }
 }>([
+  // Both adjacent wrappers and their separate member links were checked in the proof.
+  // An X suffix counts appearances and is never on its own evidence of a continuation.
+  [1639867, { speaker: "John Pesutto", chamber: 'vic_la', date: '2026-12-21', entry: '2145855009-37613#3',
+    digest: '2fd855380834b5dc276d6482ae87536d9ab0028d9a5b0a29e6b04b7e19cb4fd9',
+    continuation: { personId: 'vic_john_pesutto', fragment: '3X1', byline: 'The SPEAKER (11:33):',
+      interruption: 'The Clerk declared the member for Hawthorn duly elected as Speaker. John Pesutto conducted to the chair by proposer and seconder.' } }],
+  [1639905, { speaker: "Adam Pulford", chamber: 'vic_la', date: '2026-12-22', entry: '2145855009-37716#1845',
+    digest: 'cd72be5f32900a17b3ac7d5328600fedaebb13152aacf4cd3da5b06e1f18d1f0',
+    continuation: { personId: 'vic_adam_pulford', fragment: '1845X1', byline: 'Adam PULFORD:',
+      interruption: 'A member interjected.', decision: 'Assembly divided on motion:' } }],
+  [1640014, { speaker: "Wayne Farnham", chamber: 'vic_la', date: '2026-12-22', entry: '2145855009-37772#1812',
+    digest: 'c73321dd11e3125b65f207e2dc8f9f2435c90f5e5ed5a2686b65ff90231caa16',
+    continuation: { personId: 'vic_wayne_farnham', fragment: '1812X1', byline: 'Wayne FARNHAM:',
+      interruption: 'A member : You again.' } }],
+  [1640097, { speaker: "Richard Welch", chamber: 'vic_lc', date: '2026-12-22', entry: '974425065-37397#1815',
+    digest: 'c141334ff7c81ed8aef861d3373625cea67a3d8c41c26d731f08f02a591850cb',
+    continuation: { personId: 'vic_richard_welch', fragment: '1815X1', byline: 'Richard WELCH:',
+      interruption: 'Members interjecting.' } }],
+  [1640137, { speaker: "Sarah Mansfield", chamber: 'vic_lc', date: '2026-12-22', entry: '974425065-37420#1811',
+    digest: '7f6043b244819c6e4033574bf5eebba6694a413fa6b0b031c5e57485ca8a4ee2',
+    continuation: { personId: 'vic_sarah_mansfield', fragment: '1811X1', byline: 'Sarah MANSFIELD:',
+      interruption: 'A member interjected.' } }],
   [1639904, { speaker: "James Newbury", chamber: 'vic_la', date: '2026-12-22', entry: '2145855009-37716#1727',
     digest: 'f4d8c7cd9751b2817900b275d63413a52b38bef12bf102e18b6ef1be7fd8870a' }],
   [1639920, { speaker: "Ellen Sandell", chamber: 'vic_la', date: '2026-12-22', entry: '2145855009-37725#100',
@@ -279,13 +302,29 @@ export async function reviewedVicProof(slug: string, speaker: string | null,
   // The proof capitalises surnames. A different recorded byline blocks the fallback.
   if (meta.speaker_raw != null && (typeof meta.speaker_raw !== 'string' ||
       meta.speaker_raw.toLowerCase() !== row.speaker.toLowerCase())) return null
-  const bytes = new TextEncoder().encode(text.replace(/\s+/g, ' ').trim())
+  const plain = text.replace(/\s+/g, ' ').trim()
+  const bytes = new TextEncoder().encode(plain)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   if (Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== row.digest) return null
   const source_url = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-' + row.entry
   // Some HTML wrappers end with a separately typeset procedural notice.
   // Preserve that text, but keep it out of the member's words and excerpts.
   const metadata = { source_url, proof: true }
+  if (row.continuation) {
+    const { personId, fragment, interruption, byline, decision } = row.continuation
+    if (meta.person_id !== personId || !meta.speaker_raw || meta.speaker_attribution || labels.speaker_attribution
+        || [labels.speaker_type, meta.speaker_type].some(type => type != null && type !== 'member')) return null
+    const parts = plain.split(' ' + interruption + ' ' + byline + ' ')
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return null
+    const resumed = decision ? beforeChamberDecision(parts[1], decision) : parts[1]
+    if (!resumed) return null
+    // Keep every word and the original byline (including the office of Speaker)
+    // for native and web readers. First-turn consumers stop at the chamber note.
+    const transcript = [parts[0], interruption, byline, resumed, decision].filter(Boolean).join('\n\n')
+    return { text: transcript, metadata: { ...metadata, hansard_continuation: {
+      interruption, byline, source_url: source_url.split('#')[0] + '#' + fragment, ...(decision ? { decision } : {}),
+    } } }
+  }
   if (!row.decision) return { text, metadata }
   const spoken = beforeChamberDecision(text, row.decision)
   if (!spoken) return null

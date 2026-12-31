@@ -16,6 +16,18 @@ const {foundRecordsAnswer}=await import('data:text/javascript;base64,'+Buffer.fr
 const proposal='I proposed a five-year GST moratorium on essential building materials for homes up to $1 million to improve housing affordability.';
 const other='Housing affordability is an investor problem, and my home state is Western Australia.';
 
+test('a separately printed interjection or chamber note followed by a byline ends the opening turn',()=>{
+ for(const [note,byline] of [
+  ['A member interjected.','Adam PULFORD:'],['Members interjecting.','Richard WELCH:'],
+  ['A member : You again.','Wayne FARNHAM:'],
+  ['The Clerk declared the member for Hawthorn duly elected as Speaker. John Pesutto conducted to the chair by proposer and seconder.','The SPEAKER (11:33):'],
+ ]) {
+  assert.equal(firstSpeechTurn([proposal,note,byline,other].join('\n\n')),proposal);
+  for (const sameTurn of [[proposal,note,byline,other].join(' '), [proposal,note,other].join('\n\n')])
+   assert.equal(firstSpeechTurn(sameTurn),sameTurn);
+ }
+});
+
 test('the first speaker cannot inherit policy claims after a recorded time boundary',()=>{
  for(const boundary of ['\n\n1:08 pm\n\n','\n\n13.08 pm\n\n','(Time expired)\n\n']){
   const text=proposal+boundary+other;

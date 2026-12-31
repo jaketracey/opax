@@ -75,6 +75,7 @@
 div.hub-coverage { margin-top: var(--space-group); }
 .hub-coverage > p { font: var(--type-fine); color: var(--ink-soft); margin: 0; }
 .hub-coverage .ui-source { margin-top: var(--space-tight); }
+.hub-committee, .hub-section:is(#archive, #recordings) { overflow-wrap: anywhere; }
 .hub-committee { border-top: var(--border-hairline) solid var(--divider-subtle); }
 /* The committee's name, its agency count on the line under it at every
    width, the chevron at the edge. */

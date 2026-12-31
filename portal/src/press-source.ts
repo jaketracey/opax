@@ -10,8 +10,8 @@ const publishers = new Map([
   ['treasury', { prefix: 'tre', host: 'ministers.treasury.gov.au', name: 'Australian Treasury' }],
 ])
 
-/** Use the recorded original only. A missing or mismatched link leaves the summary notice intact. */
-export function pressSourceHTML(slug: string, source: string, value: unknown): string {
+/** Only link a recorded original that matches the source and record. */
+function originalLink(slug: string, source: string, value: unknown): string {
   const publisher = publishers.get(source)
   const href = typeof value === 'string' && safeHref(value)
   if (!publisher || !href || !href.startsWith('https://')) return ''
@@ -22,5 +22,11 @@ export function pressSourceHTML(slug: string, source: string, value: unknown): s
   if (source === 'qld' && url.pathname !== '/statements/' + id) return ''
   if (source === 'vic' && url.pathname !== '/' + id) return ''
   if (source === 'pmtranscripts' && url.pathname !== '/release/transcript-' + id) return ''
-  return `<p><a href="${escapeHtml(href)}" rel="noopener noreferrer">Read the original · ${publisher.name}</a></p>`
+  return `<a href="${escapeHtml(href)}" rel="noopener noreferrer">Read the original · ${publisher.name}</a>`
+}
+
+/** The date and attribution belong to the record, even when its link is missing. */
+export function pressSourceHTML(slug: string, source: string, value: unknown, byline = ''): string {
+  const link = originalLink(slug, source, value)
+  return `<p>${byline ? escapeHtml(byline) + '<br>' : ''}${link || 'Original link unavailable.'}</p>`
 }

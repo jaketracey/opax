@@ -159,23 +159,34 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
     .sort((a, b) => a.rows[0].day.localeCompare(b.rows[0].day) || a.c.name.localeCompare(b.c.name, 'en'))
   // A round can span several months. Match recordings by scheduled day and committee,
   // and let a newly indexed transcript supersede a recording-only listing.
-  const recordings = (videos?.recordings ?? []).filter(r => round.days.includes(r.date) && data.committees.some(c => c.name === r.committee))
-  const videoOnly = recordings.filter(r => !byCommittee.some(({ c, rows }) => c.name === r.committee && rows.some(t => t.day === r.date)))
+  function inRound(h: { committee: string; date: string }) {
+    return round.days.includes(h.date) && data.committees.some(c => c.name === h.committee)
+  }
+  function missingFromSearch(h: { committee: string; date: string }) {
+    return !byCommittee.some(({ c, rows }) => c.name === h.committee && rows.some(t => t.day === h.date))
+  }
+  const recordings = (videos?.recordings ?? []).filter(inRound)
+  const videoOnly = recordings.filter(missingFromSearch)
+  // These published hearing pages are available independently of search. Keep
+  // them out of searchable day counts and never construct a search for a miss.
+  const archive = (videos?.hearings ?? []).filter(inRound).filter(missingFromSearch)
   const description = transcripts.length
     ? `${plural(transcripts.length, 'hearing transcript')} from ${plural(byCommittee.length, 'committee')}, by committee and day.`
     : 'The round\'s hearing dates and committees.'
-  // The meta line says what the record holds, never a program's status.
-  const meta = !record ? 'Transcripts could not be loaded.'
-    : transcripts.length ? `${plural(transcripts.length, 'transcript')} from ${plural(byCommittee.length, 'committee')}`
+  const count = `${plural(transcripts.length, 'transcript')} from ${plural(byCommittee.length, 'committee')}`
+  const meta = !record ? 'Transcript search is unavailable.'
+    : record.incomplete ? `${transcripts.length ? count + ' · ' : ''}Transcript search is incomplete.`
+    : transcripts.length ? count
+    : archive.length ? 'No searchable transcripts found.'
     : today < round.start ? `Hearings from ${shortDate(round.start)}.` : 'No transcripts on record yet.'
-  const proof = transcripts.some(t => t.revision === 'Proof')
+  const directory = `Look up the committee and date on ${link(data.source_url, 'Parliament’s estimates page')}.`
+  const recovery = !transcripts.length && (!record || record.incomplete) ? `<p class="hub-meta">${directory}</p>` : ''
+  const proofNote = 'Proof transcripts can be corrected before the official version is published.'
   const notes = [
     ...(round.note ? [esc(round.note)] : []),
-    esc('Each transcript is one committee\'s hearing on one day. Its records are the turns of that hearing: the senators\' questions and the evidence given in answer, each under the name of the person speaking.'),
-    ...(proof ? [esc('Proof transcripts can be corrected before the official version is published.')] : []),
-    ...(record?.incomplete ? [esc('Some hearings could not be checked just now, so this list may be missing a committee or a day.')] : []),
+    esc('Each transcript covers one committee’s hearing on one day.'),
   ]
-  const head = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-page-meta">${esc(meta)}</p>${sourceLineHTML({
+  const head = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-page-meta">${esc(meta)}</p>${recovery}${sourceLineHTML({
     updated: record?.checked.slice(0, 10) || '', dateLabel: 'Checked', source: 'Committee Hansard',
     originals: [{ href: data.source_url, label: 'Senate estimates on aph.gov.au' }], notes })}</div>`
   const sections: { id: string; label: string }[] = []
@@ -184,6 +195,10 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
   if (byCommittee.length) {
     sections.push({ id: 'transcripts', label: 'Transcripts' })
     body += `<section class="ui-section hub-section" id="transcripts"><h2 class="ui-section-title">Transcripts <span class="hub-count">${transcripts.length}</span></h2>`
+    const missing = transcripts.filter(t => !t.source_url).length
+    const originalNote = missing === transcripts.length ? 'OPAX has no direct links to these transcripts.'
+      : missing ? 'Some transcripts have no direct link.' : ''
+    body += `<p class="hub-meta">Dates open ranked search results that may omit parts of the hearing.${originalNote ? ' ' + originalNote + ' ' + directory : ''}${transcripts.some(t => t.revision === 'Proof') ? ' ' + proofNote : ''}</p>`
     body += '<ul class="ui-list hub-records" role="list">' + byCommittee.map(({ c, rows }) => {
       const days = rows.map(t => {
         const hearing = videos?.hearings?.find(h => h.committee === c.name && h.date === t.day)
@@ -191,12 +206,23 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
         const video = hearing ? ' · ' + link(ESTIMATES_VIDEO + '/' + hearing.ref, 'Watch and ask')
           : recording ? ' · ' + watchLinks(recording) : ''
         const original = t.source_url ? ` · ${external(t.source_url, `${t.revision ? t.revision + ' transcript' : 'Transcript'} on ParlInfo`)}` : ''
-        return `<li>${link(committeeSearchHref(c, t.day, t.day), `${weekday(t.day)} ${shortDate(t.day)}`)}${original}${video}</li>`
+        return `<li>${link(committeeSearchHref(c, t.day, t.day), `Search ${weekday(t.day)} ${shortDate(t.day)}`)}${original}${video}</li>`
       }).join('')
       const first = rows[0].day, last = rows.at(-1)!.day
       return `<li id="committee-${esc(c.id)}"><h3 class="ui-row-title">${esc(c.name)}</h3><ul class="hub-hearing-days" role="list">${days}</ul>`
         + `<p class="ui-row-meta">${link(committeeSearchHref(c, first, last), `Search this committee's records, ${range(first, last)}`)}</p></li>`
     }).join('') + '</ul></section>'
+  }
+  if (archive.length) {
+    const label = 'Hansard and recordings'
+    sections.push({ id: 'archive', label })
+    body += `<section class="ui-section hub-section" id="archive"><h2 class="ui-section-title">${label} <span class="hub-count">${archive.length}</span></h2>
+      <p class="hub-meta">These hearings are available in the video archive.${archive.some(h => h.revision === 'Proof') ? ' ' + proofNote : ''}</p>
+      <ul class="ui-list hub-records" role="list">${archive.map(h => {
+        const url = parlinfo(h.source)
+        const original = url ? ' · ' + external(url, h.revision + ' transcript on ParlInfo') : ''
+        return `<li>${esc(h.committee)} · ${esc(shortDate(h.date))}${original} · ${link(ESTIMATES_VIDEO + '/' + h.ref, 'Watch and ask')}</li>`
+      }).join('')}</ul></section>`
   }
   if (videoOnly.length) {
     sections.push({ id: 'recordings', label: 'Video only' })
