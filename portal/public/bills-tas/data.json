@@ -4565,7 +4565,7 @@
           "sha256": "25b1b3d1fcaae294fd75ad8f73bb57753d87658dc32f655a55e2290015463ed8"
         },
         {
-          "kind": "text",
+          "kind": "explanatory",
           "label": "Clause notes (Reprint of Bill)",
           "url": "https://www.parliament.tas.gov.au/__data/assets/pdf_file/0017/113714/Clause-Notes-2-Firearms-Amendment-Strengthening-Firearms-Security-Bill-2026-reprint-post-HOA.pdf",
           "document_date": null,
@@ -4587,7 +4587,7 @@
           "sha256": "25b1b3d1fcaae294fd75ad8f73bb57753d87658dc32f655a55e2290015463ed8"
         },
         {
-          "kind": "text",
+          "kind": "explanatory",
           "label": "Fact sheet (Reprint of Bill)",
           "url": "https://www.parliament.tas.gov.au/__data/assets/pdf_file/0018/113715/Fact-Sheet-2-Amended-for-HoA-Amendments.pdf",
           "document_date": null,
@@ -38221,13 +38221,13 @@
       "gaps": 0
     },
     "snapshot_date": "2026-12-24",
-    "input_sha256": "536224e8b66fa2c95aac09e4f1f1ad36372af8f9dd828e3f42136ba7829f733b",
+    "input_sha256": "b9a814b4858d45ed1a073c05585fd79f3e6d1986dcba9b0480d3dc0d60df5c3a",
     "inputs": {
       "inventory.json": "2a9b5dd3c507707950d4266aac662c6a05aaab95a57b3f90c7008167b89b9d75",
       "receipts.json": "8e45f5f9260685179b72eefca734300716ecc860eb2c780167f0d33ae5e4693c",
-      "hub.json": "536224e8b66fa2c95aac09e4f1f1ad36372af8f9dd828e3f42136ba7829f733b",
+      "hub.json": "b9a814b4858d45ed1a073c05585fd79f3e6d1986dcba9b0480d3dc0d60df5c3a",
       "acquisition-notes.json": "4bbaa97258b22830a5e110764975ce8aae48b5805fff1049997cc7250d90606a"
     },
-    "reviewed_commit": "3b9989723b0e3aa4a36140b921b4bfb94de75b84"
+    "reviewed_commit": "7d8748d469af36740a16ff8428df4605246374f1"
   }
 }

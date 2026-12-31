@@ -9,7 +9,7 @@ import urllib.error
 import zipfile
 
 from scripts.state_bills.acquire import Collector, robots_allowed
-from scripts.state_bills.stage import tas_bill, act_bills, act_bill_id, act_version_events, exact_sponsor, rights, title_key
+from scripts.state_bills.stage import tas_bill, act_bills, act_sections, act_bill_id, act_version_events, exact_sponsor, rights, title_key
 from scripts.corrections import apply as corrections
 from bs4 import BeautifulSoup
 
@@ -209,6 +209,23 @@ class StateBillsTests(unittest.TestCase):
         same=[(e['house'][0],e['stage']) for e in bill['events'] if e['date']=='2024-12-05']
         self.assertEqual(same,[('L','Third reading'),('H','First reading')])
         self.assertEqual(bill['originating_house'],'Legislative Council')
+
+    def test_act_paragraph_heading_needs_matching_summary_and_first_text(self):
+        title = "Example Building Bill 2023"
+        register = "https://www.legislation.act.gov.au"
+        html = (f'<h4>Previous Bill 2023</h4><p><a href="{register}/b/db_68300">{title}</a></p>'
+                f'<ul><li><a href="{register}/View/b/db_68300/current/html/db_68300.html">As presented</a></li></ul>')
+        entry = {"title": title, "id": "db_68300"}
+        def headings(body, *entries):
+            return [h.get_text() for h, _ in act_sections(body, {title_key(title): entries})]
+        self.assertEqual(headings(html, entry), ['Previous Bill 2023', title])
+        for body, candidates in [
+            (html, [dict(entry, title="Another Bill 2023")]),
+            (html, [dict(entry, id="db_68404")]),
+            (html, [entry, entry]),
+            (html.replace("/View/b/db_68300/", "/View/b/db_68404/"), [entry]),
+        ]:
+            self.assertEqual(headings(body, *candidates), ['Previous Bill 2023'])
 
     def test_retained_act_projection_named_records(self):
         from scripts.state_bills.stage import build

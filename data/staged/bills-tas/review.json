@@ -1,11 +1,11 @@
 {
   "status": "approved",
-  "reviewed_commit": "3b9989723b0e3aa4a36140b921b4bfb94de75b84",
-  "review_basis": "Codex review on 24 December 2026. Replayed the metadata projection and verified each receipt against the staged Git bytes. Checked continuity of IDs, stages and links against the previous release. All linked document bodies and summaries remain held. 176 receipts, 170 bills, 16 changed statuses. Reviewed replacement links on 2026 bills 5, 28 and 38 against the new Parliament pages. One unresolved status retained.",
+  "reviewed_commit": "7d8748d469af36740a16ff8428df4605246374f1",
+  "review_basis": "Codex review on 31 December 2026. Replayed the same retained source bytes and verified all receipt hashes, bill keys, dates, events, sponsors, statuses and licences against the 24 December release. Metadata only. Document bodies and summaries remain held. 170 bills from 176 receipts. The clause notes and fact sheet for the reprint of bill 30 of 2026 are explanatory documents. Both text versions and all URLs remain. One status remains unknown.",
   "inputs": {
     "inventory.json": "2a9b5dd3c507707950d4266aac662c6a05aaab95a57b3f90c7008167b89b9d75",
     "receipts.json": "8e45f5f9260685179b72eefca734300716ecc860eb2c780167f0d33ae5e4693c",
-    "hub.json": "536224e8b66fa2c95aac09e4f1f1ad36372af8f9dd828e3f42136ba7829f733b",
+    "hub.json": "b9a814b4858d45ed1a073c05585fd79f3e6d1986dcba9b0480d3dc0d60df5c3a",
     "acquisition-notes.json": "4bbaa97258b22830a5e110764975ce8aae48b5805fff1049997cc7250d90606a"
   }
 }

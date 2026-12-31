@@ -112,7 +112,11 @@ test('ACT bills without version links retain a verified route to the Assembly or
  // Simulate a volume without the two nested headings. Their summary entries
  // use HTTP, so the independently available Assembly route must survive.
  const missing=structuredClone(hubs);
- missing.act.bills=missing.act.bills.filter(b=>b.source_id!=='db_68446');
+ for(const b of missing.act.bills.filter(b=>['db_68404','db_68300'].includes(b.source_id))){
+  b.sources=[];
+  b.version_index_missing=true;
+  b.bill_url='http://www.legislation.act.gov.au/b/'+b.source_id;
+ }
  for(const [key,id] of [['au-act-10-fd0ac0b9d8ab4bc6','db_68404'],['au-act-10-2756a1c8930d5db5','db_68300']]){
   const doc=new JSDOM((await render('?bill='+key,async j=>missing[j])).prerender).window.document;
   const summary='https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/summary_of_bills';
@@ -210,18 +214,6 @@ test('ACT volume headings and duplicate material stay with their own publisher I
   assert.equal(stateBillsTableRows([b])[0].source_id,id);
  }
  assert.equal(JSON.stringify(hubs.act),snapshot,'a request must not change retained data');
-});
-
-test('a document group with the wrong title or a different receipt cannot be transferred',()=>{
- for(const change of [b=>b.label='Unrelated Amendment Bill 2023',b=>b.sha256='c'.repeat(64)]){
-  const data=structuredClone(hubs.act);
-  const group=data.bills.find(b=>b.source_id==='db_68446').sources;
-  const heading=group.find(d=>d.url.endsWith('/b/db_68300'));
-  change(heading);
-  const result=clearedStateBills(data);
-  assert.equal(result.find(b=>b.source_id==='db_68300').sources.length,0);
-  assert.ok(!result.find(b=>b.source_id==='db_68446').sources.some(d=>d.url.includes('db_68300')));
- }
 });
 
 test('Tasmanian reprint notes and fact sheets are explanatory, distinct from the two bill texts',async()=>{
