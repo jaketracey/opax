@@ -596,6 +596,9 @@ test.each(['ios', 'android'])(
           consultancy: {
             contracts: 7,
             expenditure_thousands: 280519,
+            new_expenditure_thousands: 247780,
+            ongoing_expenditure_thousands: 32000,
+            unit: 'Scale uncertain',
             codename: 'consultancy',
             scale_check: 'Possible unit mismatch',
           },
@@ -621,6 +624,13 @@ test.each(['ios', 'android'])(
       expect(output).toContain('Check the unit');
       expect(output).not.toContain('$117.9 million');
       expect(output).toContain('280,519');
+      expect(output).toContain('Spending on new contracts 247,780');
+      expect(output).toContain('Spending on ongoing contracts 32,000');
+      expect(output).toContain('add up to 279,780');
+      expect(output).not.toMatch(/\$247.8 million|\$32 million/);
+      expect(stats[0]?.spoken).toContain(
+        'Reported spending differs from breakdown',
+      );
       expect(output).toContain('2,705,766');
       expect(output).toContain('may be in dollars');
       expect(output).not.toMatch(
@@ -721,6 +731,84 @@ test.each([
   expect(result.label).toContain('(' + kind + ')');
   expect(result.meta).toContain(kind);
 });
+
+test('shows spending on new and ongoing contracts without replacing a conflicting total', async () => {
+  const report = {
+    ...annual,
+    headline: {
+      consultancy: {
+        codename: 'consultancy',
+        contracts: 6,
+        new_contracts: 5,
+        ongoing_contracts: 3,
+        expenditure_thousands: 1,
+        new_expenditure_thousands: 84,
+        ongoing_expenditure_thousands: 31,
+        as_published: { new_expenditure_thousands: '84.00' },
+      },
+    },
+  };
+  const [stat] = figures(decodeReport(report));
+  expect(stat?.value).toBe('$1,000');
+  expect(stat?.note).toContain('Reported spending differs from breakdown');
+  expect(stat?.spoken).toContain('Reported count differs from breakdown');
+  expect(stat?.spoken).toContain('Reported spending differs from breakdown');
+  const tree = await show(report);
+  const output = texts(tree).join(' ');
+  expect(output).toContain('Reported spending $1,000');
+  expect(output).toContain('Spending on new contracts $84,000');
+  expect(output).toContain("Printed as 84.00 in $'000");
+  expect(() =>
+    decodeReport({
+      ...report,
+      headline: {
+        consultancy: {
+          ...report.headline.consultancy,
+          as_published: { new_expenditure_thousands: 84 },
+        },
+      },
+    }),
+  ).toThrow();
+  expect(output).toContain('Spending on ongoing contracts $31,000');
+  expect(output).toContain('add up to 115');
+  expect(output).toContain('The reported total is 1.');
+  expect(output).toContain('counts add up to 8');
+  expect(
+    tree.root
+      .findAllByType(Link)
+      .some((n) => n.props.url?.includes('system.codename=consultancy')),
+  ).toBe(true);
+});
+
+test.each([
+  [0, 0, 1],
+  [100, 75, 24],
+  [100, 25, null],
+  [100, null, 25],
+  [null, 40, 30],
+])(
+  'does not infer a discrepancy from rounding or incomplete spending (%s, %s, %s)',
+  async (total, added, ongoing) => {
+    const report = {
+      ...annual,
+      headline: {
+        non_consultancy: {
+          codename: 'non_consultancy',
+          contracts: 3,
+          expenditure_thousands: total,
+          new_expenditure_thousands: added,
+          ongoing_expenditure_thousands: ongoing,
+        },
+      },
+    };
+    const stats = figures(decodeReport(report));
+    if (total == null) expect(stats).toHaveLength(0);
+    else expect(stats[0]?.note).toBe('3 contracts');
+    const output = texts(await show(report)).join(' ');
+    expect(output).not.toMatch(/spending differs|add up to/);
+    if (total == null) expect(output).not.toContain('$70,000');
+  },
+);
 
 test('a published zero that conflicts with the breakdown is not treated as no contracts', async () => {
   const report = {

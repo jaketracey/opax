@@ -302,7 +302,13 @@ describe('the changed row says what changed, once (sweep 2 item 4)', () => {
     jest
       .mocked(useWindowDimensions)
       .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
-  beforeEach(() => textSize(1));
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 9, 7) });
+    textSize(1);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
   function renderRow(state: FollowState, surface: 'today' | 'following') {
     let r!: TestRenderer.ReactTestRenderer;
     act(() => {
@@ -343,6 +349,14 @@ describe('the changed row says what changed, once (sweep 2 item 4)', () => {
       );
     },
   );
+  test('an older change keeps the year in the row and its spoken label', () => {
+    jest.setSystemTime(new Date(2027, 0, 1));
+    const row = renderRow(passed([sentence]), 'following');
+    expect(strings(row.root)).toContain(
+      'Now passed; was before parliament · 1 Oct 2026',
+    );
+    expect(linkRow(row).props.accessibilityLabel).toContain('1 October 2026');
+  });
   test('from AX1 the title holds six lines, as Today’s bill previews', () => {
     textSize(2.35);
     const r = renderRow(passed([sentence]), 'today');

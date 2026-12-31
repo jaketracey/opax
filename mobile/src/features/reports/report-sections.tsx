@@ -20,6 +20,7 @@ import {
   citationLabel,
   dollars,
   contractCountIssue,
+  contractSpendingIssue,
   factPrinted,
   factReadable,
   recommendationIndex,
@@ -411,17 +412,16 @@ export function PublishedFields({
   headline?: boolean;
 }) {
   const printed = asObject(data.as_published);
-  const unsure =
-    headline &&
-    !!data.scale_check &&
-    typeof data.expenditure_thousands === 'number';
+  const unsure = headline && !!data.scale_check;
   return (
     <Group gap={rhythm.block}>
       {Object.entries(data).flatMap(([key, value]) => {
         if (
           value == null ||
           technical.has(key) ||
-          (unsure && key === 'scale_check') ||
+          (unsure &&
+            key === 'scale_check' &&
+            typeof data.expenditure_thousands === 'number') ||
           (key === 'expenditure_as_published' &&
             typeof data.expenditure_thousands === 'number') ||
           key === 'as_published' ||
@@ -471,7 +471,8 @@ export function PublishedFields({
         const money =
           typeof value === 'number' &&
           (headline
-            ? unit === "$'000" &&
+            ? !unsure &&
+              unit === "$'000" &&
               ![
                 'contracts',
                 'new_contracts',
@@ -496,9 +497,16 @@ export function PublishedFields({
             : Array.isArray(cell)
               ? cell.map(String).join('; ')
               : String(cell);
+        const label = headline
+          ? {
+              expenditure_thousands: 'Reported spending',
+              new_expenditure_thousands: 'Spending on new contracts',
+              ongoing_expenditure_thousands: 'Spending on ongoing contracts',
+            }[key]
+          : undefined;
         return [
           <Group key={key} gap={rhythm.line}>
-            <Text variant="secondary">{words(key)}</Text>
+            <Text variant="secondary">{label || words(key)}</Text>
             <Text selectable>{readable}</Text>
             {money ? (
               <Text variant="secondary">{`Printed as ${typeof cell === 'number' ? formatCount(cell) : String(cell)}${unit ? ` in ${unit}` : ''}`}</Text>
@@ -538,6 +546,7 @@ export function AnnualFigures({ report }: { report: OfficialReport }) {
         const isContractTable =
           key === 'consultancy' || key === 'non_consultancy';
         const issue = isContractTable ? contractCountIssue(data) : null;
+        const spending = isContractTable ? contractSpendingIssue(data) : null;
         const unit =
           typeof data.unit === 'string'
             ? data.unit
@@ -549,6 +558,7 @@ export function AnnualFigures({ report }: { report: OfficialReport }) {
             <Heading level={3}>{label}</Heading>
             <PublishedFields data={data} unit={unit} headline />
             {issue ? <Text>{issue.detail}</Text> : null}
+            {spending ? <Text>{spending.detail}</Text> : null}
             {unit && !data.scale_check ? (
               <Text variant="secondary">{`Unit: ${typeof data.unit_basis === 'string' ? data.unit_basis : unit}`}</Text>
             ) : null}

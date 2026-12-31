@@ -176,10 +176,21 @@ test('options reproduce chip keys, removal and inclusive full-year reset', () =>
     kind: 'speech' as const,
   };
   expect(normaliseOptions(o)).toMatchObject({ from: '2000', to: '2026' });
-  expect(normaliseOptions({ ...o, from: '1993', to: '2026' })).toMatchObject({
-    from: '',
-    to: '',
-  });
+  // The same selection stops spanning every year at midnight in Sydney.
+  const now = jest.spyOn(Date, 'now');
+  try {
+    const range = { ...o, from: '1993', to: '2026' };
+    now.mockReturnValue(Date.parse('2026-12-31T12:59:59Z'));
+    expect(normaliseOptions(range)).toMatchObject({ from: '', to: '' });
+    now.mockReturnValue(Date.parse('2026-12-31T13:00:00Z'));
+    expect(normaliseOptions(range)).toMatchObject({ from: '1993', to: '2026' });
+    expect(normaliseOptions({ ...range, to: '2027' })).toMatchObject({
+      from: '',
+      to: '',
+    });
+  } finally {
+    now.mockRestore();
+  }
   expect(chips(o).map((c) => c.key)).toEqual([
     'Person',
     'Party',

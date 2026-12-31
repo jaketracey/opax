@@ -344,7 +344,7 @@ describe('the lines’ words', () => {
     );
   });
   test('a saved copy says Saved in the line itself', () => {
-    const savedAt = Date.parse('2026-10-03T01:00:00Z');
+    const savedAt = new Date(2026, 9, 3, 12).getTime();
     const details = billsSources({ ...recentBills, stale: true, savedAt });
     expect(details).toMatchObject({ savedAt, state: 'saved' });
     const { root } = render(<SourceLine {...details} testID="line" />);
@@ -355,9 +355,9 @@ describe('the lines’ words', () => {
   test('each register page once, and the oldest date for a combined line', () => {
     const originals = declarationsSources(recentDeclarations).originals!;
     expect(new Set(originals.map((o) => o.label)).size).toBe(originals.length);
-    expect(oldestDate(['2026-10-05', null, '2026-10-01T03:00:00Z'])).toBe(
-      '2026-10-01',
-    );
+    expect(
+      oldestDate(['2026-10-05', null, new Date(2026, 9, 1, 12).toISOString()]),
+    ).toBe('2026-10-01');
   });
 });
 
@@ -547,6 +547,7 @@ describe('Just declared', () => {
   test.each([1, 3.571])(
     'every grouped row keeps the larger bottom inset when its meta wraps at font scale %s',
     (fontScale) => {
+      const year = new Date().getFullYear();
       jest
         .mocked(useWindowDimensions)
         .mockReturnValue({ ...standard, fontScale });
@@ -559,7 +560,7 @@ describe('Just declared', () => {
                 item={{
                   ...entry,
                   category: 'Sponsored travel or hospitality',
-                  date: '2026-10-09',
+                  date: `${year}-10-09`,
                   kind: 'addition',
                 }}
                 index={index}

@@ -424,6 +424,10 @@ export function decodeReport(value: unknown) {
       const row = object(item);
       nonempty(row.codename);
       for (const [field, value] of Object.entries(row)) {
+        if (field === 'as_published') {
+          dict(text)(value);
+          continue;
+        }
         if (
           [
             'source_item_id',

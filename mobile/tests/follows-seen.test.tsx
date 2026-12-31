@@ -193,6 +193,7 @@ test('blur after visibility marks even when a native stack keeps the screen moun
   expect(seen).toHaveBeenCalledTimes(1);
 });
 test('the page group carries the last-look header, own record date, Saved reading and marks only after visibility', async () => {
+  jest.setSystemTime(new Date(2026, 9, 7));
   await follow(f);
   await markSeen(followKey(f), {}, []);
   const ref = createRef<View>();
