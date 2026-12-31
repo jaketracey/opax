@@ -1,4 +1,6 @@
 import { decodeEntities } from '../../api/passage-text';
+import { formatDate } from '../../design/format';
+import { isRelease, releasePublisher } from './release';
 import type { DocumentRecord } from './model';
 import { committeeReference } from './committee';
 // Ports of portal/public/app.js splitName, fmtDate, titleSubject, bibtexFor,
@@ -80,11 +82,17 @@ export interface CitationSource {
   date?: string;
   sourceUrl?: string | null;
   url?: string | null;
+  publication?: { type: string; publisher?: string; description: string };
 }
 export interface CitationContext {
   origin: string;
   corpusVersion: string;
   accessed: string;
+}
+function attribution(context: CitationContext) {
+  return context.corpusVersion && context.corpusVersion !== 'unversioned'
+    ? `OPAX corpus v${context.corpusVersion}`
+    : 'OPAX';
 }
 export function bibtexFor(s: CitationSource, context: CitationContext) {
   const { family, given } = splitName(s.speaker ?? null),
@@ -95,7 +103,7 @@ export function bibtexFor(s: CitationSource, context: CitationContext) {
     `  title = {${decodeEntities(s.title || s.slug).replace(/[{}]/g, '')}}`,
     year ? `  year = {${year}}` : null,
     month ? `  month = {${month}}` : null,
-    `  howpublished = {Public record, via OPAX corpus v${context.corpusVersion}}`,
+    `  howpublished = {${s.publication?.description ?? 'Public record'}, via ${attribution(context)}}`,
     `  url = {${context.origin}/doc/${s.slug}}`,
     `  urldate = {${context.accessed}}`,
     (s.sourceUrl ?? s.url)
@@ -109,20 +117,92 @@ export function risFor(s: CitationSource, context: CitationContext) {
     lines = ['TY  - GOVDOC'];
   if (s.speaker) lines.push(`AU  - ${family}, ${given}`);
   lines.push(`TI  - ${decodeEntities(s.title || s.slug)}`);
-  if (s.date)
-    lines.push(
-      `PY  - ${s.date.slice(0, 4)}`,
-      `DA  - ${s.date.slice(0, 10).replace(/-/g, '/')}`,
-    );
+  if (s.publication) {
+    lines.push(`M3  - ${s.publication.type}`);
+    if (s.publication.publisher) lines.push(`PB  - ${s.publication.publisher}`);
+  }
+  if (s.date) {
+    lines.push(`PY  - ${s.date.slice(0, 4)}`);
+    if (s.date.length >= 10)
+      lines.push(`DA  - ${s.date.slice(0, 10).replace(/-/g, '/')}`);
+  }
   lines.push(`UR  - ${context.origin}/doc/${s.slug}`);
   const official = s.sourceUrl ?? s.url;
   lines.push(
-    `N1  - Via OPAX corpus v${context.corpusVersion}${official ? `; official record: ${official}` : ''}`,
+    `N1  - Via ${attribution(context)}${official ? `; official record: ${official}` : ''}`,
     'ER  - ',
   );
   return lines.join('\n');
 }
+// Ask can request every format for a mixed list of sources, including AGLC.
+// Keep the publication date even for statements with identical headlines.
+function releaseCitations(doc: DocumentRecord, context: CitationContext) {
+  const raw =
+    typeof doc.metadata.date === 'string' ? doc.metadata.date.trim() : '';
+  const iso = /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(raw) ? raw.slice(0, 10) : '';
+  const date = iso && formatDate(iso) ? iso : '';
+  const year = date.slice(0, 4) || (/^\d{4}$/.test(raw) ? raw : '');
+  const day = date ? formatDate(date, 'short') : year;
+  const apaDate = date
+    ? formatDate(date).replace(/^(\d+) (\w+) (\d+)$/, '$3, $2 $1')
+    : year || 'n.d.';
+  const headline =
+    typeof doc.metadata.headline === 'string'
+      ? doc.metadata.headline.trim()
+      : '';
+  const subject =
+    headline ||
+    titleSubject({ title: doc.title, date, speaker: doc.speaker }) ||
+    doc.title ||
+    doc.slug;
+  const clean = (value: string) =>
+    decodeEntities(value)
+      .replace(/[\r\n{}]+/g, ' ')
+      .trim();
+  const title = clean(subject);
+  const type = clean(doc.labels.release_type || 'Government release');
+  const publisher = releasePublisher(doc.url);
+  const original = doc.url?.startsWith('https://') ? doc.url : null;
+  const archive = `${context.origin}/doc/${doc.slug}`;
+  const link = original || archive;
+  const full = [type, publisher, day].filter(Boolean).join(', ');
+  const src = {
+    slug: doc.slug,
+    title: subject.replace(/[\r\n]+/g, ' '),
+    date: date || year,
+    sourceUrl: original,
+    publication: { type, publisher, description: full },
+  };
+  return [
+    {
+      id: 'aglc',
+      label: 'AGLC-style',
+      extension: 'txt',
+      text: `‘${title}’ (${full}) <${link}>.`,
+    },
+    {
+      id: 'apa',
+      label: 'APA 7',
+      extension: 'txt',
+      text: `${title} [${type}]. (${apaDate}). ${publisher ? publisher + '. ' : ''}${link}`,
+    },
+    {
+      id: 'bibtex',
+      label: 'BibTeX',
+      extension: 'bib',
+      text: bibtexFor(src, context),
+    },
+    {
+      id: 'ris',
+      label: 'RIS',
+      extension: 'ris',
+      text: risFor(src, context),
+    },
+  ];
+}
 export function citationsFor(doc: DocumentRecord, context: CitationContext) {
+  if (isRelease(doc.slug, doc.labels.kind))
+    return releaseCitations(doc, context);
   const d = typeof doc.metadata.date === 'string' ? doc.metadata.date : '',
     year = d.slice(0, 4),
     { family, given } = splitName(doc.speaker);

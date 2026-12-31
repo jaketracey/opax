@@ -5,6 +5,7 @@ import {
   recordTitleStage,
 } from '../../design/format';
 import { canonicalUrl } from '../../navigation/external';
+import { isRelease } from '../records/release';
 import { titleSubject } from '../records/citations';
 import { parliaments, sourceGroups, type Source } from './model';
 
@@ -38,6 +39,7 @@ export function personName(raw: string | null | undefined): string {
     .join(' ');
 }
 export function sourceKind(s: Source): string {
+  if (isRelease(s.slug, s.kind)) return 'Government release';
   const path = s.href || '';
   if (path.startsWith('/bill/') || s.slug.startsWith('bill-')) return 'Bill';
   if (path.startsWith('/subject/person/')) return 'Person';

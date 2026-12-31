@@ -22,7 +22,10 @@ export function sourceDocument(s: Source): DocumentRecord {
     title: s.title,
     speaker: s.speaker ? personName(s.speaker) : null,
     url: s.url ?? null,
-    labels: { ...(s.state ? { state: s.state } : {}) },
+    labels: {
+      ...(s.kind === 'press_release' ? { kind: s.kind } : {}),
+      ...(s.state ? { state: s.state } : {}),
+    },
     topics: [],
     metadata: s.date ? { date: s.date } : {},
     summary: null,
@@ -44,15 +47,7 @@ export function citeText(
     corpusVersion: version ?? '',
     accessed,
   });
-  const text = entries.find((entry) => entry.id === style)?.text ?? '';
-  if (version) return text;
-  return text
-    .replace(/Public record, via OPAX corpus v\}/, 'Public record}')
-    .replace(
-      /^N1 {2}- Via OPAX corpus v; official record: /m,
-      'N1  - Official record: ',
-    )
-    .replace(/^N1 {2}- Via OPAX corpus v\n/m, '');
+  return entries.find((entry) => entry.id === style)?.text ?? '';
 }
 let version: Promise<string | null> | null = null;
 /** The corpus version, or null after two seconds or a failure. */

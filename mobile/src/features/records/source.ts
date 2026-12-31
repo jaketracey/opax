@@ -3,6 +3,7 @@
 // one, and the notes on the text, in plain words.
 import type { SourceCitation, SourceOriginal } from '../../design/primitives';
 import { formatDate } from '../../design/format';
+import { releasePublisher } from './release';
 import { committeeReference } from './committee';
 import { recordDate, recordKind, type DocumentRecord } from './model';
 
@@ -102,7 +103,9 @@ export function recordSource(doc: DocumentRecord): RecordSource {
       original: 'Original bill document',
       notes,
     };
-  const named = publisher(where);
+  const named =
+    (recordKind(doc) === 'press_release' && releasePublisher(doc.url)) ||
+    publisher(where);
   if (where === 'legislation.gov.au')
     return {
       citation: { label: named! },
