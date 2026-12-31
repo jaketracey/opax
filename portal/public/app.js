@@ -4487,7 +4487,11 @@ let recentInterestsPromise = null;
 function loadRecentInterests() {
   recentInterestsPromise ??= fetch("/interests/recent.json")
     .then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((d) => { if (!d) recentInterestsPromise = null; return d; });
+    .then((d) => {
+      if (Array.isArray(d?.items)) return d;
+      recentInterestsPromise = null;
+      return null;
+    });
   return recentInterestsPromise;
 }
 
@@ -4569,12 +4573,14 @@ function declaredLedgerHTML(items, partyByName) {
     </section>`).join("")}</div>`;
 }
 
-function declaredPage(items, partyByName, { category = "", party = "", person = "", q = "", page = 1 } = {}) {
+function declaredPage(items, partyByName, { category = "", party = "", person = "", pid = null, q = "", page = 1 } = {}) {
   const normalise = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const terms = normalise(q).trim().split(/\s+/).filter(Boolean);
   const matches = items.filter((item) => {
     const itemParty = partyByName.get(String(item.name || "").toLowerCase()) || "";
-    if (category && item.bucket !== category || party && itemParty !== party || person && normalise(item.name) !== normalise(person)) return false;
+    if (category && item.bucket !== category || party && itemParty !== party) return false;
+    // Keep old name-only links usable. A supplied register key must never fall back to a shared name.
+    if (pid !== null ? item.person_id !== pid : person && normalise(item.name) !== normalise(person)) return false;
     const text = normalise([item.name, item.description, itemParty, item.kind, item.date,
       DECLARED_BUCKET_LABELS[item.bucket] || item.bucket, item.jurisdiction, item.chamber,
       ...(item.ties || []).map((tie) => tie.organisation)].join(" "));
@@ -4608,21 +4614,25 @@ async function renderDeclaredPage(params, manageFocus) {
       { label: "Federal registers of interests", href: "https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results/Registers_of_Interests" },
       { label: "Queensland register of interests", href: "https://www.parliament.qld.gov.au/Members/Current-Members/Register-of-Interests" },
     ],
-    notes: ["Search and filters cover the dated changes in this snapshot. Each entry carries the date recorded in the register."],
+    notes: ["Search and filters cover the dated changes in this snapshot. Each entry carries the date recorded in the register.",
+      scope === "Federal entries only" ? "Queensland entries are available in the register snapshot, outside this list of federal changes." : ""],
   }) : "";
   // No file is an error, not an empty ledger.
   if (!data) {
+    $("declared-pagination").innerHTML = "";
+    $("declared-summary").hidden = true;
     root.innerHTML = `<p class="status" role="alert">The register ledger could not be loaded. <a href="${esc(location.pathname + location.search)}">Try again</a></p>`;
     return;
   }
   if (!items.length) {
-    root.innerHTML = `<p class="status">No dated alterations in the registers yet.</p>`;
+    root.innerHTML = `<p class="status">This snapshot contains no dated changes.</p>`;
     return;
   }
   const partyByName = partyMapForRoster(roster);
   const bucket = params.get("category") || "";
   const party = params.get("party") || "";
-  const person = params.get("person") || "";
+  const pid = params.get("pid");
+  const person = pid === null ? params.get("person") || "" : items.find(item => item.person_id === pid)?.name || "";
   const query = params.get("q") || "";
   const searchInput = $("declared-query");
   searchInput.value = query;
@@ -4636,10 +4646,12 @@ async function renderDeclaredPage(params, manageFocus) {
   bucketSelect.value = buckets.includes(bucket) ? bucket : "";
   partySelect.value = parties.includes(party) ? party : "";
   const result = declaredPage(items, partyByName, {
-    category: bucketSelect.value, party: partySelect.value, person, q: query, page: params.get("page") || 1,
+    category: bucketSelect.value, party: partySelect.value, person, pid, q: query, page: params.get("page") || 1,
   });
-  $("declared-summary").hidden = !person;
-  $("declared-summary").innerHTML = person ? `For <a ${entityHrefAttr(subjectHash("person", person))}>${esc(person)}</a> · <a href="/declared">View everyone</a>` : "";
+  const scoped = pid !== null || !!person;
+  $("declared-summary").hidden = !scoped;
+  $("declared-summary").innerHTML = scoped
+    ? `${person ? `For <a ${entityHrefAttr(subjectHash("person", person))}>${esc(person)}</a> · ` : ""}<a href="/declared">View everyone</a>` : "";
   const pageHref = (page) => {
     const next = new URLSearchParams(params);
     if (page > 1) next.set("page", String(page)); else next.delete("page");
@@ -4651,19 +4663,25 @@ async function renderDeclaredPage(params, manageFocus) {
     ${result.page < result.pages ? `<a class="ui-button" href="${esc(pageHref(result.page + 1))}">Next</a>` : `<button type="button" class="ui-button" disabled>Next</button>`}
   </nav>`;
   $("declared-pagination").innerHTML = result.items.length ? pager("Declarations pages") : "";
-  root.innerHTML = result.items.length ? declaredLedgerHTML(result.items, partyByName) + pager("Declarations pages, bottom") : `<p class="status" role="status">No alterations match these filters.</p>`;
+  const empty = scoped && !bucketSelect.value && !partySelect.value && !query.trim()
+    ? "This snapshot lists no recent changes for this register. Check the original register for other entries."
+    : "No changes in this snapshot match these filters.";
+  root.innerHTML = result.items.length ? declaredLedgerHTML(result.items, partyByName) + pager("Declarations pages, bottom") : `<p class="status" role="status">${empty}</p>`;
   const navigate = () => {
     const next = new URLSearchParams();
     if (bucketSelect.value) next.set("category", bucketSelect.value);
     if (partySelect.value) next.set("party", partySelect.value);
     if (person) next.set("person", person);
+    if (pid !== null) next.set("pid", pid);
     if (searchInput.value.trim()) next.set("q", searchInput.value.trim());
     goRoute(`/declared${next.size ? `?${next}` : ""}`);
   };
   bucketSelect.onchange = navigate;
   partySelect.onchange = navigate;
   $("declared-filters").onsubmit = (event) => { event.preventDefault(); navigate(); };
-  searchInput.onsearch = () => { if (!searchInput.value) navigate(); };
+  // Chrome can deliver the search event after Back has restored an empty
+  // query. Only clear an active search, or this would reset the page too.
+  searchInput.onsearch = () => { if (query && !searchInput.value) navigate(); };
   if (manageFocus) $("panel-declared").querySelector("h1")?.focus?.({ preventScroll: true });
 }
 
@@ -4737,6 +4755,17 @@ async function renderPersonFirstSpeech(name, sections, roster) {
     ${sourceLineHTML({ updated: String(rows[0].published || "").slice(0, 10), dateLabel: "Published", source: "AuSenate YouTube channel",
       originals: [{ label: "AuSenate: The Senate Public Information Office", href: "https://www.youtube.com/@AuSenate" }] })}`;
   cards.wireVideoCards(document);
+}
+
+// Profiles count every addition and deletion. The separate ledger keeps a
+// limited selection of dated changes, with repeated copies removed.
+function recentInterestLinkHTML(data, id, recent) {
+  if (!recent) return 'Recent changes could not be loaded. <button type="button" class="ui-button" data-ui-size="compact">Try again</button>';
+  const count = recent.items.filter(item => item.person_id === id).length;
+  const snapshot = recent.meta?.generated ? `the ${esc(fmtDate(recent.meta.generated))} snapshot` : "this snapshot";
+  if (!count) return `The recent changes list for ${snapshot} has no entries for this member.`;
+  const query = new URLSearchParams({person: data.name, pid: id});
+  return `<a href="/declared?${esc(query.toString())}">View ${count} recent change${count === 1 ? "" : "s"}</a> in ${snapshot}.`;
 }
 
 async function renderPersonInterests(name, personId, sections, onRecord = () => {}) {
@@ -4863,18 +4892,21 @@ async function renderPersonInterests(name, personId, sections, onRecord = () => 
   const registerConfig = registerTables.interestTableConfig(registerRows);
   const registerHTML = registerTables.registerTableHTML(registerConfig);
   // "28 entries" above 14 rows: the file keeps up to six entries per category (register-tables.js).
-  const shownNote = registerTables.interestShownNote(data, registerRows.length, base);
-  const added = Number(data.alterations?.added) || 0;
-  const deleted = Number(data.alterations?.deleted) || 0;
+  const shownNote = registerTables.interestShownNote(data, registerRows.length, base)
+    || (base ? `<a href="${esc(base)}" rel="noopener" target="_blank">Open the full register entry ↗︎</a>` : "");
+  const {added, deleted} = data.alterations || {};
   const since = data.statement_date ? `since the statement of ${esc(fmtDate(data.statement_date))}` : "since the statement";
-  const alterations = added || deleted
-    ? `<a href="${esc(`/declared?person=${encodeURIComponent(data.name || name)}`)}">+${num(added)} addition${added === 1 ? "" : "s"}, -${num(deleted)} deletion${deleted === 1 ? "" : "s"} ${since}</a>`
-    : `no alterations notified ${since}`;
+  const counted = [added, deleted].every(n => Number.isInteger(n) && n >= 0);
+  const hasChanges = counted && (added > 0 || deleted > 0);
+  const alterations = hasChanges
+    ? `+${num(added)} addition${added === 1 ? "" : "s"}, -${num(deleted)} deletion${deleted === 1 ? "" : "s"} ${since}`
+    : data.jurisdiction === "qld" ? "This Queensland register snapshot does not include a change history."
+    : counted ? "No changes shown in this snapshot." : "Change counts unavailable.";
   slot.innerHTML = `
     ${tiesHTML}
     <h2 id="person-register" class="subject-section-title" data-rail-figure="${num(data.total)}">Declared interests</h2>
-    <p class="person-register-updates"><a href="${esc(`/declared?person=${encodeURIComponent(data.name || name)}`)}">Just declared</a></p>
     <p class="interests-summary"><b>${num(data.total)}</b> ${data.total === 1 ? "entry" : "entries"} across ${num(buckets.length)} ${buckets.length === 1 ? "category" : "categories"} · ${alterations}</p>
+    ${hasChanges ? '<p class="person-register-updates" role="status"></p>' : ""}
     ${shownNote ? `<p class="interests-shown">${shownNote}</p>` : ""}
     ${registerHTML}
 
@@ -4891,6 +4923,18 @@ async function renderPersonInterests(name, personId, sections, onRecord = () => 
       ],
     })}`;
   registerTables.hydrateRegisterTables(slot);
+  // The member's table and original stay usable if the recent list fails.
+  if (hasChanges) {
+    const updates = slot.querySelector(".person-register-updates");
+    const showRecent = async () => {
+      updates.textContent = "Checking recent changes…";
+      const recent = await loadRecentInterests();
+      if (currentSubjectKey !== key || !updates.isConnected) return;
+      updates.innerHTML = recentInterestLinkHTML(data, String(id), recent);
+      updates.querySelector("button")?.addEventListener("click", showRecent);
+    };
+    showRecent();
+  }
 }
 
 let interestsTiesPromise = null;
@@ -13856,6 +13900,16 @@ async function loadSearchBriefs(results, mySeq) {
   if (searchReadMode === "briefs") renderResults(results);
 }
 
+// Register snippets end with structured holder and action fields. Leave the
+// declaration intact, including punctuation and an older feed without fields.
+function registerPassage(row) {
+  const cells = /^(.*)\.\s*(unspecified|self|spouse|children)?\.\s*(statement|addition|deletion|amendment)\.\s*$/s.exec(row.snippet);
+  if (!cells) return row.snippet;
+  const holder = { self: "Member", spouse: "Spouse or partner", children: "Dependent children" }[cells[2]];
+  const change = { addition: "Added", deletion: "Removed", amendment: "Amended" }[cells[3]];
+  return [holder, row.source !== "Register alteration" && change, cells[1]].filter(Boolean).join(" · ");
+}
+
 function reportSourceLink(row, href) {
   // The catalogue may cite a listing, a document or a particular page.
   // Use the supplied destination verbatim, including any page fragment.
@@ -13876,7 +13930,8 @@ function renderResults(results) {
     ...results.map((r, index) => {
       const li = document.createElement("li");
       if (Object.hasOwn(r, "href")) {
-        const source = r.kind === "report" ? publisherUrl(r) : "";
+        const source = r.kind === "report" || r.kind === "interest" ? publisherUrl(r) : "";
+        const passage = r.kind === "interest" ? registerPassage(r) : cleanPassage(r.snippet);
         // Some report entries use the title as their entire snippet. Highlight
         // the match once in the heading and leave real extracts in place.
         const titleOnly = source && r.snippet === r.title;
@@ -13889,9 +13944,9 @@ function renderResults(results) {
           <h3 class="ui-row-title search-result-heading">${r.href ? `<a class="result-title" href="${esc(searchResultHref(r))}">${title}</a>` : `<span class="result-title">${title}</span>`}</h3>
           ${r.kind === "speech" ? `<div class="result-byline">${speechIdentityHTML(r)}</div>` : ""}
           ${r.machine ? machineLabelHTML({ className: "search-result-machine", note: "The summary sentences in this row were written by a model from the bill's explanatory material. They are not the record: open the bill for its own documents." }) : ""}
-          ${titleOnly ? "" : `<p id="search-passage-${index}" class="search-result-text snippet" data-full="catalog">${highlightHTML(cleanPassage(r.snippet), lastSearch.query)}</p>
+          ${titleOnly ? "" : `<p id="search-passage-${index}" class="search-result-text snippet" data-full="catalog">${highlightHTML(passage, lastSearch.query)}</p>
           <button type="button" class="search-passage-more" hidden aria-controls="search-passage-${index}" aria-expanded="false">Read more</button>`}${excerptNoticeHTML(r)}
-          ${source ? reportSourceLink(r, source) : ""}`;
+          ${source && source !== r.href ? reportSourceLink(r, source) : ""}`;
         return li;
       }
       const brief = lastSearch.briefs[r.resource];

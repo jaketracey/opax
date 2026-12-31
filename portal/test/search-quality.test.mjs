@@ -94,7 +94,7 @@ test('the turns of one hearing collapse into its best-ranked card, with a count'
 
 // The page's own functions, run on fixture rows.
 const source = ts.createSourceFile('app.js', appText, ts.ScriptTarget.Latest, true);
-const wanted = ['renderResults', 'publisherUrl', 'reportSourceLink', 'safeUrl', 'refreshSearchPassageFolds', 'highlightHTML', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
+const wanted = ['renderResults', 'publisherUrl', 'registerPassage', 'reportSourceLink', 'safeUrl', 'refreshSearchPassageFolds', 'highlightHTML', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
 const labelBlock = (text) => text.slice(text.indexOf('// speaker-label:begin'), text.indexOf('// speaker-label:end'));
 const declarations = labelBlock(appText) + '\n' + source.statements.filter((n) => ts.isFunctionDeclaration(n) && wanted.includes(n.name?.text)).map((n) => n.getText(source)).join('\n');
 function page(rows, overrides = {}) {
@@ -308,4 +308,20 @@ test('report results link to the cited page, keep evidence and avoid repeating a
   assert.equal(source.target, '_blank');
   assert.ok(source.relList.contains('noopener'));
   for (const row of [self, invalid]) assert.equal(row.querySelector('.ui-source-link'), null);
+});
+
+test('register results separate the profile from the cited page and label whose interest changed', () => {
+  const row = { kind: 'interest', title: 'Example — addition', href: '/declared?person=Example&pid=123',
+    url: 'https://register.example/statement/48#page=14', snippet: 'New interest. spouse. addition.' };
+  const { document } = page([row, { ...row, href: row.url, snippet: 'Other interest. . statement.' },
+    { ...row, url: 'javascript:alert(1)', snippet: 'Third interest. children. deletion.' }]);
+  const [first, second, third] = document.querySelectorAll('li');
+  assert.equal(first.querySelector('.result-title').getAttribute('href'), row.href);
+  assert.equal(first.querySelector('.ui-source-link')?.href, row.url);
+  assert.match(first.querySelector('.ui-source-link').textContent, /page 14/);
+  assert.match(first.querySelector('.snippet').textContent, /Spouse or partner/);
+  assert.equal(second.querySelector('.ui-source-link'), null);
+  assert.equal(second.querySelector('.snippet').textContent, 'Other interest');
+  assert.equal(third.querySelector('.ui-source-link'), null);
+  assert.match(third.querySelector('.snippet').textContent, /Dependent children/);
 });

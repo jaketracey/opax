@@ -1,5 +1,5 @@
 /** IPEA expenses grouped by reporting quarter, rather than the transaction date. */
-import { personUrl } from '../../public/party-page.js'
+import { expenseProfilePath } from '../expense-profile'
 import { yearCoverage } from '../../public/expense-coverage.js'
 import { aud, clip, fold, readableDate, readableRange, siteUrl } from './record-common'
 import { readToolAsset, readToolMedia, type ToolArgs, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
@@ -223,7 +223,12 @@ export const tool: ToolDefinition = {
       available_since: quarterBounds(expenses.meta.from)?.since ?? null, available_until: quarterBounds(expenses.meta.to)?.until ?? null,
       requested_since: requested.since, requested_until: requested.until, matched: false }
     const notes = ['IPEA expenditure is grouped by the reporting quarter, not the date of travel or a personal reimbursement. Totals include negative adjustments and repayments and are rounded to whole Australian dollars. Salary is separate.']
-    const href = person ? siteUrl(env, `${personUrl(person.name)}#person-expenses`) : 'https://data.gov.au/data/organization/ipea'
+    const roster = person && await readToolAsset(env, '/parliamentarians.json').catch(() => {
+      env.signal?.throwIfAborted()
+      return null
+    })
+    const profile = expenseProfilePath(candidates[0], roster)
+    const href = person ? siteUrl(env, profile ? `${profile}#person-expenses` : '/expenses.json') : 'https://data.gov.au/data/organization/ipea'
     const unavailable = (text: string) => ({ rows: [], coverage, citations: [{ kind: 'record' as const, url: href, text }], notes })
     if (!person) return unavailable(candidates.length > 1 ? `The name "${clip(args.person, 60)}" matches several IPEA expense records. Please give the full name.` : `OPAX has no IPEA expense record for "${clip(args.person, 60)}".`)
     const amounts = requested.financial ? person.by_financial_year : person.by_year

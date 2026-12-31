@@ -48,13 +48,19 @@ test('rebuilt Queensland interest records retain exact speaker profiles and othe
     const person = interestPerson(register, file.slice(0, -5), roster.people, index._by_name);
     const profileName = person?.name || (speakerNames.has(register.name) ? register.name : null);
     const canonical = profileName ? personUrl(profileName) : '/subject/person';
-    const expected = canonical === '/subject/person' ? register.source_url : canonical;
+    const originals = Object.values(register.buckets).flatMap(b => b.items).map(item => ({
+      description: item.description,
+      url: (item.url || register.source_url) + (item.page ? '#page=' + item.page : ''),
+    }));
     const data = await searchCatalog(new URL('https://opax.test/api/search-all?' + new URLSearchParams({
       q: register.name, kind: 'interest', state: 'qld', per: '100',
     })), assets);
     const rows = data.results.filter(r => r.source === 'Register of interests'
-      && r.title.startsWith(register.name + ' — ') && r.url === register.source_url);
+      && r.title.startsWith(register.name + ' — '));
     assert.ok(rows.length, file);
-    assert.ok(rows.every(r => r.href === expected), file);
+    for (const row of rows) {
+      assert.ok(originals.some(o => o.url === row.url && row.snippet.startsWith(o.description)), file);
+      assert.equal(row.href, canonical === '/subject/person' ? row.url : canonical, file);
+    }
   }
 });

@@ -6,12 +6,16 @@ import {build} from 'esbuild';
 const bundle = await build({stdin:{contents:"export * from './src/tools/index'; export {constrainStep, guardToolPeriod} from './src/ask-constraints'; export {expenseGroup} from './src/tools/member-expenses';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,platform:'browser',format:'esm',write:false});
 const api = await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const published = JSON.parse(await readFile(new URL('../public/expenses.json',import.meta.url),'utf8'));
+const roster = JSON.parse(await readFile(new URL('../public/parliamentarians.json',import.meta.url),'utf8'));
 const fixture = {
   meta:{from:'2024Q01',to:'2025Q04',quarters:8,reporting_periods:['2024Q01','2024Q02','2024Q03','2024Q04','2025Q01','2025Q02','2025Q03','2025Q04']},
   names:{'jane example':'P1','jane a example':'P1','john sample':'P2','john other sample':'P3'},
   people:{P1:{name:'Jane Example',total:999999,by_year:[[2024,401],[2025,681]],by_financial_year:[['2024-25',581]]},P2:{name:'John Sample'},P3:{name:'John Other Sample'}},
 };
-const env = data => ({origin:'https://opax.test',asset:async path => {assert.equal(path,'/expenses.json');return structuredClone(data);}});
+const env = data => ({origin:'https://opax.test',asset:async path => {
+  if(path==='/parliamentarians.json')return roster;
+  assert.equal(path,'/expenses.json');return structuredClone(data);
+}});
 const call = (args,data=fixture) => api.callTool(env(data),'member_expenses',args);
 
 test('member_expenses returns a real calendar-year figure with its period, rather than the career total',async()=>{
@@ -24,6 +28,32 @@ test('member_expenses returns a real calendar-year figure with its period, rathe
   assert.equal(result.coverage.since,'2018-01-01');
   assert.equal(result.coverage.until,'2018-12-31');
   assert.equal(result.coverage.matched,true);
+});
+
+test('federal expenses cannot cite a Victorian namesake or an empty directory anchor',async()=>{
+  const senator=await call({person:'Steve Martin',year:2019},published);
+  assert.equal(senator.rows[0].person_id,'10905');
+  assert.equal(senator.rows[0].amount_aud,129837);
+  assert.equal(senator.citations[0].url,'https://opax.test/expenses.json');
+  const former=await call({person:'Sam Dastyari',year:2017},published);
+  assert.equal(former.citations[0].url,'https://opax.test/expenses.json');
+  const verified=await call({person:'Chris Gatenby',year:2026},published);
+  assert.equal(verified.rows[0].person_id,'11064');
+  assert.equal(verified.citations[0].url,'https://opax.test/subject/person/gatenby#person-expenses');
+});
+
+test('a missing or ambiguous roster preserves the year amount with the aggregate as its source',async()=>{
+  const member={pid:'10001',name:'Tony Abbott',states:['federal']};
+  for(const people of [null,[{...member,states:['vic']}],[{...member,pid:'10002'}],[member,{...member,name:'Other Name'}]]){
+    const source={origin:'https://opax.test',asset:async path=>{
+      if(path==='/expenses.json')return published;
+      if(!people)throw new Error('roster unavailable');
+      return {people};
+    }};
+    const result=await api.callTool(source,'member_expenses',{person:'Tony Abbott',year:2018});
+    assert.equal(result.rows[0].amount_aud,682300);
+    assert.equal(result.citations[0].url,'https://opax.test/expenses.json');
+  }
 });
 
 test('financial years use their own exported sum, including July and January reporting quarters',async()=>{
@@ -159,7 +189,7 @@ test('itemised travel leads with what is held, then subtotals, then each publish
   assert.deepEqual(row.reporting_quarters,['2026Q01','2026Q02']);
   assert.deepEqual(row.groups.map(g=>[g.group,g.lines,g.amount_aud]),[['fares',2,0],['allowance',1,644],['car',1,88.5],['overseas',1,4000],['family',1,310],['staff',1,1500.25]]);
   assert.equal(result.citations[0].text,"Jane Example's IPEA-reported travel lines, January to June 2026 (two quarters published): 7 lines totalling $6,542.75, a partial subtotal of calendar year 2026.");
-  assert.match(result.citations[0].url,/#person-expenses$/);
+  assert.equal(result.citations[0].url,'https://opax.test/expenses.json');
   assert.equal(result.citations[2].text,'Jane Example, travel allowance, January to June 2026 (two quarters published): 1 lines, $644.00, 2 nights.');
   const lines=result.citations.slice(1+row.groups.length);
   assert.equal(lines.length,7);
