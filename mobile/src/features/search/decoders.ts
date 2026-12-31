@@ -1,3 +1,4 @@
+import { directRegister } from '../../api/interest-source';
 import {
   array,
   boolean,
@@ -60,7 +61,12 @@ const recordShape = shape({
   word_count: wordCount,
 });
 export function decodeRecord(value: unknown) {
-  const row = recordShape(value);
+  const raw = object(value);
+  const register = directRegister(raw);
+  // Keep the general href decoder OPAX-only. A verified register link is
+  // still checked by the normal source URL and record decoders.
+  const row = recordShape(register ? { ...raw, href: undefined } : raw);
+  if (register) return { ...row, href: register };
   if (row.kind !== 'report') return row;
   const report = reportSearchFields(value);
   const slug = reportSlug(row.slug);

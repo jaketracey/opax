@@ -1,3 +1,4 @@
+import { Text as NativeText } from 'react-native';
 import { act } from 'react';
 import { SegmentedPicker } from '../src/design/controls';
 import { RouteOptions } from '../src/navigation/preview';
@@ -193,5 +194,50 @@ test('recent votes with no bill examples keep the division count without suggest
     'No recent bill votes listed',
   );
   expect(view.root.findByType(ContentUnavailable).props.action).toBeUndefined();
+  await act(async () => view.unmount());
+});
+
+test('register list distinguishes the preview and keeps a page link outside the grouped description', async () => {
+  const member = loaded('ready');
+  const url = 'https://www.aph.gov.au/register.pdf';
+  Object.assign(member.profile.blocks.interests, {
+    sources: [{ label: 'Register of interests', url }],
+    data: {
+      total: 14,
+      source_url: url,
+      ocr_rows: 0,
+      buckets: {
+        gifts: {
+          count: 14,
+          items: [
+            {
+              description: 'Example',
+              holder: 'spouse',
+              kind: 'statement',
+              page: 4,
+            },
+          ],
+        },
+      },
+    },
+  });
+  jest.mocked(loadProfile).mockReset().mockResolvedValue(member);
+  let view!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    view = TestRenderer.create(<PersonInterests />);
+  });
+  const content = view.root
+    .findAllByType(NativeText)
+    .map((n) => [n.props.children].flat().join(''))
+    .join(' ');
+  expect(content).toContain('Showing 1 of 14 entries.');
+  expect(content).toContain('1 of 14');
+  const button = view.root.find(
+    (n) =>
+      n.props.testID === 'register-source-gifts-0' &&
+      typeof n.props.onPress === 'function',
+  );
+  expect(button.props.accessibilityLabel).toContain('page 4');
+  expect(button.props.accessibilityRole).toBe('link');
   await act(async () => view.unmount());
 });
