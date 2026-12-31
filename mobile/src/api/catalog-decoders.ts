@@ -1,3 +1,4 @@
+import { partyReturnReceipts, typedReceipts } from '../features/money/data';
 import { decodeAssociatedTag, decodeAssociatedWith } from './associated';
 import { decodeBoundary, type Boundary } from './electorate-geometry';
 import { ApiError } from './errors';
@@ -900,6 +901,34 @@ export const decodePhotoCredits = records(
   matching(/^wd-Q\d+$/),
 );
 export type PhotoCredits = Decoded<typeof decodePhotoCredits>;
+// Profiles and the interactive map read the same file through different
+// decoders. Prefer the same validated receipt measure on both surfaces.
+function withReceipts<
+  T extends {
+    total: number;
+    count: number;
+    byYear: Record<string, [number, number]>;
+  },
+>(
+  decode: Decoder<T>,
+  read: typeof typedReceipts,
+): Decoder<T & { typed?: true }> {
+  return (value) => {
+    const row = decode(value);
+    const receipts = read(value);
+    if (!receipts) return row;
+    const { total, count, firstYear, lastYear, byYear } = receipts;
+    return {
+      ...row,
+      total,
+      count,
+      firstYear: firstYear ?? undefined,
+      lastYear: lastYear ?? undefined,
+      byYear: byYear ?? {},
+      typed: true as const,
+    };
+  };
+}
 export const decodeMoney = shape({
   meta: shape({
     generated: date,
@@ -910,29 +939,35 @@ export const decodeMoney = shape({
     party_totals_note: nonempty,
   }),
   nodes: array(
-    shape({
-      id: nonempty,
-      label: nonempty,
-      kind: nonempty,
-      aliases: optional(strings),
-      total: number,
-      count,
-      via: optional(text),
-      firstYear: optional(count),
-      lastYear: optional(count),
-      byYear: dict(yearAmount),
-      associatedTag: decodeAssociatedTag,
-      associatedWith: decodeAssociatedWith,
-    }),
+    withReceipts(
+      shape({
+        id: nonempty,
+        label: nonempty,
+        kind: nonempty,
+        aliases: optional(strings),
+        total: number,
+        count,
+        via: optional(text),
+        firstYear: optional(count),
+        lastYear: optional(count),
+        byYear: dict(yearAmount),
+        associatedTag: decodeAssociatedTag,
+        associatedWith: decodeAssociatedWith,
+      }),
+      partyReturnReceipts,
+    ),
   ),
   edges: array(
-    shape({
-      source: nonempty,
-      target: nonempty,
-      total: number,
-      count,
-      byYear: dict(yearAmount),
-    }),
+    withReceipts(
+      shape({
+        source: nonempty,
+        target: nonempty,
+        total: number,
+        count,
+        byYear: dict(yearAmount),
+      }),
+      typedReceipts,
+    ),
   ),
 });
 export type Money = Decoded<typeof decodeMoney>;

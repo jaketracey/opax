@@ -745,7 +745,7 @@ function NodeBody({
   // ---- party
   if (node.kind === 'party') {
     const donors = flows.slice(0, 15);
-    const words = receiptSectionWords('party', graph, false);
+    const words = receiptSectionWords('party', graph, !!node.typed);
     const line = `in ${counted(node.count, words.one, words.many)}, ${years}`;
     return (
       <Page

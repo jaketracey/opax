@@ -619,6 +619,8 @@ export function combinedPartyNode(
     }
   return {
     ...nodes[0]!,
+    // A partial migration cannot support the single-count claim.
+    typed: nodes.every((n) => n.typed) ? true : undefined,
     total: nodes.reduce((a, n) => a + (n.total || 0), 0),
     count: nodes.reduce((a, n) => a + (n.count || 0), 0),
     firstYear: years[0],
@@ -646,7 +648,8 @@ export function partyMoney(label: string, graph: Money) {
     graph.nodes.filter((n) => n.kind === 'donor').map((n) => [n.id, n]),
   );
   const flows = graph.edges.filter(
-    (e) => ids.has(e.target) && donors.has(e.source),
+    (e) =>
+      ids.has(e.target) && donors.has(e.source) && (!node.typed || e.typed),
   );
   const donorRows = (year?: string) => {
     const sums = new Map<string, number>();

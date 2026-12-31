@@ -122,14 +122,15 @@ function periodYear(period: string): number | null {
  * be counted twice there (meta.receipt_types.legacy_totals). Null when the
  * cells are absent or do not hold together; the caller keeps the older cells.
  */
-export function typedReceipts(x: {
-  by_type?: unknown;
-  by_type_year?: unknown;
-}): MoneyFigures | null {
+export function typedReceipts(x: unknown): MoneyFigures | null {
+  if (!plain(x)) return null;
   const types = x.by_type,
     periods = x.by_type_year;
   if (!plain(types) || !plain(periods)) return null;
-  const amounts = Object.values(types);
+  // Public funding is disclosed separately and is never a donor receipt.
+  const amounts = Object.entries(types)
+    .filter(([kind]) => kind !== 'public_funding')
+    .map(([, value]) => value);
   if (!amounts.every(money)) return null;
   const total = (amounts as number[]).reduce((sum, n) => sum + n, 0);
   const byYear: Record<string, [number, number]> = {};
@@ -141,7 +142,7 @@ export function typedReceipts(x: {
     if (!plain(cells)) return null;
     let dollars = 0,
       rows = 0;
-    for (const cell of Object.values(cells)) {
+    for (const [kind, cell] of Object.entries(cells)) {
       if (
         !Array.isArray(cell) ||
         cell.length !== 2 ||
@@ -150,6 +151,7 @@ export function typedReceipts(x: {
         !money(cell[1])
       )
         return null;
+      if (kind === 'public_funding') continue;
       dollars += cell[0];
       rows += cell[1];
     }
@@ -181,6 +183,21 @@ export function typedReceipts(x: {
     typed: true,
   };
 }
+// Party by_type covers only the payers drawn on the map. A headline
+// needs the party's own itemised annual returns, including other payers.
+export function partyReturnReceipts(row: unknown): MoneyFigures | null {
+  if (
+    !plain(row) ||
+    !plain(row.return_by_type) ||
+    !Object.keys(row.return_by_type).length
+  )
+    return null;
+  return typedReceipts({
+    by_type: row.return_by_type,
+    by_type_year: row.return_by_type_year,
+  });
+}
+
 /** The typed figures in place of the older ones, when the row carries them. */
 function preferTyped<T extends MoneyFigures>(row: T): [T, boolean] {
   const raw = row as T & { by_type?: unknown; by_type_year?: unknown };
@@ -256,13 +273,15 @@ export function decodeMoneyGraph(value: unknown): MoneyGraph {
   const invalidIds = new Set<string>();
   for (const original of graph.nodes.slice(0, 1000)) {
     let node = original && { ...original };
-    // A party's own typed cells sum only the donors on the map, so its
-    // figures stay the party's whole return (meta.party_totals_note).
     if (node?.kind === 'donor') {
       const [preferred, lost] = preferTyped(node);
       node = preferred;
       if (lost) fields++;
     } else if (node) {
+      if (node.kind === 'party') {
+        const receipts = partyReturnReceipts(node);
+        if (receipts) node = { ...node, ...receipts };
+      }
       delete (node as { by_type?: unknown }).by_type;
       delete (node as { by_type_year?: unknown }).by_type_year;
     }
