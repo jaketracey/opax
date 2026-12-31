@@ -329,3 +329,39 @@ test('an alteration keeps its action even when its description is long', () => {
   expect(detail).toMatch(/^Shares held in a private company/);
   expect(detail).toMatch(/ · Removed$/);
 });
+
+const registerFile =
+  'https://documents.parliament.qld.gov.au/Assembly/Procedures/MembersRegister.pdf#page=35';
+test('a register-only result opens the cited page without inferring a profile from a name', async () => {
+  const row = interest('David Pocock', {
+    href: registerFile,
+    url: registerFile,
+  });
+  const view = render(<SpeechRow row={row} q="Pocock" index={0} />);
+  await act(async () => fireEvent.press(view.getByTestId('records-result-0')));
+  expect(openSource).toHaveBeenCalledWith(
+    registerFile,
+    'Register of interests',
+  );
+  expect(catalogs.slugs).not.toHaveBeenCalled();
+  expect(router.push).not.toHaveBeenCalled();
+});
+test('external register destinations require the exact cited Queensland document', () => {
+  for (const href of [
+    registerFile.replace('documents.', 'other.'),
+    registerFile.replace('MembersRegister', 'Other'),
+    registerFile + '&other=1',
+  ]) {
+    expect(() => interest('Example', { href, url: href })).toThrow();
+  }
+  expect(() =>
+    interest('Example', { href: registerFile, url: registerFile + '1' }),
+  ).toThrow();
+  expect(() =>
+    interest('Example', {
+      kind: 'person',
+      href: registerFile,
+      url: registerFile,
+    }),
+  ).toThrow();
+});

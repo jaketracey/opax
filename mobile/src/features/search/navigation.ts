@@ -13,6 +13,7 @@ export type InterestResult = Pick<
   'kind' | 'title' | 'snippet'
 > & {
   href?: string;
+  url?: string | null;
   slug?: string;
   resource?: string;
   speaker?: string;

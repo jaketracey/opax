@@ -1,4 +1,5 @@
 import { act } from 'react';
+import { openSource } from '../src/navigation/external';
 import { Text as NativeText, StyleSheet } from 'react-native';
 import TestRenderer from 'react-test-renderer';
 import live from './fixtures/interests/live-2026-10-08.json';
@@ -14,6 +15,8 @@ import {
   registerEntry,
   registerTotalsLine,
 } from '../src/features/your-mp/model';
+
+jest.mock('../src/navigation/external', () => ({ openSource: jest.fn() }));
 
 // Real export rows, fetched unmodified from opax.com.au on 8 Oct 2026 (Jake's
 // TestFlight report: every entry titled "unspecified", meta "statement").
@@ -140,7 +143,9 @@ test('Jake’s screenshot: Bridget McKenzie’s liability and totals', async () 
     'Added 29 Sep 2026',
   );
   const shown = lines(await renderOpen(register));
-  expect(shown).toContain('Newest 6 of 84.');
+  expect(shown).toContain('Showing 6 of 84 entries.');
+  expect(shown).toContain('Showing 23 of 111 entries.');
+  expect(shown.join(' ')).not.toContain('Newest');
 });
 
 test('House holders, deletions, pages and OCR are said in words', () => {
@@ -202,4 +207,73 @@ test('a long entry’s More is a full 44 pt target', async () => {
     44,
   );
   act(() => r.unmount());
+});
+
+test('open the original when entries are omitted, with warnings visible before expanding categories', async () => {
+  const register = decodeInterest(people['10007']);
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(<DeclaredInterests register={register} />);
+  });
+  expect(lines(r)).toContain('Showing 14 of 28 entries.');
+  expect(lines(r).join(' ')).toContain('11 pages could not be read');
+  expect(lines(r).join(' ')).toContain('OCR');
+  const link = r.root.find(
+    (n) =>
+      n.props.testID === 'register-original' &&
+      typeof n.props.onPress === 'function',
+  );
+  expect(link.props.accessibilityRole).toBe('link');
+  await act(async () => link.props.onPress());
+  expect(openSource).toHaveBeenCalledWith(
+    register.source_url,
+    'Register of interests',
+  );
+});
+
+test('a page action uses the document for that entry, preserving its query and replacing the fragment', async () => {
+  const register = decodeInterest({
+    ...(people['11039'] as object),
+    total: 2,
+    buckets: {
+      gifts: {
+        count: 2,
+        items: [
+          {
+            description: 'Gift',
+            holder: 'spouse',
+            kind: 'statement',
+            page: 4,
+            url: 'https://example.org/older.pdf?record=2#page=1',
+          },
+          {
+            description: 'Another gift',
+            holder: 'self',
+            kind: 'statement',
+            page: null,
+          },
+        ],
+      },
+    },
+  });
+  const r = await renderOpen(register);
+  const link = r.root.find(
+    (n) =>
+      n.props.testID === 'register-source-gifts-0' &&
+      typeof n.props.onPress === 'function',
+  );
+  expect(link.props.accessibilityLabel).toContain('page 4');
+  await act(async () => link.props.onPress());
+  expect(openSource).toHaveBeenCalledWith(
+    'https://example.org/older.pdf?record=2#page=4',
+    expect.any(String),
+  );
+  expect(
+    r.root.findAll(
+      (n) =>
+        n.props.testID === 'register-source-gifts-1' &&
+        typeof n.props.onPress === 'function',
+    ),
+  ).toHaveLength(0);
+  expect(lines(r).join(' ')).not.toContain('Showing 2 of 2');
 });

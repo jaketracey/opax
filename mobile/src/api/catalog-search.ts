@@ -20,6 +20,7 @@ import {
   type SuggestionRoster,
 } from './selectors';
 import { payPersonRecord } from './transforms';
+import { interestSource } from './interest-source';
 import { isPartialCatalog } from './validation';
 
 type MemberCatalogs = Partial<SearchIdentityCatalogs>;
@@ -307,15 +308,17 @@ export function catalogSearchRows(
             slug: `${p.name}-${category}-${i}`,
             resource: '',
             source: 'Register of interests',
-            url: p.source_url,
+            url: interestSource(p, item),
           }),
         );
     for (const item of data.recent.items)
       rows.push({
         kind,
         title: `${item.name}: ${item.kind}`,
-        href: '/declared?person=' + encodeURIComponent(item.name),
-        snippet: item.description,
+        href:
+          '/declared?' +
+          new URLSearchParams({ person: item.name, pid: item.person_id }),
+        snippet: `${item.description}. ${item.holder ?? ''}. ${item.kind}.`,
         slug: 'interest-' + item.id,
         resource: '',
         source: 'Register alteration',

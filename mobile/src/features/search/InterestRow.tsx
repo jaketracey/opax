@@ -1,3 +1,4 @@
+import { directRegister } from '../../api/interest-source';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -16,6 +17,7 @@ export function InterestRow({
   testID: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const original = directRegister(row);
   const open = () => {
     setFailed(false);
     void (async () => {
@@ -31,7 +33,12 @@ export function InterestRow({
         detail={[resultMeta(row), interestDetail(row)]
           .filter(Boolean)
           .join(' · ')}
-        onPress={open}
+        external={
+          original
+            ? { url: original, label: 'Register of interests' }
+            : undefined
+        }
+        onPress={original ? undefined : open}
         testID={testID}
       />
       {failed ? (

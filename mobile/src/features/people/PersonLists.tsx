@@ -18,6 +18,7 @@ import { loadProfile, type Loaded } from '../Person';
 import { BlockSource, votesSource } from '../your-mp/Evidence';
 import { registerCategoryLabel, registerEntry } from '../your-mp/model';
 import type { EvidenceBlock } from '../your-mp/model';
+import { RegisterOriginal, RegisterPreview } from './DeclaredInterests';
 import { MemberVoteRow, memberVoteTarget } from './MemberVoteRow';
 import { useFloatingBarFoot } from '../../navigation/floating-bar';
 
@@ -313,7 +314,7 @@ export function PersonVotes() {
 }
 
 /**
- * A member's declared interests in full (`person/[slug]/interests`): one
+ * A member's published register preview (`person/[slug]/interests`): one
  * sticky group per register category, each entry in the member's words.
  */
 export function PersonInterests() {
@@ -330,8 +331,14 @@ export function PersonInterests() {
   const sections = r
     ? Object.entries(r.buckets).map(([name, bucket]) => ({
         key: name,
-        title: registerCategoryLabel(name),
-        data: bucket.items.map((row) => registerEntry(row, r.statement_date)),
+        title:
+          bucket.items.length < bucket.count
+            ? `${registerCategoryLabel(name)} · ${formatCount(bucket.items.length)} of ${formatCount(bucket.count)}`
+            : registerCategoryLabel(name),
+        data: bucket.items.map((row) => ({
+          ...registerEntry(row, r.statement_date),
+          row,
+        })),
       }))
     : [];
   return (
@@ -371,6 +378,7 @@ export function PersonInterests() {
               onLayout={onLayout}
               contentContainerStyle={[styles.content, content, foot]}
               sections={sections}
+              ListHeaderComponent={<RegisterPreview register={r} />}
               keyExtractor={(e, i) => `${e.title}-${i}`}
               renderSectionHeader={({ section }) => (
                 <View style={styles.header}>
@@ -385,25 +393,31 @@ export function PersonInterests() {
               )}
               renderItem={({ item, index, section }) => (
                 <View
-                  accessible
                   style={[styles.entry, index ? styles.rule : null]}
                   testID={`person-interests-${section.key}-${index}`}
                 >
-                  {item.title ? (
-                    <Text wordSafe variant="strong">
-                      {item.title}
-                    </Text>
-                  ) : null}
-                  {item.detail ? (
-                    <Text wordSafe variant="recordText">
-                      {item.detail}
-                    </Text>
-                  ) : null}
-                  {item.meta ? (
-                    <Text wordSafe variant="secondary">
-                      {item.meta}
-                    </Text>
-                  ) : null}
+                  <View accessible style={styles.entryText}>
+                    {item.title ? (
+                      <Text wordSafe variant="strong">
+                        {item.title}
+                      </Text>
+                    ) : null}
+                    {item.detail ? (
+                      <Text wordSafe variant="recordText">
+                        {item.detail}
+                      </Text>
+                    ) : null}
+                    {item.meta ? (
+                      <Text wordSafe variant="secondary">
+                        {item.meta}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <RegisterOriginal
+                    register={r}
+                    row={item.row}
+                    testID={`register-source-${section.key}-${index}`}
+                  />
                 </View>
               )}
               ListFooterComponent={
@@ -440,6 +454,7 @@ const useStyles = makeStyles((colors) =>
     content: { paddingBottom: rhythm.section },
     picker: { paddingVertical: rhythm.tight, gap: rhythm.tight },
     header: { backgroundColor: colors.paper, paddingVertical: rhythm.tight },
+    entryText: { gap: rhythm.line },
     entry: { paddingVertical: rhythm.tight, gap: rhythm.line },
     rule: { borderTopWidth: hairline, borderTopColor: colors.dividerSubtle },
     inset: { height: hairline, backgroundColor: colors.dividerSubtle },

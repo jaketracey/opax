@@ -634,6 +634,8 @@ const registerRow = shape({
   holder,
   description: text,
   kind: nonempty,
+  // An entry may come from a different document to the current statement.
+  url: optional(url),
   page: optional(nullable(count)),
   ocr: optional(count),
   date: maybeDate,
