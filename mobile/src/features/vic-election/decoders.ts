@@ -76,14 +76,19 @@ const contest = shape({
 });
 // Current declared results are separate from the historical 2022/by-election
 // records. Keep the portal's date, source, preference and margin constraints.
-const currentContest = (v: unknown) => {
+// The final VEC directory uses a different path from the earlier results.
+// Match the exact index or the named district, as the portal does.
+const vecIndex = 'https://www.vec.vic.gov.au/results/2026-results';
+const currentContest = (v: unknown, district: string) => {
   const r = contest(v);
   const u = new URL(r.url);
   if (
     r.date < '2026-11-28' ||
     !['general', 'supplementary'].includes(r.kind) ||
-    u.hostname !== 'www.vec.vic.gov.au' ||
+    u.origin !== 'https://www.vec.vic.gov.au' ||
     !(
+      r.url ===
+        `${vecIndex}/district-election-page/results-by-district/${district.replaceAll(' ', '-')}-District-results` ||
       u.pathname.startsWith(
         '/results/state-election-results/2026-state-election-results',
       ) ||
@@ -104,7 +109,11 @@ const currentResults = shape({
   fetched: day,
   status: literal('partial', 'final'),
   url: https,
-  districts: array(shape({ name: nonempty, result: currentContest })),
+  districts: array((value) => {
+    const row = object(value);
+    const name = nonempty(row.name);
+    return { name, result: currentContest(row.result, name) };
+  }),
 });
 export const decodeDistrictRow = shape({
   kind: literal('district'),
@@ -196,10 +205,11 @@ export const decodeOverview = (v: unknown) => {
       if (
         r.election_day !== o.election_day ||
         r.fetched < r.election_day ||
-        u.hostname !== 'www.vec.vic.gov.au' ||
-        !u.pathname.startsWith(
-          '/results/state-election-results/2026-state-election-results',
-        ) ||
+        u.origin !== 'https://www.vec.vic.gov.au' ||
+        (r.url !== vecIndex &&
+          !u.pathname.startsWith(
+            '/results/state-election-results/2026-state-election-results',
+          )) ||
         r.districts.length > o.districts.length ||
         (r.status === 'final' && r.districts.length !== o.districts.length) ||
         new Set(r.districts.map((d) => d.name)).size !== r.districts.length ||
@@ -289,7 +299,9 @@ export const decodeSeat = (v: unknown) => {
   // district contests: a region has none, so anything sent with one is dropped.
   const current_result =
     s.kind === 'district'
-      ? invalidAsMissing(optional(currentContest))(object(v).current_result)
+      ? invalidAsMissing(optional((value) => currentContest(value, s.name)))(
+          object(v).current_result,
+        )
       : undefined;
   return { ...s, current_result };
 };

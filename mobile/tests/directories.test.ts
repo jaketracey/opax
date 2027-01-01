@@ -706,6 +706,45 @@ describe('static directory transforms', () => {
     expect(rows.find((p) => p.name === 'Labor')?.members).toBe(0);
     expect(rows.find((p) => p.name === 'Labor')?.speeches).toBe(0);
   });
+  test('the results filter and sort include the Assembly guides without changing the source counts', () => {
+    const nsw = index.electorates.find(
+      (e) => e.chamber === 'nsw_la' && e.name === 'Sydney',
+    )!;
+    const vic = index.electorates.find(
+      (e) => e.chamber === 'vic_la' && e.name === 'Richmond',
+    )!;
+    const unrelated = {
+      ...nsw,
+      election_count: 0,
+      name: 'Albury',
+      chamber: 'nsw_lc',
+    };
+    const seats = [unrelated, nsw, vic];
+    const results = { results: '1' };
+    expect(matchingElectorates(seats, results, '')).toEqual([vic, nsw]);
+    expect(
+      matchingElectorates(seats, { ...results, jur: 'nsw' }, 'Sydney'),
+    ).toEqual([nsw]);
+    expect(matchingElectorates(seats, { sort: 'elections' }, '')).toEqual([
+      vic,
+      nsw,
+      unrelated,
+    ]);
+    expect(
+      matchingElectorates(
+        [
+          { ...nsw, status: 'historical' },
+          { ...vic, jurisdiction: 'federal' },
+          { ...vic, slug: nsw.slug },
+          { ...nsw, url: vic.url },
+          { ...nsw, name: 'Other district' },
+        ],
+        results,
+        '',
+      ),
+    ).toHaveLength(0);
+    expect(nsw.election_count ?? 0).toBe(0);
+  });
   test('all six electorate filters are available and compose with search', () => {
     expect(index.electorates.length).toBe(625);
     // Status and results are switches in the filter sheet.

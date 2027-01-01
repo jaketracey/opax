@@ -80,7 +80,8 @@ import {
   DatedMembers,
   ElectorateHistory,
 } from './directories/ElectorateHistory';
-import { validDate } from './directories/model';
+import { vicSeatRoute } from '../navigation/routes/vic-election';
+import { stateElectionGuide, validDate } from './directories/model';
 import {
   OutlineMap,
   OutlineSource,
@@ -721,15 +722,30 @@ function ElectoratePage({
         />
       </View>,
     );
-  // The state results live in the NSW election guide, outside the federal
-  // contest files. Never match by name alone (e.g. Sydney has both seats).
-  const nswDistrict =
+  const guide =
     !asof &&
     identity.status === 'current' &&
-    identity.jurisdiction === 'nsw' &&
-    identity.chamber === 'nsw_la' &&
-    seat.slug.match(/^nsw-nsw-la-nsw-([a-z]+(?:-[a-z]+)*)$/)?.[1];
-  if (nswDistrict) {
+    identity.jurisdiction === seat.jurisdiction &&
+    identity.chamber === seat.chamber &&
+    identity.name === seat.name
+      ? stateElectionGuide(seat)
+      : null;
+  if (guide?.state === 'vic') {
+    page.push(
+      <View key="vic-election" style={{ gap: rhythm.heading }}>
+        <SectionHeader title="Victorian state election" />
+        <InsetGroup>
+          <LinkRow
+            title={`${guide.label} for ${identity.name}`}
+            detail="Votes after preferences and the official result"
+            href={vicSeatRoute(guide.district)}
+            testID="electorate-vic-result"
+          />
+        </InsetGroup>
+      </View>,
+    );
+  }
+  if (guide?.state === 'nsw') {
     const title = `2023 results for ${identity.name} and 2027 voting dates`;
     page.push(
       <View key="nsw-election" style={{ gap: rhythm.heading }}>
@@ -740,7 +756,7 @@ function ElectoratePage({
             detail="OPAX district guide"
             external
             onPress={() =>
-              void openOnWeb(`/nsw-election-2027/${nswDistrict}`, title, {
+              void openOnWeb(`/nsw-election-2027/${guide.district}`, title, {
                 preferNative: false,
               })
             }

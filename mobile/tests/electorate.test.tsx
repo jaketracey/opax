@@ -605,6 +605,22 @@ test('a chosen date shows the members on that date and Back to today', async () 
   await act(async () => r.unmount());
 });
 
+test('a Victorian district opens the matching 2026 result only on the current view', async () => {
+  load('Richmond', 'vic');
+  const r = await render(<Electorate />);
+  const guide = r.root.findByProps({ testID: 'electorate-vic-result' });
+  expect(guide.props.title).toContain('Richmond');
+  expect(guide.props.href).toEqual({
+    pathname: '/vic-election/[district]',
+    params: { district: 'richmond' },
+  });
+  await act(async () =>
+    chooseElectorateDate(seat('Richmond', 'vic').electorate_id, '2020-05-01'),
+  );
+  expect(has(r, 'electorate-vic-result')).toBe(false);
+  await act(async () => r.unmount());
+});
+
 test('NSW state seats open their own result and the official address finder', async () => {
   load('Sydney', 'nsw');
   const r = await render(<Electorate />);
