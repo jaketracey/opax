@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-31",
-  "expected_resources": 1011354,
+  "version": "2027-01-02",
+  "expected_resources": 1011357,
   "expected_resources_breakdown": {
-    "live_index_before_refresh": 1011352,
-    "new_press_release_resources": 2
+    "live_index_before_refresh": 1011354,
+    "new_press_release_resources": 3
   },
   "collected_speeches": 971531,
   "sources": [
@@ -64,12 +64,12 @@
     },
     {
       "name": "Prime Minister transcripts and releases (PM&C)",
-      "docs": 801,
+      "docs": 802,
       "coverage": "2025–2026"
     },
     {
       "name": "NSW Government ministerial releases",
-      "docs": 5835,
+      "docs": 5836,
       "coverage": "2024–2026"
     },
     {
@@ -104,8 +104,8 @@
     },
     {
       "name": "Queensland Government ministerial statements",
-      "docs": 489,
-      "coverage": "31 Aug 2026 – 30 Dec 2026"
+      "docs": 490,
+      "coverage": "31 Aug 2026 – 31 Dec 2026"
     },
     {
       "name": "Victorian Premier releases",
@@ -152,7 +152,7 @@
     "SA Hansard stops at November 2024: hansardsearch.parliament.sa.gov.au now sits behind a WAF that challenges every non-browser request, so the source cannot be fetched."
   ],
   "refresh": {
-    "checked_at": "2026-12-30T16:56:18+00:00",
+    "checked_at": "2027-01-01T17:15:54+00:00",
     "news_resources": 0,
     "bills_registry": 3024,
     "current_parliament_bills": 334,
@@ -197,7 +197,7 @@
       "grant_award": 8354,
       "grant_invitation": 227,
       "parliamentary_profile": 995,
-      "press_release": 7705,
+      "press_release": 7708,
       "research_report": 35,
       "speech": 971531
     },
@@ -207,7 +207,7 @@
       "vic_speeches": 0,
       "act_speeches": 0,
       "nsw_releases": 0,
-      "austender_contracts": 1
+      "austender_contracts": 0
     },
     "structured_sources": {
       "grantconnect_awards": 369742,
@@ -241,91 +241,91 @@
       "acnc_ato": {
         "status": "paused",
         "host": "data.gov.au",
-        "checked_at": "2026-12-28T19:45:02.552134+00:00",
+        "checked_at": "2026-12-31T19:39:47.633943+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "bills": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-30T16:46:07.244185+00:00",
+        "checked_at": "2027-01-01T17:06:07.062317+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "committees": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-30T16:18:57.461248+00:00",
+        "checked_at": "2027-01-01T16:18:55.099527+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "fits_fetch": {
         "status": "paused",
         "host": "foreigninfluence.ag.gov.au",
-        "checked_at": "2026-12-28T19:37:53.432403+00:00",
+        "checked_at": "2026-12-31T19:32:06.316880+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "grants_fetch": {
         "status": "paused",
         "host": "www.grants.gov.au",
-        "checked_at": "2026-12-30T16:32:09.459593+00:00",
+        "checked_at": "2027-01-01T16:32:14.012743+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nacc": {
         "status": "paused",
         "host": "www.nacc.gov.au",
-        "checked_at": "2026-12-28T16:49:22.726708+00:00",
+        "checked_at": "2026-12-31T16:50:03.876475+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nsw_icac": {
         "status": "paused",
         "host": "www.icac.nsw.gov.au",
-        "checked_at": "2026-12-28T16:49:29.575719+00:00",
+        "checked_at": "2026-12-31T16:50:10.732808+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nt_icac": {
         "status": "paused",
         "host": "icac.nt.gov.au",
-        "checked_at": "2026-12-28T17:28:44.301291+00:00",
+        "checked_at": "2026-12-31T17:29:17.780701+00:00",
         "reason": "HTTP 403"
       },
       "integrity_tas_ic": {
         "status": "paused",
         "host": "www.integrity.tas.gov.au",
-        "checked_at": "2026-12-28T17:28:15.659153+00:00",
+        "checked_at": "2026-12-31T17:28:49.146304+00:00",
         "reason": "HTTP 403"
       },
       "interests_federal": {
         "status": "paused",
         "host": "www.aph.gov.au",
-        "checked_at": "2026-12-30T16:44:47.863910+00:00",
+        "checked_at": "2027-01-01T16:44:57.106136+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "ipea": {
         "status": "paused",
         "host": "data.gov.au",
-        "checked_at": "2026-12-30T16:18:51.114144+00:00",
+        "checked_at": "2027-01-01T16:18:48.796220+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "lobbyists_fetch": {
         "status": "paused",
         "host": "api.lobbyists.ag.gov.au",
-        "checked_at": "2026-12-28T18:27:51.980324+00:00",
+        "checked_at": "2026-12-31T18:22:04.804896+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "qld": {
         "status": "paused",
         "host": "data.parliament.qld.gov.au",
-        "checked_at": "2026-12-30T16:18:54.047284+00:00",
+        "checked_at": "2027-01-01T16:18:51.751419+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "qld_contracts": {
         "status": "paused",
         "host": "www.data.qld.gov.au",
-        "checked_at": "2026-12-28T19:55:30.996891+00:00",
+        "checked_at": "2026-12-31T19:50:03.499414+00:00",
         "reason": "redirect refused: destination robots policy is unavailable"
       },
       "sa": {
         "status": "paused",
         "host": "hansardsearch.parliament.sa.gov.au",
-        "checked_at": "2026-12-30T16:19:03.860786+00:00",
+        "checked_at": "2027-01-01T16:18:59.207963+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       }
     },
@@ -378,7 +378,8 @@
         2023,
         2024,
         2025,
-        2026
+        2026,
+        2027
       ],
       "senate_rows": {
         "1993": 0,
@@ -414,7 +415,8 @@
         "2023": 16037,
         "2024": 14558,
         "2025": 2984,
-        "2026": 6352
+        "2026": 6352,
+        "2027": 0
       },
       "senate_published_rows": {
         "1993": 0,
@@ -450,7 +452,8 @@
         "2023": 16037,
         "2024": 14558,
         "2025": 2984,
-        "2026": 6352
+        "2026": 6352,
+        "2027": 0
       },
       "backfill_pending_days_by_year": {
         "2014": 53,
@@ -476,7 +479,8 @@
         2015,
         2016,
         2017,
-        2018
+        2018,
+        2027
       ],
       "unpublished_senate_years": [
         1993,
@@ -495,9 +499,10 @@
         2015,
         2016,
         2017,
-        2018
+        2018,
+        2027
       ],
-      "checked_at": "2026-12-30T16:44:49.676558+00:00"
+      "checked_at": "2027-01-01T16:45:00.317396+00:00"
     }
   },
   "enrichment": {
