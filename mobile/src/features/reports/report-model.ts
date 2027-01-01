@@ -241,6 +241,12 @@ export function factPrinted(f: Fact) {
     }[f.unit] || `${v} ${words(f.unit).toLowerCase()}`
   );
 }
+export function figureOrigin(f: Fact) {
+  if (!f.extraction) return '';
+  return f.extraction.pageImageChecked
+    ? 'Scanned figure checked against the page image'
+    : 'Check this scanned figure against the original';
+}
 export function factReadable(f: Fact) {
   const scale = {
     millions_of_dollars: 1e6,
@@ -403,7 +409,10 @@ export function figures(r: OfficialReport): Figure[] {
       for (const f of r.facts.filter((item) => item.metric === metric)) {
         const value = factReadable(f);
         const note = [
-          value !== factPrinted(f) ? `Printed as ${factPrinted(f)}` : '',
+          figureOrigin(f),
+          value !== factPrinted(f)
+            ? `${f.extraction ? 'Scan value' : 'Printed as'} ${factPrinted(f)}`
+            : '',
           metric.startsWith('staff_') ? f.period : '',
           f.note,
         ]

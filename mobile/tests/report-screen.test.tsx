@@ -877,3 +877,79 @@ test('missing totals stay blank and only complete breakdowns trigger a warning',
     )[0]?.note,
   ).toBe('0 contracts');
 });
+
+test('a scan identifies the checked figure separately from the OCR text and opens its PDF page', async () => {
+  const scanned = {
+    ...agency.facts[0]!,
+    id: 'checked-scan',
+    metric: 'total_expenses',
+    label: 'Total expenses',
+    unit: 'thousands_of_dollars',
+    value: 157703,
+    value_as_published: '157,703',
+    page: 29,
+    source_url: 'https://www.parliament.vic.gov.au/report.pdf#page=29',
+    quote: 'Total expenses 157,7O3',
+    extraction: { method: 'ocr', check: 'page_image_checked' },
+  };
+  const report = {
+    ...agency,
+    facts: [
+      scanned,
+      {
+        ...scanned,
+        id: 'digital',
+        metric: 'other',
+        extraction: undefined,
+        quote: 'Other 157,703',
+      },
+    ],
+  };
+  const stat = figures(decodeReport(report))[0]!;
+  expect(stat.note).toContain('Scanned figure checked against the page image');
+  expect(stat.note).toContain('$157,703 thousand');
+  const tree = await show(report);
+  const output = texts(tree);
+  expect(output).toContain(stat.note);
+  expect(output.join(' ')).toContain('PDF page 29');
+  expect(output.filter((t) => t === 'Scan text (OCR)')).toHaveLength(1);
+  expect(output).toContain(scanned.quote);
+  expect(output.join(' ')).toContain('Printed as $157,703 thousand');
+  expect(tree.root.findAllByType(Link).map((n) => n.props.url)).toContain(
+    scanned.source_url,
+  );
+});
+
+test('OCR reader agreement alone does not establish a page check or turn NIL into zero', async () => {
+  const scan = {
+    ...agency.facts[0]!,
+    unit: 'count',
+    value: null,
+    value_as_published: 'NIL',
+    quote: 'Applications NIL',
+    metric: 'operational_other',
+  };
+  const tree = await show({
+    ...agency,
+    facts: [
+      'both_readers_agree',
+      'both_readers_agree_and_page_image_checked',
+      null,
+    ].map((check, i) => ({
+      ...scan,
+      id: 'scan-' + i,
+      extraction: { method: 'ocr', check },
+    })),
+  });
+  const output = texts(tree).join(' ');
+  expect(
+    output.match(/Scanned figure checked against the page image/g),
+  ).toHaveLength(1);
+  expect(
+    output.match(/Check this scanned figure against the original/g),
+  ).toHaveLength(2);
+  expect(output).toContain('NIL');
+  expect(() =>
+    decodeReport({ ...agency, facts: [{ ...scan, extraction: 'unknown' }] }),
+  ).not.toThrow();
+});
