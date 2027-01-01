@@ -137,8 +137,11 @@ const dedupeSource = [
       'billStripStage',
       'billQuestionParts',
       'billStripTitle',
-      'billDedupeDivisions',
     ].map(fn),
+    readFileSync(
+      resolve(__dirname, 'reference/bill-divisions.web.txt'),
+      'utf8',
+    ),
   )
   .join('\n');
 const originalDedupe = runInNewContext(

@@ -33,6 +33,7 @@ import {
 } from '../../api/bill-status';
 import {
   billDisplay,
+  billDivisionIdentity,
   billName,
   billSentenceCase,
   billSourceLabel,
@@ -1697,7 +1698,6 @@ function KeyDates({
   );
 }
 
-/** The votes section's state: order, what is revealed, and where each row is. */
 /** A link's key, or the shown row a collapsed duplicate folded into. */
 function findDivision(view: BillView, key: string | undefined) {
   if (!key) return undefined;
@@ -1705,16 +1705,9 @@ function findDivision(view: BillView, key: string | undefined) {
   const direct = rows.find((d) => d.key === key);
   if (direct) return direct;
   const dup = (view.divisions.data?.rawRows ?? []).find((d) => d.key === key);
-  return dup
-    ? rows.find(
-        (d) =>
-          d.date === dup.date &&
-          d.house === dup.house &&
-          d.ayes === dup.ayes &&
-          d.noes === dup.noes &&
-          (d.stage ?? '') === (dup.stage ?? ''),
-      )
-    : undefined;
+  if (!dup) return undefined;
+  const identity = billDivisionIdentity(dup);
+  return rows.find((d) => billDivisionIdentity(d) === identity);
 }
 
 /**

@@ -322,11 +322,21 @@ test('recent division scan follows the web caps and has every first 32 source fi
   const rows = partyDivisions('Labor', details);
   expect(rows.length).toBeGreaterThan(0);
   expect(rows[0]?.billKey).toBe('au-federal-r7501');
-  const keys = rows.map(
-    (r) =>
-      `${r.billKey}|${r.division.date}|${r.division.stage}|${r.division.ayes}|${r.division.noes}`,
-  );
+  const keys = rows.map((r) => `${r.billKey}|${r.division.key}`);
   expect(new Set(keys).size).toBe(keys.length);
+  // Two different votes can share a stage and tally. The source roster
+  // determines which divisions have a split for this party.
+  const expected = details.flatMap((bill) =>
+    bill.divisions
+      .filter((d) =>
+        Object.entries(d.party_splits).some(
+          ([party, split]) =>
+            samePartyLabel(party, 'Labor') && split.ayes + split.noes > 0,
+        ),
+      )
+      .map((d) => `${bill.key}|${d.key}`),
+  );
+  expect(keys.sort()).toEqual(expected.sort());
   for (const row of rows)
     expect(
       Object.entries(row.division.party_splits).find(([p]) =>

@@ -171,15 +171,26 @@ export function billQuestionParts(
   }
   return { head: `${plain.slice(0, 105).trimEnd()}…`, note: raw };
 }
+// Two amendments can have the same stage, date and tally. Only a numbered
+// vote in the matching chamber and sitting, or the record's own key, can
+// identify a repeat. OpenAustralia's daily XML link covers multiple votes.
+export function billDivisionIdentity(
+  d: Pick<Division, 'url' | 'key' | 'date' | 'house'>,
+) {
+  const numbered =
+    /^https:\/\/theyvoteforyou\.org\.au\/divisions\/(senate|representatives)\/(\d{4}-\d{2}-\d{2})\/(\d+)\/?(?:[?#].*)?$/.exec(
+      d.url,
+    );
+  if (numbered && numbered[1] === d.house && numbered[2] === d.date) {
+    return `${d.house}|${d.date}|${numbered[3]!.replace(/^0+(?=\d)/, '')}`;
+  }
+  return `key:${d.key.replace(/^division-/, '')}`;
+}
+
 export function billDedupeDivisions(divisions: Division[], bill: BillDetail) {
   const groups = new Map<string, Division[]>();
   for (const d of divisions || []) {
-    const k = [
-      d.date,
-      String(d.stage || '').toLowerCase(),
-      d.ayes,
-      d.noes,
-    ].join('|');
+    const k = billDivisionIdentity(d);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(d);
   }

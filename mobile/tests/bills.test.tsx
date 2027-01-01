@@ -1040,12 +1040,18 @@ describe('the bill page', () => {
   });
 
   test('a folded duplicate lands on the vote it was folded into; an unknown key does nothing', async () => {
-    const data = view('au-federal-r7520').divisions.data!;
-    const shown = new Set(data.rows.map((r) => r.key));
-    const folded = data.rawRows!.find((r) => !shown.has(r.key))!;
+    const record = await fixture.billFor('au-federal-r7520');
+    const data = record.data.divisions.data!;
+    const target = orderDivisions(data.rows).main[0]!;
+    // A genuine repeat has the same numbered source, even if the stage
+    // metadata was missing from this copy.
+    const original = data.rawRows!.find((r) => r.key === target.key)!;
+    const folded = { ...original, key: 'federal-senate-999999', stage: null };
+    data.rawRows = [...data.rawRows!, folded];
+    jest.mocked(runtime.billFor).mockResolvedValueOnce(record);
     mockParams.division = folded.key;
     let root = await render();
-    expect(expandedVotes(root)).toHaveLength(1);
+    expect(expandedVotes(root)).toEqual(['bill-division-0-more']);
     act(() => mounted.splice(0).forEach((tree) => tree.unmount()));
     mockParams.division = 'federal-senate-0';
     root = await render();

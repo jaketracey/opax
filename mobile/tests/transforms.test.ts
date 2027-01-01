@@ -350,9 +350,14 @@ test.each(['au-federal-r7534', 'au-federal-r7549', 'au-federal-alrc-4437'])(
       'billStripStage',
       'billQuestionParts',
       'billStripTitle',
-      'billDedupeDivisions',
     ]
       .map(fn)
+      .concat(
+        readFileSync(
+          resolve(__dirname, 'reference/bill-divisions.web.txt'),
+          'utf8',
+        ),
+      )
       .join('\n');
     const constants = [
       'BILL_DESCRIPTION',

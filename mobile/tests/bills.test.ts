@@ -268,11 +268,56 @@ describe('bill detail selectors', () => {
     });
   });
 
-  test('divisions collapse duplicates and carry the web outcome words, heads and splits', () => {
+  test('same-day amendments with identical counts retain their own questions and links', () => {
+    const bill = d.decodeBill(pinned('/bills/au-federal-r7434.json'));
+    const [first, second] = bill.divisions;
+    expect([first!.ayes, first!.noes, second!.ayes, second!.noes]).toEqual([
+      10, 71, 10, 71,
+    ]);
+    const view = d.billFor(bill, bills).divisions.data!;
+    expect(view.rows.map((r) => r.url)).toEqual(
+      bill.divisions.map((r) => r.url),
+    );
+    expect(view.rows[1]?.question).toBe(second!.question);
+    expect(view.collapsed).toBe(0);
+  });
+
+  test('only repeated records of a division fold, preferring the row with a question', () => {
+    const bill = detail('au-federal-r7534');
+    const row = bill.divisions[0]!;
+    const thin = { ...row, key: 'other-record', question: '', stage: null };
+    const repeated = d.billFor({ ...bill, divisions: [thin, row] }, bills)
+      .divisions.data!;
+    expect(keys(repeated.rows)).toEqual([row.key]);
+    expect(repeated.collapsed).toBe(1);
+    for (const mismatch of [
+      { house: 'representatives' },
+      { date: '2026-08-20' },
+      { url: row.url.replace('theyvoteforyou.org.au', 'example.org') },
+    ]) {
+      const distinct = d.billFor(
+        { ...bill, divisions: [{ ...thin, ...mismatch }, row] },
+        bills,
+      ).divisions.data!;
+      expect(distinct.collapsed).toBe(0);
+    }
+    // A shared sitting source without a division number is not a shared vote.
+    const daily = [thin, row].map((r) => ({
+      ...r,
+      url: row.url.replace(/\/\d+$/, ''),
+    }));
+    const separate = d.billFor({ ...bill, divisions: daily }, bills).divisions
+      .data!;
+    expect(keys(separate.rows)).toEqual(keys(daily));
+    expect(separate.collapsed).toBe(0);
+  });
+
+  test('divisions carry the web outcome words, heads and splits', () => {
     const bill = detail('au-federal-r7534');
     const view = d.billFor(bill, bills).divisions.data!;
     expect(view.rows.length + view.collapsed).toBe(bill.divisions.length);
-    expect(view.rows.length).toBeLessThan(bill.divisions.length);
+    expect(view.collapsed).toBe(0);
+    expect(keys(view.rows).sort()).toEqual(keys(bill.divisions).sort());
     expect(new Set(view.rows.map((r) => r.outcomeLabel))).toEqual(
       new Set(['Agreed', 'Not agreed']),
     );
