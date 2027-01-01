@@ -63,7 +63,7 @@ const CHOICES = {
 // not a page, so it is "/other".
 const STATIC_PAGES = 'ask|chat|search|map|discover|explore|declared|about|methods|stats|expenses|press|today|budget|privacy|support|instruments|terms|security|community|home|connections|mcp';
 // Pages with a record or section in the address; recordTemplate names them.
-const RECORD_PAGES = 'money|subject|doc|bills?|reports?|sitting|estimates|audit|instrument|official-reports|vic-election-2026|nsw-election-2027|video|register|explainers|editions';
+const RECORD_PAGES = 'money|subject|doc|bills?|reports?|pay-record|sitting|estimates|audit|instrument|official-reports|vic-election-2026|nsw-election-2027|video|register|explainers|editions';
 const KNOWN_PATH = new RegExp(String.raw`^\/(?:$|connections\.html$|(?:${STATIC_PAGES})\/?$|(?:${RECORD_PAGES})(?:\/|$))`);
 // Registers and the one video page have fixed addresses, so they are named.
 const COLLECTIONS = new Set(['royal-commissions', 'integrity', 'annual-reports', 'agency-reports']);
@@ -114,6 +114,7 @@ function recordTemplate(path) {
     return third === undefined ? `/${first}/[id]` : '/other';
   }
   if (first === 'instrument') return second === undefined ? '/instrument' : third === undefined ? '/instrument/[id]' : '/other';
+  if (first === 'pay-record') return /^\/pay-record\/[A-Z0-9]{3,12}$/.test(path) ? '/pay-record/[id]' : '/other';
   if (first === 'report') return second !== undefined && third === undefined ? '/report/[slug]' : '/other';
   if (first === 'official-reports') {
     if (second === undefined) return '/official-reports';
