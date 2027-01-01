@@ -39,7 +39,12 @@ import { useSetAsMyElectorate } from '../your-mp/useSetAsMyElectorate';
 import { memberCoverage } from '../your-mp/model';
 import { termEndedFor, type EndedTerms } from '../your-mp/term-ended';
 import type { RecordEntry } from '../split/entry';
-import { placeLine, type PartyRow, type PeopleRow } from './model';
+import {
+  placeLine,
+  stateElectionGuide,
+  type PartyRow,
+  type PeopleRow,
+} from './model';
 
 type Select = (entry: RecordEntry) => void;
 interface RowProps<T> {
@@ -260,11 +265,18 @@ export const ElectorateDirectoryRow = memo(function ElectorateDirectoryRow({
   useRowSelected(!!selected);
   const splitBleed = useSplitBleed();
   const lines = electorateLines(item, useContext(EndedTermsContext));
+  const guide = stateElectionGuide(item);
   const select = onSelect ? () => onSelect(entryFor(item)) : undefined;
   const row = (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={[item.name, lines.house, lines.member, lines.party]
+      accessibilityLabel={[
+        item.name,
+        lines.house,
+        lines.member,
+        lines.party,
+        guide?.label,
+      ]
         .filter(Boolean)
         .join(', ')}
       accessibilityState={split ? { selected } : undefined}
@@ -306,6 +318,11 @@ export const ElectorateDirectoryRow = memo(function ElectorateDirectoryRow({
               <PartyLabel party={lines.party} nested linked />
             ) : null}
           </View>
+        ) : null}
+        {guide ? (
+          <Text wordSafe variant="footnote" tone="inkSoft">
+            {guide.label}
+          </Text>
         ) : null}
       </View>
       {split ? null : (

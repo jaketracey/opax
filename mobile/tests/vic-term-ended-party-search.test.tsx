@@ -774,8 +774,9 @@ describe('the Parties and Electorates lists while the term has ended', () => {
       expect(electorateLines(seat).member).toBe(`Last member: ${name}`);
       const drawn = draw(seat, ended);
       expect(drawn.text).toContain(`Last member: ${name} · `);
+      expect(drawn.text).toContain('2026 election result');
       expect(drawn.label).toBe(
-        `${seat.name}, Victorian Legislative Assembly, Last member: ${name}, ${party}`,
+        `${seat.name}, Victorian Legislative Assembly, Last member: ${name}, ${party}, 2026 election result`,
       );
     });
 

@@ -36,6 +36,50 @@ const results = (final = false) => ({
     (d) => ({ name: d.name, result }),
   ),
 });
+test('the final VEC links must identify the right district on both the overview and seat', () => {
+  const url = 'https://www.vec.vic.gov.au/results/2026-results';
+  const current_result = {
+    ...result,
+    url: `${url}/district-election-page/results-by-district/Albert-Park-District-results`,
+  };
+  const current_results = {
+    ...results(),
+    url,
+    districts: [{ name: seat.name, result: current_result }],
+  };
+  expect(
+    decodeOverview({ ...overview, current_results }).current_results,
+  ).toEqual(current_results);
+  expect(decodeSeat({ ...seat, current_result }).current_result).toEqual(
+    current_result,
+  );
+  for (const address of [
+    url,
+    current_result.url.replace('Albert-Park', 'Richmond'),
+    current_result.url + '-other',
+    current_result.url.replace('www.vec.vic.gov.au', 'other.example'),
+  ]) {
+    const wrong = { ...current_result, url: address };
+    expect(
+      decodeSeat({ ...seat, current_result: wrong }).current_result,
+    ).toBeUndefined();
+    expect(
+      decodeOverview({
+        ...overview,
+        current_results: {
+          ...current_results,
+          districts: [{ name: seat.name, result: wrong }],
+        },
+      }).current_results,
+    ).toBeUndefined();
+  }
+  expect(
+    decodeOverview({
+      ...overview,
+      current_results: { ...current_results, url: url + '-other' },
+    }).current_results,
+  ).toBeUndefined();
+});
 const moments = [
   [
     '2026-11-17T21:59:00Z',

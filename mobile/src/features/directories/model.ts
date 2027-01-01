@@ -657,6 +657,37 @@ export function matchingParties(rows: PartyRow[], f: Filters, query: string) {
               : 0) || a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
     );
 }
+/** These Assembly results live in the state guides, outside the federal
+ * contest files. Match only current districts with their canonical URL.
+ * A directory result must lead to the same guide from the seat page. */
+export function stateElectionGuide(seat: Electorate) {
+  const state = seat.jurisdiction;
+  if (
+    (state !== 'vic' && state !== 'nsw') ||
+    seat.status !== 'current' ||
+    seat.state_code !== state ||
+    seat.chamber !== `${state}_la` ||
+    seat.url !== `/subject/electorate/${seat.slug}`
+  )
+    return null;
+  const district = seat.name.toLowerCase().replaceAll(' ', '-');
+  if (
+    !/^[a-z]+(?:-[a-z]+)*$/.test(district) ||
+    seat.slug !== `${state}-${state}-la-${state}-${district}`
+  )
+    return null;
+  return {
+    state,
+    district,
+    label: state === 'vic' ? '2026 election result' : '2023 election result',
+  };
+}
+
+// Count the guide only when there is no native timeline for the same seat.
+// Keep the original release counts intact for notifications and offline data.
+function seatResults(seat: Electorate) {
+  return seat.election_count || (stateElectionGuide(seat) ? 1 : 0);
+}
 export function matchingElectorates(
   rows: Electorate[],
   f: Filters,
@@ -697,12 +728,12 @@ export function matchingElectorates(
               !!r.party &&
               nameKey(partyName(r.party)) === nameKey(partyName(party)),
           )) &&
-        (!filterValue(f, 'results') || (e.election_count ?? 0) > 0),
+        (!filterValue(f, 'results') || seatResults(e) > 0),
     )
     .sort(
       (a, b) =>
         (filterValue(f, 'sort') === 'elections'
-          ? (b.election_count ?? 0) - (a.election_count ?? 0)
+          ? seatResults(b) - seatResults(a)
           : 0) || a.name.localeCompare(b.name),
     );
 }
