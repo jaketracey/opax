@@ -92,7 +92,8 @@ import { recordBarItems } from './RecordActions';
 import { RecordLoadError, isMissingRecord } from './RecordLoadError';
 import { FindControls } from './FindControls';
 import { records } from './runtime';
-import { recordCaveat, recordOriginal, recordSource } from './source';
+import { victorianContinuation } from './victorian';
+import { recordCaveat, recordOriginals, recordSource } from './source';
 import { useRead } from './useRead';
 
 // The web's taxonomy; unknown topics must not alter the search request.
@@ -296,6 +297,38 @@ function useFind(
   };
 }
 
+function readerParts(doc: DocumentRecord | null): ReaderPart[] {
+  // Chamber notes and bylines remain searchable, selectable transcript text.
+  const continuation = doc && victorianContinuation(doc);
+  const sections = continuation
+    ? continuation.sections.map((section) => ({
+        ...section,
+        text: serverPassage(section.text, { paragraphs: true }),
+      }))
+    : doc &&
+        !isVerbatimText(doc) &&
+        (recordKind(doc) === 'division' || hasMarkdownHeadings(doc.text))
+      ? markdownParts(doc.text)
+      : null;
+  if (sections)
+    return sections.flatMap((section, at) =>
+      textChunks(section.text, readerChunkTarget).map((text, index) => ({
+        id: `${at}-${index}`,
+        text,
+        ...(index === 0 && section.title ? { title: section.title } : {}),
+      })),
+    );
+  return textChunks(
+    (doc && isVerbatimText(doc) ? passageText : serverPassage)(doc?.text, {
+      paragraphs: true,
+    }),
+    readerChunkTarget,
+  ).map((text, index) => ({
+    id: String(index),
+    text,
+  }));
+}
+
 export default function DocumentReader({
   recordSlug,
   embedded = false,
@@ -330,30 +363,7 @@ export default function DocumentReader({
     { trailing: ios && canShare ? 2 : 1 },
   );
   const openAsk = useOpenAsk();
-  const parts = useMemo(() => {
-    // Divisions and other Markdown texts: headings become part titles.
-    if (
-      doc &&
-      !isVerbatimText(doc) &&
-      (recordKind(doc) === 'division' || hasMarkdownHeadings(doc.text))
-    )
-      return markdownParts(doc.text).flatMap((section, at) =>
-        textChunks(section.text, readerChunkTarget).map((text, index) => ({
-          id: `${at}-${index}`,
-          text,
-          ...(index === 0 && section.title ? { title: section.title } : {}),
-        })),
-      );
-    return textChunks(
-      (doc && isVerbatimText(doc) ? passageText : serverPassage)(doc?.text, {
-        paragraphs: true,
-      }),
-      readerChunkTarget,
-    ).map((text, index) => ({
-      id: String(index),
-      text,
-    }));
-  }, [doc]);
+  const parts = useMemo(() => readerParts(doc), [doc]);
   const passage = citedPassage ?? params.passage;
   const find = useFind(
     shown ? parts : [],
@@ -857,16 +867,16 @@ function RecordSourceLine({
   testID: string;
 }) {
   const source = recordSource(doc);
-  const original = recordOriginal(doc);
+  const originals = recordOriginals(doc);
   return (
     <SourceLine
       dateRole="recorded"
       asOf={recordDate(doc)}
       citation={[source.citation]}
-      originals={original ? [original] : []}
+      originals={originals}
       notes={[
         ...source.notes,
-        original
+        originals.length
           ? null
           : 'No official link is published for this record. Cite it by its title and date.',
       ]}
