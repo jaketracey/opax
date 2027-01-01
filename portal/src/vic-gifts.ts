@@ -37,15 +37,15 @@ export const vicGiftsReader=(assets:Fetcher):GiftsReader=>async()=>{
 /** Licence, provenance and identity checked again at the serving boundary. */
 export function clearedGiftRegisters(hub:GiftsHub):GiftsRegister[] {
   if(hub.schema!==1 || hub.source_index!==INDEX || !Array.isArray(hub.registers))return []
-  return hub.registers.filter(register=>{
+  const registers=hub.registers.filter(register=>{
     const d=register.document
     return d?.status==='cleared' && d.licence?.status==='open' && d.licence.url===CC && d.licence.policy_url==='https://www.vic.gov.au/copyright'
       && /^[a-f0-9]{64}$/.test(d.licence.policy_receipt?.sha256 || '') && Boolean(d.licence.policy_receipt?.snapshot)
       && sourceURL(d.url) && /^[a-f0-9]{64}$/.test(d.receipt?.sha256 || '') && Boolean(d.receipt?.snapshot)
-      && /^vic-gifts-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/.test(d.id) && Array.isArray(register.rows)
+      && /^vic-gifts-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/.test(d.id) && d.id===`vic-gifts-${d.period?.id}` && Array.isArray(register.rows)
   }).map(register=>({...register,rows:register.rows.filter(row=>{
     const d=register.document
-    return row.register_id===d.id && row.id===`${d.id}/${row.source_locator}` && /^table-[12]\/row-\d+$/.test(row.source_locator)
+    return row.register_id===d.id && row.id===`${d.id}/${row.source_locator}` && /^table-[12]\/row-[1-9]\d*$/.test(row.source_locator)
       && row.source_url===d.url && row.sha256===d.receipt.sha256 && row.snapshot===d.receipt.snapshot
       && row.licence_url===CC && row.licence===d.licence.name && row.period===d.period.label
       && ['Minister','Parliamentary secretary'].includes(row.role)
@@ -56,6 +56,11 @@ export function clearedGiftRegisters(hub:GiftsHub):GiftsRegister[] {
     const linked=official && officialKey(row.office_holder)===officialKey(official.name) && PERSON_PATHS.exact[official.name]===official.href
     return {...row,official:linked?official:null}
   })}))
+  // Row numbers restart in each period. Only a period-qualified ID can identify
+  // a disclosure. If that ID occurs twice, do not choose between the two rows.
+  const counts=new Map<string,number>()
+  for(const register of registers)for(const row of register.rows)counts.set(row.id,(counts.get(row.id) || 0)+1)
+  return registers.map(r=>({...r,rows:r.rows.filter(row=>counts.get(row.id)===1)})).filter(r=>r.rows.length)
 }
 
 function selected(hub:GiftsHub,period:string|null,person:string|null) {
@@ -64,6 +69,7 @@ function selected(hub:GiftsHub,period:string|null,person:string|null) {
   if(person)registers=registers.map(r=>({...r,rows:r.rows.filter(row=>row.official?.href===person)})).filter(r=>r.rows.length)
   return registers
 }
+const entries=(count:number,qualifier='')=>`${count} ${qualifier}${count===1?'entry':'entries'}`
 const tableRows=(registers:GiftsRegister[]):Row[]=>registers.flatMap(r=>r.rows.map(row=>({...row,href:row.official?.href || null})))
 const populatedFields=(rows:Row[])=>['date','estimated_value','action_taken'].filter(key=>rows.some(row=>row[key]!=null && row[key]!==''))
 
@@ -73,10 +79,17 @@ const receiptHTML=(register:GiftsRegister)=>{
 }
 function tableHTML(registers:GiftsRegister[],params:Record<string,string>,url:URL,id='vic-gifts-table') {
   const rows=tableRows(registers),config={...vicGiftsTableConfig(params,populatedFields(rows)),id}
+  config.columnsVisible?.push('period')
+  config.searchGuide={
+    hint:'Office holder, portfolio or period',
+    params:params.period?{period:params.period}:{},
+    empty:{message:'No matching entries. Try an office holder, portfolio or period. Givers and descriptions are excluded from search.',
+      links:[{label:'Browse all periods',href:'/register/vic-gifts'},{label:'Original DPC register',href:INDEX}]}
+  }
   const guarded=guardTableURL(config,url)
   const page=guarded.rejected?{rows:[],total:0,page:1,pageSize:25}:vicGiftsQuery(rows,config,guarded.query)
   const payload=JSON.stringify({config}).replace(/</g,'\\u003c')
-  return `<div data-register-table="${id}">${dataTableHTML(config,page,url)}<script type="application/json" data-register-config>${payload}</script></div>`
+  return `<p>Source links open each period’s register. Count rows from 1 below the table heading.</p><div data-register-table="${id}">${dataTableHTML(config,page,url)}<script type="application/json" data-register-config>${payload}</script></div>`
 }
 
 export async function vicGiftsPage(url:URL,read:GiftsReader,block:(title:string,text:string,links?:string,crumbs?:{label:string;href?:string}[])=>string) {
@@ -87,15 +100,16 @@ export async function vicGiftsPage(url:URL,read:GiftsReader,block:(title:string,
     if(!all.length)return unavailable()
     const period=url.searchParams.get('period')
     const registers=selected(hub,period,null)
-    if(period && !registers.length)return {title:'Register period not found · OPAX',description:'This period is not in the register.',status:404,noindex:true,prerender:block('Register period not found','Choose a period from the Victorian gifts register.')}
+    if(period && !registers.length)return {title:'Register period not found · OPAX',description:'This period is not in the register.',status:404,noindex:true,prerender:block('Register period not found','This period is outside the Victorian gifts registers available here.')+
+      `<section class="wrap vic-gifts-content"><p><a href="/register/vic-gifts">Browse all reporting periods</a> or <a href="${INDEX}">check the original DPC register</a>.</p></section>`}
     const rows=tableRows(registers),totals=new Map<string,{name:string;href:string|null;count:number}>()
     for(const row of rows){const source=row as unknown as GiftsRow,key=source.official?.name || source.office_holder
       const total=totals.get(key)||{name:key,href:source.official?.href || null,count:0};total.count++;totals.set(key,total)}
-    const description=`${rows.length} published entries across ${registers.length} reporting period${registers.length===1?'':'s'}, for Victorian ministers and parliamentary secretaries.`
+    const description=`${entries(rows.length,'published ')} across ${registers.length} reporting period${registers.length===1?'':'s'}, for Victorian ministers and parliamentary secretaries.`
     const receipts=registers.map(receiptHTML).join('')
-    const totalsHTML=[...totals.values()].sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name)).map(t=>`<li>${t.href?`<a href="${esc(t.href)}">${esc(t.name)}</a>`:esc(t.name)} <span>${t.count} entries</span></li>`).join('')
+    const totalsHTML=[...totals.values()].sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name)).map(t=>`<li>${t.href?`<a href="${esc(t.href)}">${esc(t.name)}</a>`:esc(t.name)} <span>${entries(t.count)}</span></li>`).join('')
     return {title:'Victorian gifts and hospitality · OPAX',description,status:200,noindex:Boolean(url.search),
-      prerender:block('Victorian gifts and hospitality',description,`<p class="vic-gifts-receipt">Source: <a href="${INDEX}">Victorian DPC</a> · Snapshot ${esc(hub.generated_at.slice(0,10))} UTC · <a href="${CC}">CC BY 4.0</a></p>`,[{label:'Victorian gifts and hospitality'}])+`<div class="wrap vic-gifts-content"><nav class="vic-gifts-periods" aria-label="Reporting periods"><a href="/register/vic-gifts"${!period?' aria-current="page"':''}>All periods</a>${all.map(r=>`<a href="/register/vic-gifts?period=${r.document.period.id}"${period===r.document.period.id?' aria-current="page"':''}>${esc(r.document.period.label)} · ${r.rows.length}</a>`).join('')}</nav><p>DPC publishes accepted gifts, benefits and hospitality disclosed in ordinary returns. Portfolios are those in the original period register. Entry counts do not establish the value or number of individual gifts.</p><section aria-labelledby="vic-gifts-totals"><h2 id="vic-gifts-totals">Entries by office holder</h2><ul class="vic-gifts-totals">${totalsHTML}</ul>${receipts}</section><section aria-labelledby="vic-gifts-entries"><h2 id="vic-gifts-entries">Published entries</h2><p>Search by office holder, portfolio or reporting period. Dates, estimated values and actions are shown only when supplied in separate source fields.</p>${tableHTML(registers,period?{period}:{},url)}${receipts}</section><section aria-labelledby="vic-gifts-source"><h2 id="vic-gifts-source">Source and reuse</h2><p><a href="${INDEX}">Department of Premier and Cabinet · ministerial register</a>. Published twice yearly, following Parliament’s ordinary return cycle. ${esc(hub.attribution)}. ${esc(hub.changes)}</p><p>The linked <a href="https://www.vic.gov.au/copyright">website licence</a> grants CC BY 4.0 with images, branding and third-party exceptions. This projection contains register text; donor addresses are omitted.</p>${receipts}</section></div>`}
+      prerender:block('Victorian gifts and hospitality',description,`<p class="vic-gifts-receipt">Source: <a href="${INDEX}">Victorian DPC</a> · Snapshot ${esc(hub.generated_at.slice(0,10))} UTC · <a href="${CC}">CC BY 4.0</a></p>`,[{label:'Victorian gifts and hospitality'}])+`<div class="wrap vic-gifts-content"><p><a href="#vic-gifts-entries">Search published entries</a></p><nav class="vic-gifts-periods" aria-label="Reporting periods"><a href="/register/vic-gifts"${!period?' aria-current="page"':''}>All periods</a>${all.map(r=>`<a href="/register/vic-gifts?period=${r.document.period.id}"${period===r.document.period.id?' aria-current="page"':''}>${esc(r.document.period.label)} · ${r.rows.length}</a>`).join('')}</nav><p>DPC publishes accepted gifts, benefits and hospitality disclosed in ordinary returns. Portfolios are those in the original period register. Entry counts do not establish the value or number of individual gifts. The period is the reporting window for the return. Dates, estimated values and actions are shown only when supplied in separate source fields.</p><section aria-labelledby="vic-gifts-totals"><h2 id="vic-gifts-totals">Entries by office holder</h2><ul class="vic-gifts-totals">${totalsHTML}</ul>${receipts}</section><section aria-labelledby="vic-gifts-entries"><h2 id="vic-gifts-entries" tabindex="-1">Published entries</h2>${tableHTML(registers,period?{period}:{},url)}${receipts}</section><section aria-labelledby="vic-gifts-source"><h2 id="vic-gifts-source">Source and reuse</h2><p><a href="${INDEX}">Department of Premier and Cabinet · ministerial register</a>. Published twice yearly, following Parliament’s ordinary return cycle. ${esc(hub.attribution)}. ${esc(hub.changes)}</p><p>The linked <a href="https://www.vic.gov.au/copyright">website licence</a> grants CC BY 4.0 with images, branding and third-party exceptions. This projection contains register text; donor addresses are omitted.</p>${receipts}</section></div>`}
   }catch{return unavailable()}
 }
 
@@ -103,7 +117,7 @@ export async function vicGiftsPersonBlock(href:string,read:GiftsReader,url:URL):
   try{
     const registers=selected(await read(),null,href)
     if(!registers.length)return ''
-    return `<section id="subject-vic-gifts" class="vic-gifts-content"><h2>Victorian gifts and hospitality</h2><p>${registers.reduce((n,r)=>n+r.rows.length,0)} published entries. <a href="/register/vic-gifts">Browse all reporting periods</a>.</p>${tableHTML(registers,{person:href},url,'person-vic-gifts-table')}${registers.map(receiptHTML).join('')}</section>`
+    return `<section id="subject-vic-gifts" class="vic-gifts-content"><h2>Victorian gifts and hospitality</h2><p>${entries(registers.reduce((n,r)=>n+r.rows.length,0),'published ')}. The period is the reporting window for the return. <a href="/register/vic-gifts">Browse all reporting periods</a>.</p>${tableHTML(registers,{person:href},url,'person-vic-gifts-table')}${registers.map(receiptHTML).join('')}</section>`
   }catch{return ''}
 }
 

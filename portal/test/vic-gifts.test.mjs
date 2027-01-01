@@ -128,3 +128,56 @@ test('actual Worker dispatch registers page and API routes without production bi
  const result=await worker.fetch(new Request('https://opax.com.au/api/register/vic-gifts?q=Jamie'),env,{});assert.equal(result.status,200);assert.equal((await result.json()).total,0);
  assert.match(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'),/"\/register\/vic-gifts", "\/register\/vic-gifts\/"/);
 });
+
+test('a repeated source row number is identifiable by period on the register and person page, including after hydration',async()=>{
+ const person=staged.registers[0].rows[0].official.href;
+ const lookup=new Map(staged.registers.map(r=>[r.document.url,r.document.period.label]));
+ for(const path of ['/register/vic-gifts',person]){
+  const url=new URL(path,'https://opax.test');
+  const html=path===person?await vicGiftsPersonBlock(person,async()=>staged,url):(await vicGiftsPage(url,async()=>staged,block)).prerender;
+  const dom=new JSDOM(html,{url:url.href}),doc=dom.window.document;
+  const check=()=>{
+   const rows=[...doc.querySelectorAll('tbody tr')];
+   assert.equal(rows.length,25);
+   assert.ok(new Set(rows.map(tr=>tr.querySelector('[data-label="Source row"] a').href)).size>1);
+   for(const tr of rows){
+    const link=tr.querySelector('[data-label="Source row"] a');
+    assert.ok(lookup.has(link.href));
+    assert.equal(tr.querySelector('[data-label="Period"]')?.textContent,lookup.get(link.href));
+    assert.ok(tr.querySelector('.dt-phone').textContent.includes(lookup.get(link.href)));
+   }
+  };
+  const previous=globalThis.MutationObserver;globalThis.MutationObserver=dom.window.MutationObserver;
+  try{
+   check();
+   hydrateRegisterTables(doc);await new Promise(setImmediate);
+   check();
+  }finally{doc.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=previous;dom.window.close();}
+ }
+});
+
+test('readers can skip holder totals and recover from an unavailable reporting period',async()=>{
+ const page=async suffix=>new JSDOM((await vicGiftsPage(new URL('https://opax.test/register/vic-gifts'+suffix),read,block)).prerender).window.document;
+ const doc=await page('');
+ assert.ok(doc.querySelector('a[href="#vic-gifts-entries"]'));
+ assert.equal(doc.querySelector('#vic-gifts-entries').getAttribute('tabindex'),'-1');
+ assert.ok((await page('?period=missing')).querySelector('a[href="/register/vic-gifts"]'));
+ const empty=await page('?period='+period.id+'&vicGifts.q=concert');
+ assert.match(empty.querySelector('.dt-empty').textContent,/Givers and descriptions are excluded/);
+ assert.equal(empty.querySelector('.dt-empty a[href^="https:"]').href,fixture.source_index);
+ assert.equal(empty.querySelector('form input[name="period"]').value,period.id);
+ assert.equal(empty.querySelector('[data-search]').name,'vicGifts.q');
+});
+
+test('source row numbers start at one and conflicting locators within a period cannot be attributed',async()=>{
+ for(const locator of ['table-1/row-0','table-2/row-01','table-1/row-3#fake',row.source_locator]){
+  const h=structuredClone(fixture);
+  h.registers[0].rows.push({...row,id:registerId+'/'+locator,source_locator:locator,giver:'Other fixture'});
+  const rows=clearedGiftRegisters(h).flatMap(r=>r.rows);
+  assert.equal(rows.length,locator===row.source_locator?0:1);
+  assert.ok(rows.every(r=>r.giver===row.giver));
+  const csv=await api('?format=csv',async()=>h);
+  assert.equal(csv.status,locator===row.source_locator?503:200);
+  assert.ok(!(await csv.text()).includes('Other fixture'));
+ }
+});

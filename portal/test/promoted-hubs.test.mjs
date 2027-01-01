@@ -66,7 +66,8 @@ test('real Worker renders both promoted hubs and Victorian person gifts with dis
       assert.equal(response.status, 200, href);
       const html = await response.text();
       assert.ok(html.includes('id="subject-vic-gifts"'), href);
-      assert.ok(html.includes(`${count} published entries.`), href);
+      const disclosureCount = count === 1 ? '1 published entry.' : `${count} published entries.`;
+      assert.ok(html.includes(disclosureCount), href);
     }
     assert.deepEqual(outbound, []);
   } finally {restore();}

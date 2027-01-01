@@ -36,6 +36,7 @@ const SAMPLES = {
   'act-invoices': ['/register/act-invoices'],
   'state-contracts': ['/money/state-contracts'],
   audit: ['/audit', '/audit/some-report'],
+  'pay-record': ['/pay-record/325235', '/pay-record/6E4'],
   'source-report': ['/report/some-report'],
   'official-reports': ['/official-reports', ...Object.values(REPORT_COLLECTIONS).map((c) => `/official-reports/${c.path}`)],
   static: Object.keys(STATIC_PAGES).map((k) => `/${k}`),
@@ -67,6 +68,16 @@ test('every route in the Worker table, and every app view, is named in page_path
     assert.notEqual(safePath(`https://opax.com.au${path}?q=private#private`), '/other', path);
     assert.notEqual(safePath(`https://opax.com.au/#${path}`), '/other', `${path} from an older hash link`);
   }
+});
+
+test('pay history analytics never identify a member or capture extra path text', () => {
+  for (const path of SAMPLES['pay-record']) {
+    assert.equal(safePath(path + '?q=private'), '/pay-record/[id]');
+    assert.equal(safePath('/#' + path), '/pay-record/[id]');
+    assert.equal(safePath(path + '/extra'), '/other');
+  }
+  for (const path of ['/pay-record', '/pay-record/009d2', '/pay-record/private-name'])
+    assert.equal(safePath(path), '/other');
 });
 
 // Variants inside a kind come from the real sources, not from this file.

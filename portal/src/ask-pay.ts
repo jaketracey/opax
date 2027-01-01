@@ -2,8 +2,7 @@ import { datedPay } from './pay-history'
 import { inferPeriod } from './ask-period'
 import type { RecordQuestion } from './ask-records'
 import type { CatalogRecord } from './catalog-search'
-import { parliamentaryRate, payPeriod, payPersonRecord, payGeneralRecords } from './pay-records.mjs'
-import { personUrl } from '../public/party-page.js'
+import { payPersonHref, parliamentaryRate, payPeriod, payPersonRecord, payGeneralRecords } from './pay-records.mjs'
 import { loadOffices, officePayAnswer, officeEvidence, generalOfficeQuestion, PARLIAMENTARY_SECRETARY, type ParliamentSide, type ReportedHeads } from './ask-pay-offices'
 
 /**
@@ -103,7 +102,7 @@ const loading = (pct: number) => pct ? `${pct}%` : 'none'
 const financialYear = (start: number) => `${start}–${String(start + 1).slice(2)}`
 /** Must fold exactly as scripts/build_pay.py does: pay.json's names are keyed by it. */
 const fold = (s: string) => s.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ').trim()
-const personHref = (name: string) => `${personUrl(name)}#person-pay`
+type NamedPayPerson = PayPerson & { id: string }
 
 /** Pay is in the question, and it is a parliamentarian's: what the record search
  *  should carry pay evidence for, whether or not a calculated answer follows. */
@@ -118,7 +117,7 @@ export function isPayQuestion(input: RecordQuestion): boolean {
   return PAY_WORDS.test(q) && (RANKING.test(q) || AMOUNT.test(q) || COMPARED.test(q)) && !NOT_THEIR_PAY.test(q)
 }
 
-function peopleNamed(question: string, data: PayData): PayPerson[] {
+function peopleNamed(question: string, data: PayData): NamedPayPerson[] {
   const q = ` ${fold(question.replace(/['’]s\b/g, ''))} `
   const hits = new Map<string, number>()
   for (const [name, id] of Object.entries(data.names)) {
@@ -131,7 +130,7 @@ function peopleNamed(question: string, data: PayData): PayPerson[] {
       if (holders.length === 1) hits.set(holders[0].id, word.length)
     }
   }
-  return [...hits.keys()].map(id => data.people[id]).filter(Boolean)
+  return [...hits.keys()].filter(id => data.people[id]).map(id => ({ ...data.people[id], id }))
 }
 
 type Source = { resource: string; title: string; href: string; url: string; kind: string; snippet: string; cited: boolean; source?: string; dateLabel?: string; date?: string }
@@ -196,7 +195,7 @@ function rankingAnswer(question: string, data: PayData) {
     b.add(`\n\n| Parliamentarian |${withParty ? ' Party |' : ''} Post | Loading | Salary a year |\n| --- |${withParty ? ' --- |' : ''} --- | ---: | ---: |`)
     for (const row of rows) {
       b.add(`\n| ${plain(row.name)} |${withParty ? ` ${plain(row.party || 'Unknown')} |` : ''} ${plain(row.post)}${row.assumed ? ' (if named in the Opposition Leader’s notice)' : ''} | ${loading(row.pct)} | ${aud(row.salary)} |`)
-      b.cite(`${row.name}: ${aud(row.salary)} a year`, personHref(row.name), `${row.name}${row.party ? ` (${row.party})` : ''}, ${row.post}: base salary ${aud(base(data).amount)} plus a loading of ${loading(row.pct)}, ${aud(row.salary)} a year.`, 'Parliamentary Handbook and Remuneration Tribunal, joined by Opax', 2)
+      b.cite(`${row.name}: ${aud(row.salary)} a year`, payPersonHref(row.name, row.id), `${row.name}${row.party ? ` (${row.party})` : ''}, ${row.post}: base salary ${aud(base(data).amount)} plus a loading of ${loading(row.pct)}, ${aud(row.salary)} a year.`, 'Parliamentary Handbook and Remuneration Tribunal, joined by Opax', 2)
     }
   }
   if (LOWEST.test(question) && !/\bhighest\b/i.test(question)) {
@@ -225,7 +224,7 @@ function rankingAnswer(question: string, data: PayData) {
     const per = limit || (sides.length > 2 ? 2 : 3)
     table(sides.flatMap(side => side.rows.slice(0, per)).sort((x, y) => y.salary - x.salary), true)
     return finish(b, data, [
-      { label: `${top.name}’s pay over time`, href: personHref(top.name) },
+      { label: `${top.name}’s pay over time`, href: payPersonHref(top.name, top.id) },
       { label: 'Who is the highest paid politician overall?', href: '/ask?q=' + encodeURIComponent('Who is the highest paid politician?') },
     ])
   }
@@ -240,13 +239,13 @@ function rankingAnswer(question: string, data: PayData) {
   b.instrument('handbook', HANDBOOK_SENTENCE)
   table(scoped.slice(0, limit || 5), named.length !== 1)
   return finish(b, data, [
-    { label: `${top.name}’s pay over time`, href: personHref(top.name) },
+    { label: `${top.name}’s pay over time`, href: payPersonHref(top.name, top.id) },
     ...(named.length ? [{ label: 'Who is the highest paid politician overall?', href: '/ask?q=' + encodeURIComponent('Who is the highest paid politician?') }]
       : [{ label: 'Between Labor and Liberal, who is paid the most?', href: '/ask?q=' + encodeURIComponent('Between Labor and Liberal, who is the highest paid politician?') }]),
   ])
 }
 
-function personAnswer(person: PayPerson, data: PayData) {
+function personAnswer(person: NamedPayPerson, data: PayData) {
   const b = answerBuilder(data)
   const name = plain(person.name)
   if (person.now) {
@@ -273,12 +272,12 @@ function personAnswer(person: PayPerson, data: PayData) {
   ].filter(Boolean)
   b.add(`\n\n${notes.join(' ')}`)
   return finish(b, data, [
-    { label: `${person.name}’s pay, year by year`, href: personHref(person.name) },
+    { label: `${person.name}’s pay, year by year`, href: payPersonHref(person.name, person.id) },
     { label: 'Who is the highest paid politician?', href: '/ask?q=' + encodeURIComponent('Who is the highest paid politician?') },
   ])
 }
 
-function comparePeople(people: PayPerson[], data: PayData) {
+function comparePeople(people: NamedPayPerson[], data: PayData) {
   const b = answerBuilder(data)
   const rate = (p: PayPerson) => p.now?.salary ?? p.spells[p.spells.length - 1][4]
   const rows = [...people].sort((x, y) => rate(y) - rate(x)).slice(0, 6)
@@ -291,9 +290,9 @@ function comparePeople(people: PayPerson[], data: PayData) {
   for (const p of rows) {
     const last = p.spells[p.spells.length - 1]
     b.add(`\n| ${plain(p.name)} | ${plain(p.now?.post ?? `${last[2]} (left ${p.to ? day(p.to) : 'parliament'})`)} | ${loading(p.now?.pct ?? last[3])} | ${aud(rate(p))} |`)
-    b.cite(`${p.name}: ${aud(rate(p))} a year`, personHref(p.name), `${p.name}: ${aud(rate(p))} a year.`, 'Parliamentary Handbook and Remuneration Tribunal, joined by Opax', 2)
+    b.cite(`${p.name}: ${aud(rate(p))} a year`, payPersonHref(p.name, p.id), `${p.name}: ${aud(rate(p))} a year.`, 'Parliamentary Handbook and Remuneration Tribunal, joined by Opax', 2)
   }
-  return finish(b, data, rows.slice(0, 2).map(p => ({ label: `${p.name}’s pay over time`, href: personHref(p.name) })))
+  return finish(b, data, rows.slice(0, 2).map(p => ({ label: `${p.name}’s pay over time`, href: payPersonHref(p.name, p.id) })))
 }
 
 /** Match recorded portfolio titles, including the ordinary reversed form ("Defence Minister").
@@ -325,7 +324,7 @@ function ministerAnswer(named:{row:PayRow;title:string},data:PayData) {
   b.instrument('ministerial-report',`${row.post}: ${aud(row.salary)} a year in salary, calculated from base salary ${aud(step.amount)} plus ${loading(row.pct)}.`)
   b.instrument('handbook',`${row.name} holds the following offices: ${(row.roles??[]).join('; ')}. The highest applicable ministerial rate is ${row.post}, ${loading(row.pct)} of base salary in addition to base salary.`)
   b.add(`\n\n${context(data)}`)
-  return finish(b,data,[{label:`${row.name}’s pay over time`,href:personHref(row.name)}])
+  return finish(b,data,[{label:`${row.name}’s pay over time`,href:payPersonHref(row.name, row.id)}])
 }
 
 function postAnswer(question: string, data: PayData) {

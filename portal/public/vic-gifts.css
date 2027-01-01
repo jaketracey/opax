@@ -9,3 +9,12 @@
 .vic-gifts-totals span{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .vic-gifts-receipt{font:var(--type-fine);color:var(--ink-soft);overflow-wrap:anywhere;margin-block:var(--space-row)}
 .vic-gifts-content [data-register-table]{margin-block:var(--space-group)}
+@media (width < 700px) {
+  .vic-gifts-content { container-type: inline-size; overflow-wrap: anywhere; }
+  .vic-gifts-content .dt-toolbar { contain: layout; position: relative; z-index: 3; }
+  @container (width < 16rem) {
+    .vic-gifts-totals li { flex-wrap: wrap; gap: var(--space-line) var(--space-row); }
+    .vic-gifts-content .dt-toolbar { display: flex; flex-direction: column; align-items: stretch; }
+    .vic-gifts-content .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  }
+}

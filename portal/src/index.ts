@@ -28,6 +28,7 @@ import { runSocialPublication, socialStatus, socialEngagement, publicationCopy, 
 import { positionEvidence, positionProposalQuote, positionEligibilityQuotes, positionCostQuote, isPositionEligibilityQuestion, isPositionCostQuestion, isPositionDetailQuestion, positionPointSupported, normalizePositionDraft } from './position-evidence'
 import { fundingResearchFollowUp, rankedMoneyAnswer } from './ask-money'
 import { paidAnswer, mentionsPay, mentionsOfficePay } from './ask-pay'
+import { payRecordPage } from './pay-record'
 import { agencyHeadRanking, remunerationFollowupPassages } from './ask-remuneration'
 import { rewriteFollowUp, clarifyPayload, REWRITE_SYSTEM, type FollowUpRewrite } from './ask-rewrite'
 import { buildPersonOverview, isPersonOverviewCandidate, isPersonOverviewIntent, isPersonRecentCandidate, isPersonRecentIntent, OVERVIEW_INSTRUCTIONS, OVERVIEW_CAPS, OVERVIEW_RETRIEVAL_MS, OVERVIEW_FIRST_ANSWER_MS, OVERVIEW_VERIFICATION_MS, type OverviewPack, type OverviewSpeech, type PersonContext } from './ask-person-overview'
@@ -4139,6 +4140,7 @@ type SeoRoute =
   | { kind: 'state-contracts' }
   | { kind: 'audit'; id: string | null }
   | { kind: 'source-report'; slug: string }
+  | { kind: 'pay-record'; id: string }
   | { kind: 'explainer'; path: string }
   | { kind: 'official-reports'; type: ReportType | null }
   | { kind: 'static'; page: keyof typeof STATIC_PAGES }
@@ -4190,6 +4192,8 @@ const GRANT_RECIPIENT_ID_RE = /^(?:abn:\d{11}|name:[a-z0-9 .&'()-]{2,120}|person
 /** Route table for real paths. Trailing slashes tolerated, never canonical. */
 function matchSeoRoute(url: URL): SeoRoute | null {
   const path = url.pathname.replace(/\/+$/, '') || '/'
+  const salary = /^\/pay-record\/([A-Z0-9]{3,12})$/.exec(path)
+  if (salary) return { kind: 'pay-record', id: salary[1] }
   if (path === '/explainers' || path.startsWith('/explainers/'))
     return explainerPages.some(page => page.path === path) ? { kind: 'explainer', path } : { kind: 'notfound' }
   const editions = /^\/editions(?:\/(\d{4}-\d{2}(?:-\d{2})?))?$/.exec(path)
@@ -4800,6 +4804,11 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
       try { return base(await officialReportsPage(route.type, url, env.ASSETS)) }
       catch { return base({ title: 'Official reports temporarily unavailable · OPAX', description: 'The report catalogue is temporarily unavailable.', status: 503,
         prerender: prerenderBlock('Official reports temporarily unavailable', 'Please try again shortly.', '') }) }
+    }
+    case 'pay-record': {
+      try { return base({ ...payRecordPage(route.id, await sharedAssetJson(env, '/pay.json')), noindex: true }) }
+      catch { return base({ title: 'Parliamentary pay unavailable · OPAX', description: 'The salary records are temporarily unavailable.', status: 503,
+        prerender: prerenderBlock('Parliamentary pay unavailable', 'Please try again shortly.', '') }) }
     }
     case 'source-report': {
       try {
@@ -6472,8 +6481,8 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   // Election coverage names unavailable grants, but renders no financial records.
   // Its renderer owns any future caveat alongside an actual political money pairing.
   // The policy pages (privacy, support, terms, security) name no association between records.
-  // Official report records quote a publisher's own document; they pair no records.
-  if (!meta.notFound && route.kind !== 'official-reports' && !(route.kind === 'hub' && ['vic-election', 'nsw-election'].includes(route.hub)) && !(route.kind === 'static' && SERVER_PANELS.has(route.page)) && route.kind !== 'source-report')
+  // Official reports and statutory salary histories show no political money relationship.
+  if (!meta.notFound && route.kind !== 'official-reports' && !(route.kind === 'hub' && ['vic-election', 'nsw-election'].includes(route.hub)) && !(route.kind === 'static' && SERVER_PANELS.has(route.page)) && route.kind !== 'source-report' && route.kind !== 'pay-record')
     meta.prerender=associationCaveat(meta.prerender || '',`${meta.description} ${meta.prerender || ''}`)
   // Every page prints its trail in the server HTML too (readers without
   // scripts, crawlers), from the menus' own list; the app's strip replaces it
@@ -6542,7 +6551,7 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (route.kind === 'official-reports') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/official-reports.css">' + (route.type ? '<script type="module" src="/official-reports.js"></script>' : ''), { html: true }) } })
-  if (route.kind === 'source-report') rewriter.on('script[src]', { element(el) {
+  if (route.kind === 'source-report' || route.kind === 'pay-record') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/report-records.css">', { html: true }) } })
   if (route.kind === 'instruments' || route.kind === 'audit' || route.kind === 'budget') rewriter.on('script[src]', { element(el) {
@@ -7919,7 +7928,7 @@ export default {
       if (!['GET','HEAD'].includes(request.method)) return communityResponse(new Response(null,{status:405,headers:{allow:'GET, HEAD'}}))
       return communityResponse(reportRoute ? await serveSeoPage(reportRoute, url, request, env, ctx) : await editionFeed(request, env))
     }
-    if ((reportRoute?.kind === 'source-report' || reportRoute?.kind === 'official-reports' || reportRoute?.kind === 'explainer') && ['GET', 'HEAD'].includes(request.method))
+    if ((reportRoute?.kind === 'source-report' || reportRoute?.kind === 'pay-record' || reportRoute?.kind === 'official-reports' || reportRoute?.kind === 'explainer') && ['GET', 'HEAD'].includes(request.method))
       return communityResponse(await serveSeoPage(reportRoute, url, request, env, ctx))
     // Public app adapters use this Worker's journal/assets, before any staging
     // proxy or general retrieval dispatch. No composition callback is supplied.

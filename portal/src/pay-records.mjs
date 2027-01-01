@@ -5,7 +5,7 @@
 // the model when a pay question is too loose for the calculated answer (a
 // misspelt name, a vague or compound question). One text, one place.
 
-import { personUrl } from '../public/party-page.js';
+import { PERSON_PATHS } from '../public/party-page.js';
 
 const whole = n => Number(n).toLocaleString('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
 const fy = y => `${y}-${String(Number(y) + 1).slice(2)}`;
@@ -16,7 +16,13 @@ const LIMITS = 'A salary entitlement set by instrument, not a payslip: electorat
 // The model is handed 1,800 characters of a record (ask-records.ts).
 const ROOM = 1720;
 
-const personHref = name => personUrl(name) + '#person-pay';
+// The profile looks up pay by the roster name. A folded alias can reach
+// a profile with no matching salary section. Keep the Handbook ID intact.
+export function payPersonHref(name, id) {
+  const path = PERSON_PATHS.exact[name];
+  if (/^\/subject\/person\/[a-z0-9-]+$/.test(path)) return path + '#person-pay';
+  return /^[A-Z0-9]{3,12}$/.test(id) ? '/pay-record/' + id : '/pay.json';
+}
 const sourceUrl = (pay, id) => pay.meta.sources.find(src => src.id === id)?.url || '';
 
 // Only spell ends are exclusive. The person's own departure date is already inclusive.
@@ -45,7 +51,7 @@ export function payPersonRecord(pay, id) {
   }
   const from = year(p.from), to = year(p.to || asAt);
   return {
-    key: 'pay:' + id, kind: 'pay', title: `${p.name} — pay for the posts held`, href: personHref(p.name),
+    key: 'pay:' + id, kind: 'pay', title: `${p.name} — pay for the posts held`, href: payPersonHref(p.name, id),
     snippet: [lead, peak, total, posts.replace(/;$/, '.'), years, LIMITS].join(' '),
     extra: { slug: 'pay-' + id.toLowerCase(), record_id: id, speakers: [p.name], parties: p.party ? [p.party] : [], state: 'federal',
       from, to, source: PAY_SOURCE, url: sourceUrl(pay, 'mp-determination'), dateLabel: period(from, to) },
