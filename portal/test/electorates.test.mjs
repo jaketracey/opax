@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { representationAt, validDate, profileHTML, findPerson, outlineHTML, displayName } from '../public/electorates.js';
+import { representationAt, validDate, profileHTML, directorySpec, findPerson, outlineHTML, displayName } from '../public/electorates.js';
 
 const detail = { capacity: 5, terms: [
   { person_id: 'a', start: '2020-01-01', end: '2024-01-01', start_precision: 'day', end_precision: 'day', party_periods: [{ party: 'Labor', start: '2020-01-01', end: '2022-01-01' }, { party: 'Independent', start: '2022-01-01', end: '2024-01-01' }] },
@@ -24,6 +24,33 @@ test('ambiguous person names never auto-join', () => {
 const manifest = JSON.parse(readFileSync(new URL('../public/electorates/manifest.json', import.meta.url)));
 const publicFile = (path) => new URL(`../public${path}`, import.meta.url);
 const index = JSON.parse(readFileSync(publicFile(manifest.index_url)));
+test('the results filter and links include every NSW district with a published 2023 count', async t => {
+  const results = JSON.parse(readFileSync(new URL('../src/nsw-2023.json', import.meta.url)));
+  t.mock.method(globalThis, 'fetch', async path => Response.json(JSON.parse(readFileSync(publicFile(path)))));
+  const spec = await directorySpec();
+  const hasResults = spec.filters.find(f => f.key === 'results').test;
+  const byElections = spec.sorts.find(([key]) => key === 'elections')[2];
+  const nsw = spec.items.filter(e => e.jurisdiction === 'nsw');
+  const districts = nsw.filter(hasResults).sort(byElections);
+  assert.equal(districts.length, 93);
+  assert.deepEqual(districts.map(e => e.name).sort(), Object.values(results).map(r => r.name).sort());
+  for (const seat of districts) {
+    const slug = seat.slug.replace(/^nsw-nsw-la-nsw-/, '');
+    assert.equal(results[slug].name, seat.name);
+    const row = spec.row(seat);
+    assert.ok(row.includes(`href="/nsw-election-2027/${slug}"`));
+    assert.match(row, /2023 election result/);
+    assert.doesNotMatch(row, /No election results/);
+    assert.deepEqual(seat.representatives, index.electorates.find(e => e.slug === seat.slug).representatives);
+  }
+  const council = nsw.find(e => e.chamber === 'nsw_lc');
+  assert.equal(hasResults(council), false);
+  assert.doesNotMatch(spec.row(council), /nsw-election-2027/);
+  assert.ok(byElections(districts.at(-1), council) < 0);
+  const penrith = JSON.parse(readFileSync(publicFile(districts.find(e => e.name === 'Penrith').detail_url)));
+  assert.match(profileHTML(penrith), /href="\/nsw-election-2027\/penrith"/);
+  assert.doesNotMatch(profileHTML(penrith, '2023-03-25'), /nsw-election-2027/);
+});
 test('profile facts keep current and historical seats linked without duplicating recorded affiliations', async () => {
   const { personRepresentationRows, personElectorateLinksHTML } = await import('../public/electorates.js');
   const people = JSON.parse(readFileSync(publicFile(manifest.people_url))).people;

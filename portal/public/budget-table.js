@@ -15,6 +15,8 @@ export const aggregateConfig = {
     {key:'snapshot',label:'Snapshot',type:'text'},
     {key:'sha256',label:'SHA-256',type:'text'},
     {key:'table_id',label:'Full source table',type:'text'},
+    {key:'published_value',label:'Published figure',type:'text',sortable:false},
+    {key:'published_unit',label:'Published unit',type:'text'},
   ],
   primaryLink:row=>row.source_url,
   phone:{meta:['release','status','citation','licence']},

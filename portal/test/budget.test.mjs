@@ -75,7 +75,11 @@ test('actual Worker serves /budget, removes app scripts and loads styles without
 test('each of the four aggregates has a server-rendered estimates-versus-actuals chart table',async()=>{
  for(const [metric,label] of Object.entries({receipts:'Receipts',payments:'Payments',underlying_cash_balance:'Underlying cash balance',net_debt:'Net debt'})){
   const p=await budgetPage(new URL('https://opax.com.au/budget?metric='+metric),read,block);const d=new JSDOM(p.prerender).window.document;
-  assert.equal(d.querySelector('.budget-chart caption').textContent,label+': estimates and actuals (AUD billion)');
+  const region=d.querySelector('.budget-chart-scroll[role="region"][tabindex="0"]');
+  assert.ok(region);
+  const caption=region.querySelector('.budget-chart caption');
+  assert.equal(caption.textContent,label+': estimates and actuals (AUD billion)');
+  assert.equal(d.getElementById(region.getAttribute('aria-labelledby')),caption);
   assert.equal(d.querySelector('[aria-label="Choose fiscal aggregate"] [aria-current]').textContent,label);
  }
 });
@@ -102,18 +106,35 @@ test('budget source disclosures have separate summary and original-paper link st
  }
 });
 
-test('published federal amounts keep exact whole AUD in hydrated tables and CSV across every fiscal year',async()=>{
+test('headline and comparison citations show figures in the original scale even when the chart rounds them',async()=>{
+ const h=structuredClone(fixture);
+ const actual={...row('2026-27','net_debt',549969,'actual'),unit:'AUD million',vintage:'FBO'};
+ h.aggregates.push(actual);
+ const p=await budgetPage(new URL('https://opax.com.au/budget?metric=net_debt'),async()=>h,block);
+ const doc=new JSDOM(p.prerender).window.document;
+ const chart=doc.querySelector('.budget-chart tbody td:last-child');
+ assert.equal(chart.querySelector('strong').textContent,'550.0');
+ assert.match(chart.querySelector('.budget-receipt').textContent,/\$549,969 million/);
+ assert.match(doc.querySelector('.budget-cards article:nth-child(3) .budget-receipt').textContent,/-\$31\.5 billion/);
+ doc.defaultView.close();
+});
+
+test('published federal amounts keep original figures, units and exact whole AUD in tables and CSV every year',async()=>{
  const hub=JSON.parse(readFileSync(new URL('../public/budget/data.json',import.meta.url),'utf8'));
  const load=async path=>path==='/budget/data.json'?hub:null;
  for(const year of new Set(hub.aggregates.map(r=>r.fiscal_year))){
   const page=await budgetPage(new URL('https://opax.com.au/budget?year='+year),load,block);
   const doc=new JSDOM(page.prerender).window.document;
   const rows=JSON.parse(doc.querySelector('[data-budget-rows]').textContent);
-  const expected=hub.aggregates.filter(r=>r.fiscal_year===year).map(r=>Number(r.value+(r.unit==='AUD million'?'e6':'e9')));
+  const published=hub.aggregates.filter(r=>r.fiscal_year===year);
+  const expected=published.map(r=>Number(r.value+(r.unit==='AUD million'?'e6':'e9')));
   assert.ok(expected.every(Number.isSafeInteger));
   assert.deepEqual(rows.map(r=>r.amount),expected);
   const csv=toCSV(rows,{...aggregateConfig,columns:aggregateConfig.columns.filter(c=>c.key==='amount')});
   assert.deepEqual(csv.split('\r\n').slice(1),expected.map(String));
+  const [header,...lines]=toCSV(rows,aggregateConfig).split('\r\n');
+  assert.ok(header.endsWith(',Published figure,Published unit'));
+  assert.deepEqual(lines.map(line=>line.split(',').slice(-2)),published.map(r=>[String(r.value),r.unit]));
   doc.defaultView.close();
  }
 });

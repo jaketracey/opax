@@ -103,12 +103,20 @@ export function personRepresentationRows(person, representations = [], electorat
     recorded.length && ['Recorded representation', recorded.map((r) => recordedRepresentationHTML(r, electorates)).join('<br>') + '<small class="representation-note">Roster affiliation; may include past seats.</small>'],
   ].filter(Boolean);
 }
+// The guide publishes the 2023 count for each current NSW Assembly district
+// separately from the federal contest timelines in the electorate release.
+function nswDistrictGuide(seat) {
+  if (seat.jurisdiction !== 'nsw' || seat.chamber !== 'nsw_la' || seat.status !== 'current') return null;
+  const district = /^nsw-nsw-la-nsw-([a-z0-9-]+)$/.exec(seat.slug)?.[1];
+  return district ? `/nsw-election-2027/${district}` : null;
+}
 export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = (party) => esc(party) } = {}) {
   const [data, declarations] = await Promise.all([loadIndex(), json(VIC_DECLARATIONS).catch(() => null)]);
   const items = data.electorates.map(e => {
     const result = declarationFor(e, declarations);
     const elected = result && vicSeatEnded(e, data.electorates) ? result.members : null;
-    return { ...e, _sortName: e.name.toLowerCase(), elected, election_count: result ? Math.max(1, e.election_count) : e.election_count };
+    const nswGuide = nswDistrictGuide(e);
+    return { ...e, _sortName: e.name.toLowerCase(), elected, nswGuide, election_count: result || nswGuide ? Math.max(1, e.election_count) : e.election_count };
   });
   const parties = e => (e.elected || e.representatives).map(m => m.party);
   const choices = (field, labels = {}) => [...new Set(items.map((e) => e[field]).filter(Boolean))].sort().map((v) => [v, labels[v] || v]);
@@ -133,7 +141,11 @@ export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = 
       const coverage = rosterCountNote(e.representation_status, e.representation_as_of, holders.length, e.capacity);
       const src = holders[0]?.person?.name ? photoUrlFor(holders[0].person.name) : null;
       const face = src ? `<span class="el-face"><img src="${esc(src)}" alt="" loading="lazy" width="36" height="36"></span>` : '<span class="el-face el-face-blank" aria-hidden="true"></span>';
-      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${coverage ? `<small>${esc(coverage)}</small>` : ''}${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.status === 'historical' ? 'See representation history' : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!coverage && !e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded` : e.status === 'historical' ? 'No election results on record' : 'No election results yet'}</span></li>`;
+      const resultLabel = e.nswGuide
+        ? `<a href="${esc(e.nswGuide)}" aria-label="2023 election result for ${esc(e.name)}">2023 election result</a>`
+        : e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded`
+        : e.status === 'historical' ? 'No election results on record' : 'No election results yet';
+      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${coverage ? `<small>${esc(coverage)}</small>` : ''}${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.status === 'historical' ? 'See representation history' : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!coverage && !e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${resultLabel}</span></li>`;
     },
     fineprint: `Coverage varies by parliament. A missing representative or result means the records do not confirm one yet. ABS state outlines use 2025 statistical geography. <a href="/electorates/manifest.json">Sources and reference downloads</a>.`,
   };
@@ -365,6 +377,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
   const boundary = [...detail.boundaries].filter((b) => b.geometry).sort((a, b) => Number(b.geometry_kind === 'official') - Number(a.geometry_kind === 'official') || String(b.applicable_election_date || b.effective_from || b.vintage || '').localeCompare(String(a.applicable_election_date || a.effective_from || a.vintage || '')))[0];
   const terms = [...detail.terms].sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   const people = detail.people;
+  const nswGuide = !on && nswDistrictGuide(detail);
   const former = !on && lastHistoricalService(detail, terms);
   const serviceRow = t => bylineHTML(people[t.person_id], (t.party_periods || []).map((p) => partyLabelHTML(p.party) || esc(p.party || '')).filter(Boolean).join(' → '),
     t.end ? `<time>${esc(date(t.start))}</time> to <time>${esc(date(t.end))}</time>` : `Since <time>${esc(date(t.start))}</time>`, photoUrlFor);
@@ -395,7 +408,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
       ...(!on && declaration ? [{ href: VIC_DECLARATIONS, label: 'Download Victorian election results', detail: 'JSON, all 2026 districts and regions' }] : []),
       { href: '/subject/electorate', label: 'All electorates' },
     ], 'More about this electorate')}</div></div>
-    ${!on && detail.chamber === 'nsw_la' && detail.slug?.startsWith('nsw-nsw-la-nsw-') ? `<p><a href="/nsw-election-2027/${encodeURIComponent(detail.slug.slice('nsw-nsw-la-nsw-'.length))}">NSW election 2027 · Voting dates and 2023 results for ${esc(detail.name)}</a></p>` : ''}
+    ${nswGuide ? `<p><a href="${esc(nswGuide)}">NSW election 2027 · Voting dates and 2023 results for ${esc(detail.name)}</a></p>` : ''}
     ${!on && declaration ? `<section id="el-declaration" class="ui-section el-section">${declarationBody(declaration, esc)}</section>` : ''}
     <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>
       ${coverage ? `<p class="ui-section-note">${esc(coverage)}</p>${memberSource}` : ''}
