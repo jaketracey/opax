@@ -1,5 +1,5 @@
 import {dataTableHTML, mountDataTable, pendingPage} from './datatable.js?v=a72805bf43';
-import {publishedAbn} from './abn.js';
+import {publishedAbn} from './abn.js?v=1ad95f42ac';
 
 export function suppliersTableConfig({donor, rows} = {}) {
   const scope = typeof donor === 'string' ? {params: {donor}} : {};

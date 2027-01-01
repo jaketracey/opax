@@ -2130,7 +2130,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=3fa77113a8");
+    const module = await import("/suppliers.js?v=06e7dd2c31");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,

@@ -165,6 +165,7 @@ export const MODULE_STAMPS = [
 
   ['datatable.js', 'datatable-query.js'],
   ['contracts-table.js', 'datatable.js'], ['state-contracts-table.js', 'datatable.js'], ['suppliers-table.js', 'datatable.js'],
+  ['suppliers-table.js', 'abn.js'],
   ['suppliers.js', 'contracts-table.js'], ['suppliers.js', 'suppliers-table.js'], ['app.js', 'contracts-table.js'],
    ['grants-table.js', 'datatable.js'],
   ['budget.js', 'datatable.js'], ['budget.js', 'budget-table.js'],
