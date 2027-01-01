@@ -784,7 +784,7 @@ describe('profile', () => {
   );
 
   test.each(['ios', 'android'] as const)(
-    '%s change rows jump to votes, interests and pay',
+    '%s change rows jump to votes, interests, pay and expenses',
     async (platform) => {
       jest.replaceProperty(Platform, 'OS', platform);
       const scrollTo = jest
@@ -827,13 +827,24 @@ describe('profile', () => {
       ] as const) {
         anchorMeasure(r, section, (_ancestor, done) => done(0, top, 300, 44));
       }
+      await act(async () =>
+        host(r, 'person-expenses-heading').props.onLayout({
+          currentTarget: {
+            measureLayout: (
+              _ancestor: unknown,
+              done: (x: number, y: number) => void,
+            ) => done(0, 1700),
+          },
+          nativeEvent: { layout: { y: 0 } },
+        }),
+      );
       for (const [index, change] of changes.entries()) {
         scrollTo.mockClear();
         await act(async () =>
           r.root.findByType(AddedSinceGroup).props.onRowPress(change),
         );
         expect(scrollTo).toHaveBeenCalledTimes(1);
-        const top = [500, 900, 1300, 1300][index]!;
+        const top = [500, 900, 1300, 1700][index]!;
         expect(scrollTo).toHaveBeenLastCalledWith({
           y:
             top -
@@ -1884,6 +1895,58 @@ describe('profile', () => {
     });
     await act(async () => r.unmount());
   });
+
+  test.each(['ios', 'android'] as const)(
+    '%s scrolls straight to expenses once, even when pay renders first',
+    async (os) => {
+      const original = Native.Platform.OS;
+      Object.defineProperty(Native.Platform, 'OS', {
+        configurable: true,
+        value: os,
+      });
+      const scrollTo = jest
+        .spyOn(ScrollView.prototype, 'scrollTo')
+        .mockImplementation(() => {});
+      const inner = jest
+        .spyOn(ScrollView.prototype, 'getInnerViewNode')
+        .mockReturnValue(42);
+      const viewport = viewportAt(() => 103);
+      try {
+        mockParams.section = 'expenses';
+        const { r } = await wong();
+        const placed = (section: string, top: number) =>
+          act(async () =>
+            host(r, 'person-' + section + '-heading').props.onLayout({
+              currentTarget: {
+                measureLayout: (
+                  _ancestor: unknown,
+                  done: (x: number, y: number) => void,
+                ) => done(0, top),
+              },
+              nativeEvent: { layout: { y: 0 } },
+            }),
+          );
+        await placed('pay', 650);
+        expect(scrollTo).not.toHaveBeenCalled();
+        await placed('expenses', 1350);
+        expect(scrollTo).toHaveBeenCalledWith({
+          y: 1350 - (os === 'ios' ? rhythm.block : rhythm.heading),
+          animated: false,
+        });
+        await placed('expenses', 1480);
+        expect(scrollTo).toHaveBeenCalledTimes(1);
+        await act(async () => r.unmount());
+      } finally {
+        Object.defineProperty(Native.Platform, 'OS', {
+          configurable: true,
+          value: original,
+        });
+        viewport.mockRestore();
+        inner.mockRestore();
+        scrollTo.mockRestore();
+      }
+    },
+  );
 
   test('?section=interests waits for the heading and never animates its arrival', async () => {
     mockParams.section = 'interests';

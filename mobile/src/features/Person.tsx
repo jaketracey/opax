@@ -842,7 +842,10 @@ function ProfileContent({
       focusTimer = setTimeout(focus, goTo.animated ? 500 : 0);
     };
     const fallback = () => {
-      const top = y.current[goTo.to];
+      // Expenses shares Pay's wrapper. Prefer the heading's native position.
+      const top =
+        y.current[goTo.to] ??
+        (goTo.to === 'expenses' ? y.current.pay : undefined);
       if (top === undefined) return;
       // Screen's content padding precedes the section's onLayout coordinate.
       finish(
@@ -1367,7 +1370,7 @@ function ProfileContent({
               if (kind === 'vote') jump('votes');
               else if (kind === 'register') jump('interests');
               else if (change.marker === 'expenses' || change.marker === 'pay')
-                jump('pay');
+                jump(change.marker);
             }}
           />
         </View>

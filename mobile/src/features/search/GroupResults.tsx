@@ -198,9 +198,20 @@ function CatalogRow({
   const destination = money ? moneyDestination(row) : null;
   const open = () => {
     setFailed(false);
+    const section =
+      row.kind === 'expense'
+        ? 'expenses'
+        : row.kind === 'pay'
+          ? 'pay'
+          : undefined;
+    // Older expense rows can link directly to a profile without a fragment.
+    const href =
+      section && row.href && /^\/subject\/person\/[a-z0-9-]+$/.test(row.href)
+        ? row.href + '#person-' + section
+        : row.href;
     const action = row.personSlug
-      ? openSearchPerson(row.personSlug)
-      : openSearchPath(row.href, title);
+      ? openSearchPerson(row.personSlug, section)
+      : openSearchPath(href, title);
     void action.catch(() => setFailed(true));
   };
   const detail = [

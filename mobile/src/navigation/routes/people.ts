@@ -2,7 +2,12 @@ import { partySlug } from '../../design/party';
 import { startPartyTiming } from '../../features/people/party-timing';
 
 /** Where a profile link lands (people.md 2.1): the page scrolls there. */
-export type PersonSection = 'votes' | 'interests' | 'pay' | 'changes';
+export type PersonSection =
+  | 'votes'
+  | 'interests'
+  | 'pay'
+  | 'expenses'
+  | 'changes';
 /** Where a party link lands (people.md 2.2). */
 export type PartySection = 'members' | 'receipts' | 'changes';
 
