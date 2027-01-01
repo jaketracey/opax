@@ -146,6 +146,59 @@ test('Mismatched identity, provenance, date and changed affiliations are left in
   assert.equal(correctedPressTitle(q.slug, undefined), undefined)
 })
 
+test('only the reviewed New Year release gets a second quoted minister in the reader', async t => {
+  const { workerFetch } = await import('./helpers/worker-fetch.mjs')
+  const original = record('vic', 'celebrate-new-year-safely', '2026-12-30', 'Celebrate the New Year safely', null, 'Wilson (Coalition)')
+  original.id = 'd270dfa4c58444a3abb5c2334c262fbc'
+  const first = { name: 'Brad Battin', role: 'Minister for Police and Emergency Services' }
+  const second = { name: 'David Southwick', role: 'Minister for Melbourne and Minister for Sport, Tourism and Major Events' }
+  Object.assign(original.extra.metadata, { nid: 'd0819f73-c6c4-4c3d-8e24-013f52ab101a', speakers: [],
+    role: null, speaker_raw: null, speaker_from: null, quoted_speakers: [first] })
+  // A short stand-in for the complete source body. A one-character edit still hashes normally.
+  const body = original.data.texts.body.value.body
+  const digest = crypto.subtle.digest.bind(crypto.subtle)
+  t.mock.method(crypto.subtle, 'digest', async (alg, bytes) => {
+    if (alg === 'SHA-256' && new TextDecoder().decode(bytes) === body) {
+      return Uint8Array.from(Buffer.from('88d5f32d81e88ce2eef0425513668fa56f049d77c1956623f6116eb075cf3d9a', 'hex')).buffer
+    }
+    return digest(alg, bytes)
+  })
+  const previous = { fetch: globalThis.fetch, caches: globalThis.caches }
+  t.after(() => Object.assign(globalThis, previous))
+  globalThis.caches = { default: { async match() {}, async put() {} } }
+  const env = { ARAG_ZONE: 'fixture', ARAG_KB_ID: 'test', ARAG_KB_TOKEN: 'fixture', CACHE_EPOCH: 'fixture' }
+  async function read(row) {
+    globalThis.fetch = async url => {
+      assert.equal(new URL(url).hostname, 'fixture.rag.progress.cloud')
+      return Response.json(row)
+    }
+    const response = await workerFetch('/api/resource/' + original.slug, env)
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+  const out = await read(original)
+  assert.deepEqual(out.metadata, { ...original.extra.metadata, quoted_speakers: [first, second] })
+  assert.equal(out.speaker, null)
+  assert.equal(out.labels.party, undefined)
+  assert.equal(out.text, body)
+  for (const edit of [
+    row => { row.id += '0' },
+    row => { row.slug += '-0' },
+    row => { row.origin.url += '-0' },
+    row => { row.extra.metadata.nid = 'other' },
+    row => { row.extra.metadata.date = '2026-12-29' },
+    row => { row.data.texts.body.value.body += '.' },
+    row => { row.origin.collaborators.push('Another person') },
+    row => { row.extra.metadata.speakers.push({ name: 'Another person' }) },
+    row => { row.extra.metadata.quoted_speakers[0].name = 'Another person' },
+    row => { row.extra.metadata.quoted_speakers.push(second) },
+  ]) {
+    const row = structuredClone(original)
+    edit(row)
+    assert.deepEqual((await read(row)).metadata.quoted_speakers, row.extra.metadata.quoted_speakers)
+  }
+})
+
 test('public records, search by day and the source reader surface the same repairs', async t => {
   const { workerFetch } = await import('./helpers/worker-fetch.mjs')
   const { build } = await import('esbuild')

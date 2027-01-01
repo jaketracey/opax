@@ -64,7 +64,7 @@ const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=07b8d650
 // "Next in the record" (next-steps.js): requested once, alongside whatever the page is already
 // waiting on, never ahead of it. A failed load leaves the page whole, without the block.
 let nextSteps = null;
-const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
+const nextStepsReady = lazyReady(() => import("/next-steps.js?v=50cdde99ec").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
 const registerTablesReady = lazyReady(() => import('/register-tables.js?v=fb56c83e7a').then(module => { registerTables = module; }));
 let askPerson;
@@ -77,7 +77,7 @@ let pageMenus;
 const pageMenusReady = import('/page-actions-menu.js?v=8640c3d1ca').then(module => { pageMenus = module; module.initPageMenus(document, window); mountPendingPageMenus(); });
 let attributionHelpers;
 const attributionReady = Promise.allSettled([divisionMarkdownReady,
-  import('./speech-attribution.js?v=7280d96f90').then(module => { attributionHelpers = module; })]);
+  import('./speech-attribution.js?v=67147432e1').then(module => { attributionHelpers = module; })]);
 const isWitness = row => attributionHelpers ? attributionHelpers.isWitness(row) : true;
 const isUnattributed = row => attributionHelpers ? attributionHelpers.isUnattributed(row) : true;
 const belongsToScope = (row, scope) => attributionHelpers ? attributionHelpers.belongsToScope(row, scope) : false;
@@ -1873,7 +1873,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=581a775853');
+    const mod = await import('/grant-recipient.js?v=3d05f1a913');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -2130,7 +2130,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=06e7dd2c31");
+    const module = await import("/suppliers.js?v=66ae583930");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -8364,7 +8364,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=1f7e34f84c").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=00c44dbe9e").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -10806,14 +10806,14 @@ document.addEventListener("click", (e) => {
 document.addEventListener("opax:explain", (e) => openExplain(e.detail));
 
 const GAMES = {
-  tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=bf3678b42e", mount: "mountTimeMachine" },
+  tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=aaaed4a62d", mount: "mountTimeMachine" },
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js?v=35f66db5b2", mount: "mountTide" },
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=9af614a2e0", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=4b1f088079", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
   wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=116f509843", mount: "mountWordsDollars" },
-  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=b73b0a35a8", mount: "mountThenVsNow" },
+  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=2d3646b23d", mount: "mountThenVsNow" },
 };
 
 async function openGame(which, params = null) {
@@ -14698,7 +14698,7 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     slug: doc.slug, title: doc.title, speaker: doc.speaker,
     date: doc.metadata?.date || "", sourceUrl: safeUrl(doc.url), ...details?.exportFields,
   };
-  const continuation = victorianContinuation(doc, speechSource);
+  const continuation = speechSource?.continuation;
   if (kind === 'speech' && (doc.labels?.state === 'federal' || speechSource)) {
     src.sourceUrl = speechSource?.href;
     if (speechSource) src.citationNote = `${speechSource.label}: ${speechSource.href}`;
@@ -14730,18 +14730,6 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     <h3>BibTeX</h3><pre>${esc(bibtexFor(src))}</pre>
     <h3>RIS</h3><pre>${esc(risFor(src))}</pre>
     <button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
-}
-
-// Only use the separately reviewed fragment when both bylines and the
-// printed chamber note still agree with the complete reader transcript.
-function victorianContinuation(doc, source) {
-  const turn = doc.metadata?.hansard_continuation;
-  if (!turn || !source || doc.labels?.source !== 'vic_hansard' || doc.metadata.proof !== true ||
-      !/#\d+$/.test(source.href) || turn.source_url !== source.href + 'X1' || typeof doc.text !== 'string') return null;
-  const parts = doc.text.split('\n\n');
-  if (parts.length !== (turn.decision ? 5 : 4) || !parts.every(Boolean) ||
-      parts[1] !== turn.interruption || parts[2] !== turn.byline || parts[4] !== turn.decision) return null;
-  return { first: parts[0], interruption: parts[1], byline: parts[2], resumed: parts[3], decision: parts[4], href: turn.source_url };
 }
 
 function documentSpeechSource(doc) {
@@ -15191,7 +15179,8 @@ async function openDocPage(slug, manageFocus) {
     const sourceLabel = citation?.linkLabel || speechSource?.label || 'View original';
     const passage = isSpeech ? "Jump to the transcript" : isBillText ? "Jump to the bill text" : "Jump to the record text";
     $("doc-meta").innerHTML = [
-      isGovernmentRelease ? esc(doc.speaker || doc.metadata?.role || "") : "",
+      isGovernmentRelease ? esc(attributionHelpers?.releaseByline?.(doc.speaker, doc.metadata?.role, doc.labels?.source)
+        ?? doc.speaker ?? doc.metadata?.role ?? "") : "",
       isSpeech && !mixed && doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
       isSpeech && !mixed && doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
       house ? esc(house) : "",
@@ -15361,7 +15350,7 @@ function renderDocText(doc) {
     p.textContent = value;
     nodes.push(p);
   };
-  const continuation = doc.metadata?.hansard_continuation && victorianContinuation(doc, documentSpeechSource(doc));
+  const continuation = doc.metadata?.hansard_continuation && documentSpeechSource(doc)?.continuation;
   if (continuation) {
     paragraph(continuation.first);
     paragraph(continuation.interruption, "doc-interjection");

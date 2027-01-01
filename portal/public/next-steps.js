@@ -127,7 +127,17 @@ export function victorianSpeechSource(doc) {
   if (typeof href !== 'string') return null;
   const entry = /^https:\/\/www\.parliament\.vic\.gov\.au\/parliamentary-activity\/hansard\/hansard-details\/HANSARD-(2145855009|974425065)-\d+(?:#\d+(?:X\d+)?)?$/.exec(href);
   if (!entry || labels.chamber !== (entry[1] === '2145855009' ? 'vic_la' : 'vic_lc')) return null;
-  return { href, label: doc.metadata.proof === true ? 'Victorian Parliament · Proof Hansard' : 'Victorian Parliament · Hansard' };
+  const source = { href, label: doc.metadata.proof === true ? 'Victorian Parliament · Proof Hansard' : 'Victorian Parliament · Hansard' };
+  // Both readers and the citation exports use the separately reviewed fragment
+  // only while the byline and chamber note match the complete transcript.
+  const turn = doc.metadata.hansard_continuation;
+  if (!turn || doc.metadata.proof !== true || !/#\d+$/.test(href) || turn.source_url !== href + 'X1' ||
+      typeof doc.text !== 'string' || (doc.url && doc.url !== href)) return source;
+  const parts = doc.text.split('\n\n');
+  if (parts.length !== (turn.decision ? 5 : 4) || !parts.every(Boolean) ||
+      parts[1] !== turn.interruption || parts[2] !== turn.byline || parts[4] !== turn.decision) return source;
+  return { ...source, continuation: { first: parts[0], interruption: parts[1], byline: parts[2],
+    resumed: parts[3], decision: parts[4], href: turn.source_url } };
 }
 
 // The API verified the turn against the published transcript. Reject mismatched cached fields.

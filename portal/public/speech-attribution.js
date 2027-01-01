@@ -25,6 +25,15 @@ export function speakerLabel(row) {
   return row?.speaker_type == null || row.speaker_type === 'unattributed' ? 'Speaker not named' : 'Unknown speaker';
 }
 
+/** NSW lists all portfolios on the release, even when only the Premier or deputy is named. */
+export function releaseByline(speaker, role, source) {
+  const name = typeof speaker === 'string' ? speaker.trim() : '';
+  const office = typeof role === 'string' ? role.trim() : '';
+  if (!name || !office || name === office) return name || office;
+  const joint = source === 'nsw' && office.includes(';');
+  return name + ' · ' + (joint ? 'Portfolios on this release — ' : '') + office;
+}
+
 /** Only identities resolved by the parliamentary source may be displayed. */
 export function resolvedParticipants(value) {
   if (!Array.isArray(value)) return [];

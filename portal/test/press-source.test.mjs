@@ -68,6 +68,12 @@ test('government records link to their originals in the HTML served before scrip
   assert.doesNotMatch(office.textContent, /Published|undefined|null/)
   assert.equal(office.querySelector('transport'), null)
 
+  const roles = 'The Premier; Deputy Premier; Minister for Western Sydney'
+  const joint = await render('press-nsw-134989', 'nsw', null, 'A short summary.', {
+    speaker: 'Chris Minns', role: roles,
+  })
+  assert.ok(joint.textContent.includes('Chris Minns · Portfolios on this release — ' + roles))
+
   const plain = await render('press-qld-106695', 'qld', qld)
   assert.equal(plain.querySelector('a').getAttribute('href'), qld)
   assert.equal(plain.querySelector('.answer-notice'), null)

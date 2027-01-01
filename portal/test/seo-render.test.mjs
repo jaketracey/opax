@@ -890,6 +890,55 @@ test('federal speeches have one chamber and date matched sitting link before scr
   }
 });
 
+test('Victorian Proof Hansard links both speaking turns before scripts run, without attributing the chamber notes', async t => {
+  const cache = globalThis.caches.default;
+  const match = cache.match;
+  t.after(() => { cache.match = match });
+  const slug = 'speech-1639867';
+  const first = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-2145855009-37613#3';
+  const turn = {byline:'The SPEAKER (11:33):', interruption:'Clerk’s note.', source_url:first+'X1'};
+  const render = async (change = {}, proof = true) => {
+    cache.match = async req => req.url.endsWith('/'+slug) ? Response.json({
+      slug, speaker:'John Pesutto', title:'Election of Speaker', labels:{kind:'speech', state:'vic', chamber:'vic_la', source:'vic_hansard'},
+      text:['First turn.', turn.interruption, turn.byline, 'Next turn.'].join('\n\n'),
+      metadata:{date:'2026-12-21', word_count:50, source_url:first, proof, hansard_continuation:{...turn, ...change}},
+    }) : match(req);
+    const response = await worker.fetch(new Request(origin+'/doc/'+slug), env, {waitUntil(){}});
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+    return response.text();
+  };
+  const html = await render();
+  assert.ok(html.includes('href="'+first+'"'));
+  assert.ok(html.includes('href="'+turn.source_url+'"'));
+  assert.match(html, /Next turn in Proof Hansard · The SPEAKER \(11:33\):/);
+  assert.match(html, /<h1>John Pesutto<\/h1><p>Legislative Assembly \(Victoria\), 21 December 2026\./);
+  assert.match(html, /<meta name="description" content="[^"]*two speaking turns[^"]*"/i);
+  assert.doesNotMatch(html, /Speech by John Pesutto|50 words from/);
+  for (const stale of [await render({byline:'Another member:'}), await render({source_url:first+'X2'}), await render({}, false)]) {
+    assert.ok(stale.includes('href="'+first+'"'));
+    assert.doesNotMatch(stale, /#3X\d|two speaking turns/i);
+  }
+});
+
+test('an indexed interrupted proof credits a contributor and keeps a stale combined brief out of the preview', async t => {
+  const cache = globalThis.caches.default;
+  const match = cache.match;
+  t.after(() => { cache.match = match });
+  const slug = 'speech-1640097';
+  const first = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37397#1815';
+  const turn = {byline:'Richard WELCH:', interruption:'Members interjecting.', source_url:first+'X1'};
+  cache.match = async req => req.url.endsWith('/'+slug) ? Response.json({
+    slug, speaker:'Richard Welch', title:'Cybersecurity', labels:{kind:'speech', state:'vic', chamber:'vic_lc', source:'vic_hansard'},
+    summary:'Stale combined brief.', text:['First turn.', turn.interruption, turn.byline, 'Next turn.'].join('\n\n'),
+    metadata:{date:'2026-12-22', word_count:103, source_url:first, proof:true, hansard_continuation:turn},
+  }) : match(req);
+  const html = await get('/doc/'+slug);
+  assert.match(html, /"contributor":\{"@type":"Person","name":"Richard Welch"/);
+  assert.match(html, /<meta property="og:description" content="[^"]*Two speaking turns and chamber notes in Proof Hansard/);
+  assert.doesNotMatch(html, /Stale combined brief|"author":\{"@type":"Person","name":"Richard Welch"/);
+});
+
 test('only confirmed short individual speeches lose indexing, with the source retained',async t=>{
   const cache=globalThis.caches.default;
   const match=cache.match;

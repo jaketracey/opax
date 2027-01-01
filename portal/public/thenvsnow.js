@@ -28,7 +28,7 @@
  */
 import { machineLabelHTML } from './labels.js?v=3d4c26573f'
 import {personUrl} from './canonical-urls.js?v=3248d0175f';
-import {isMultiSpeaker, isUnattributed, speakerLabel, resolvedParticipants, groupAvatarHTML} from './speech-attribution.js?v=1350457c5d';
+import {isMultiSpeaker, isUnattributed, speakerLabel, resolvedParticipants, groupAvatarHTML} from './speech-attribution.js?v=67147432e1';
 
 const ASK_URL = '/api/ask'
 const SPEAKERS_URL = '/speakers.json'

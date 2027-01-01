@@ -540,8 +540,11 @@ _POLITICIAN_ROLE_RE = re.compile(
     r"Premier|Minister|Treasurer|Attorney|Member for|Parliamentary Secretary|Leader|Speaker",
     re.I)
 _NAME_PARTICLES = {"De", "Van", "Da", "Di", "Le", "Du", "Della", "St"}
+# "Sport, Tourism and Major Events" has a comma within the portfolio.
+# Only accept a coordinated list here, never an arbitrary second name.
+_VIC_PORTFOLIO = r"[\w '’\-]+(?:, [A-Z][\w'’\-]+ and [A-Z][\w '’\-]+)?"
 _VIC_QUOTE_RE = re.compile(
-    r"^((?:Deputy )?Premier(?: and [\w '’\-]+)?|Attorney-General|Treasurer|Minister for [\w '’\-]+), "
+    rf"^((?:Deputy )?Premier(?: and [\w '’\-]+)?|Attorney-General|Treasurer|Minister for {_VIC_PORTFOLIO}), "
     rf"({_VIC_NAME} {_VIC_NAME}), said:? [\"“](?=\S)", re.M)
 
 

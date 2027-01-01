@@ -186,6 +186,27 @@ def test_vic_direct_quotes_do_not_assign_the_release_to_a_speaker():
     assert json.loads(named["extra_json"])["quoted_speakers"] == meta["quoted_speakers"]
 
 
+def test_vic_direct_quote_keeps_the_comma_in_a_portfolio_without_assigning_the_release():
+    # premier.vic.gov.au/celebrate-new-year-safely, 30 December 2026.
+    office = "Minister for Melbourne and Minister for Sport, Tourism and Major Events"
+    body = ('<p>Minister for Police and Emergency Services, Brad Battin, said: “First.”</p>'
+            f'<p>{office}, David Southwick, said: “Second.”</p>'
+            f'<p>{office}, David Southwick, said "Third."</p>'
+            f'<p>{office}, Someone Else, said the event would proceed.</p>'
+            f'<p>A reporter wrote that {office}, Someone Else, said: “Reported.”</p>'
+            '<p>Minister for Planning, Jane Smith, Alex Jones, said: “Ambiguous.”</p>')
+    row = vic("Celebrate the New Year safely", "2026-12-30", body)
+    assert (row["speaker"], row["speaker_raw"], row["role"], row["party"]) == (None,) * 4
+    resource = words.map_press_release(row)
+    assert resource["origin"]["collaborators"] == []
+    meta = resource["extra"]["metadata"]
+    assert meta["speaker_from"] is None and meta["speakers"] == []
+    assert meta["quoted_speakers"] == [
+        {"role": "Minister for Police and Emergency Services", "name": "Brad Battin"},
+        {"role": office, "name": "David Southwick"},
+    ]
+
+
 def test_vic_attributable_line_still_wins_and_old_premiers_get_the_office_only():
     row = vic("Statement From The Premier", "2026-09-19",
               "<p>Text.</p><p>Quotes attributable to Minister for Health Ingrid Stitt</p>")

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from 'esbuild';
@@ -9,6 +10,48 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { buildEstimatesVideo } from '../../scripts/build_estimates_video.mjs';
 import { loadWorker, offline, outbound } from './worker-harness.mjs';
 import { importBundle } from './fixtures/import-bundle.mjs';
+
+test('a turn spanning three pages needs an intact page map for the same hearing and PDF', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'opax-pages-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const file = 'scripts/hubs/estimates-video/2026-10.json';
+  const original = path => readFile(new URL('../../' + path, import.meta.url));
+  const pack = JSON.parse(await original(file));
+  const stage = 'data/staged/committee-pdf/' + pack.stage;
+  const manifest = JSON.parse(await original(stage + '/manifest.json'));
+  const hearing = manifest.hearings.find(h => h.ref === '30030');
+  const {turns, pages} = hearing.files;
+  const map = JSON.parse(await original(stage + '/' + pages));
+  const out = join(root, 'export');
+  await mkdir(join(root, 'scripts/hubs/estimates-video'), {recursive:true});
+  await mkdir(join(root, stage, 'turns'), {recursive:true});
+  await mkdir(join(root, stage, 'pages'), {recursive:true});
+  await writeFile(join(root, file), JSON.stringify({...pack, hearings:{30030:pack.hearings['30030']}}));
+  await writeFile(join(root, stage, turns), await original(stage + '/' + turns));
+  async function rebuild(change, updateHash = true) {
+    const data = structuredClone(map);
+    change(data);
+    const raw = JSON.stringify(data);
+    if (updateHash) manifest.files[pages] = createHash('sha256').update(raw).digest('hex');
+    await writeFile(join(root, stage, pages), raw);
+    await writeFile(join(root, stage, 'manifest.json'), JSON.stringify(manifest));
+    return buildEstimatesVideo(out, root);
+  }
+  await rebuild(() => {});
+  const asset = JSON.parse(await readFile(join(out, 'hearing-turns/30030.json')));
+  assert.deepEqual(asset.turns[932].pages, [67,68,69]);
+  await assert.rejects(rebuild(data => { data.pages[69].chars++; }, false), /page/i);
+  for (const change of [
+    data => { data.hearing_id = 'committees/estimate/30031'; },
+    data => { data.pdf_sha256 = '0'.repeat(64); },
+    data => { data.pages.pop(); },
+    data => { data.pages[69].page++; },
+    data => { data.pages[69].classes.speech = 0; },
+    data => { data.pages[69].printed = null; },
+    data => { data.pages[69].printed = 67; },
+    data => { data.pages[70].printed++; },
+  ]) await assert.rejects(rebuild(change), /page/i);
+});
 
 test('published hearing cards, both parts, local highlights and Ask share one transcript key', async t => {
   const root = await mkdtemp(join(tmpdir(), 'opax-hearings-'));

@@ -18,4 +18,7 @@ export function memberVoteSteps(votes?: readonly unknown[]): NextStep[];
 export function electorateNextSteps(detail: unknown, helpers?: { members?: readonly unknown[]; personHref?: (person: any) => string; displayName?: (name: string) => string; sitting?: boolean }): NextStep[];
 export function vicDistrictNextSteps(seat: unknown, region: unknown, options?: { closed?: boolean }): NextStep[];
 export function seriesNextSteps(steps?: { newer?: Partial<NextStep> | null; older?: Partial<NextStep> | null; index?: Partial<NextStep> | null }): NextStep[];
-export function victorianSpeechSource(doc: unknown): {href: string; label: string; wholeSitting?: boolean} | null;
+export function victorianSpeechSource(doc: unknown): {
+  href: string; label: string; wholeSitting?: boolean;
+  continuation?: {first: string; interruption: string; byline: string; resumed: string; decision?: string; href: string};
+} | null;

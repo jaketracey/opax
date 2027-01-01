@@ -10,6 +10,22 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const channel = 'https://www.youtube.com/@AUSParliamentLive';
 
+// Staged page pairs are inclusive endpoints. Read each intervening page from
+// the same PDF rather than interpolating across a missing or unnumbered page.
+function printedPages(turn, pages) {
+  const [first, last] = turn.pdf_pages;
+  const error = turn.turn_id + ' invalid page range';
+  assert(turn.pdf_pages.length === 2 && Number.isSafeInteger(first) && Number.isSafeInteger(last) &&
+    first >= 1 && first <= last && last <= pages.length, error);
+  const printed = pages.slice(first - 1, last).map((page, i) => {
+    assert(page.page === first + i && Number.isSafeInteger(page.printed) && page.printed > 0 &&
+      page.printed === turn.printed_pages[0] + i && page.classes.speech > 0, error);
+    return page.printed;
+  });
+  assert.deepEqual([printed[0], printed.at(-1)], turn.printed_pages, error);
+  return printed;
+}
+
 export async function buildEstimatesVideo(out, base = root) {
   const dir = join(base, 'scripts/hubs/estimates-video');
   const index = { updated: '', channel, hearings: [], recordings: [] };
@@ -44,13 +60,20 @@ export async function buildEstimatesVideo(out, base = root) {
       }
       const source = h.source_url.replace(/^http:/, 'https:');
       assert(source.startsWith('https://parlinfo.aph.gov.au/') && source.includes(ref));
-      const raw = await readFile(join(stage, h.files.turns), 'utf8');
-      assert.equal(createHash('sha256').update(raw).digest('hex'), manifest.files[h.files.turns], ref);
+      const verifiedFile = async file => {
+        const raw = await readFile(join(stage, file));
+        assert.equal(createHash('sha256').update(raw).digest('hex'), manifest.files[file], ref + ' ' + file);
+        return raw.toString('utf8');
+      };
+      const map = JSON.parse(await verifiedFile(h.files.pages));
+      assert(map.hearing_id === h.hearing_id && /^[a-f0-9]{64}$/.test(map.pdf_sha256) &&
+        map.pdf_sha256 === h.pdf.sha256 && Array.isArray(map.pages) && map.pages.length === h.pdf.pages, ref + ' mismatched page map');
+      const raw = await verifiedFile(h.files.turns);
       const turns = raw.trim().split('\n').map((line, i) => {
         const t = JSON.parse(line);
         assert.equal(t.turn_id, h.hearing_id + '/lpdf/' + String(i + 1).padStart(4, '0'));
         assert.equal(t.seq, i + 1);
-        return { speaker: t.named_as || t.speaker_name, text: t.text, pages: [...new Set(t.printed_pages)] };
+        return { speaker: t.named_as || t.speaker_name, text: t.text, pages: printedPages(t, map.pages) };
       });
       assert.equal(turns.length, h.turns);
       const { summary, highlights } = entry;
