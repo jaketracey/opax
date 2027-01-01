@@ -2,6 +2,7 @@ import { decodeEntities } from '../../api/passage-text';
 import { formatDate } from '../../design/format';
 import { isRelease, releasePublisher } from './release';
 import type { DocumentRecord } from './model';
+import { victorianProof, victorianContinuation } from './victorian';
 import { committeeReference } from './committee';
 // Ports of portal/public/app.js splitName, fmtDate, titleSubject, bibtexFor,
 // risFor and citePanelHTML. Tests execute those web functions for parity.
@@ -81,6 +82,7 @@ export interface CitationSource {
   speaker?: string | null;
   date?: string;
   sourceUrl?: string | null;
+  continuationUrl?: string;
   url?: string | null;
   publication?: { type: string; publisher?: string; description: string };
 }
@@ -93,6 +95,12 @@ function attribution(context: CitationContext) {
   return context.corpusVersion && context.corpusVersion !== 'unversioned'
     ? `OPAX corpus v${context.corpusVersion}`
     : 'OPAX';
+}
+function originalLinks(s: CitationSource) {
+  const first = s.sourceUrl ?? s.url;
+  return first && s.continuationUrl
+    ? `${first}; next contribution: ${s.continuationUrl}`
+    : first;
 }
 export function bibtexFor(s: CitationSource, context: CitationContext) {
   const { family, given } = splitName(s.speaker ?? null),
@@ -107,7 +115,7 @@ export function bibtexFor(s: CitationSource, context: CitationContext) {
     `  url = {${context.origin}/doc/${s.slug}}`,
     `  urldate = {${context.accessed}}`,
     (s.sourceUrl ?? s.url)
-      ? `  note = {Official record: ${s.sourceUrl ?? s.url}}`
+      ? `  note = {Official record: ${originalLinks(s)}}`
       : null,
   ].filter(Boolean);
   return `@misc{opax-${s.slug},\n${fields.join(',\n')}\n}`;
@@ -127,7 +135,7 @@ export function risFor(s: CitationSource, context: CitationContext) {
       lines.push(`DA  - ${s.date.slice(0, 10).replace(/-/g, '/')}`);
   }
   lines.push(`UR  - ${context.origin}/doc/${s.slug}`);
-  const official = s.sourceUrl ?? s.url;
+  const official = originalLinks(s);
   lines.push(
     `N1  - Via ${attribution(context)}${official ? `; official record: ${official}` : ''}`,
     'ER  - ',
@@ -207,21 +215,25 @@ export function citationsFor(doc: DocumentRecord, context: CitationContext) {
     year = d.slice(0, 4),
     { family, given } = splitName(doc.speaker);
   const committee = committeeReference(doc);
+  const proof = victorianProof(doc);
+  const next = victorianContinuation(doc);
+  const qualifier = committee ?? (proof ? 'Proof Hansard' : '');
   const several = doc.labels.speaker_type === 'multi_speaker';
   const state = doc.labels.state,
     chamber =
       state && state !== 'federal'
-        ? `Parliament of ${STATE_NAMES[state] || state}`
+        ? `Parliament of ${STATE_NAMES[state] || state}${proof ? ', Proof Hansard' : ''}`
         : committee
           ? `Commonwealth, ${committee}`
           : 'Commonwealth, Parliamentary Debates';
   const url = `${context.origin}/doc/${doc.slug}`;
   const src = {
     slug: doc.slug,
-    title: committee ? `${doc.title}. ${committee}` : doc.title,
+    title: qualifier ? `${doc.title}. ${qualifier}` : doc.title,
     speaker: doc.speaker,
     date: d,
     sourceUrl: doc.url,
+    ...(next ? { continuationUrl: next.url } : {}),
   };
   if (doc.labels.kind === 'bill_text')
     return [

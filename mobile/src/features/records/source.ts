@@ -4,6 +4,7 @@
 import type { SourceCitation, SourceOriginal } from '../../design/primitives';
 import { formatDate } from '../../design/format';
 import { releasePublisher } from './release';
+import { victorianProof, victorianContinuation } from './victorian';
 import { committeeReference } from './committee';
 import { recordDate, recordKind, type DocumentRecord } from './model';
 
@@ -28,8 +29,12 @@ export interface RecordSource {
 const OPENAUSTRALIA_NOTE =
   'This text comes from OpenAustralia’s transcription of Hansard. It can join words together, for example "toSenator". Check the wording against Hansard before you quote it.';
 
-/** The one inline caveat (records.md 2.2): OpenAustralia text only. */
+/** Label provisional or third-party wording before a reader quotes it. */
 export function recordCaveat(doc: DocumentRecord): string | null {
+  if (victorianProof(doc))
+    return victorianContinuation(doc)
+      ? 'Proof Hansard may change. The chamber notes are separate from the two contributions.'
+      : 'Proof Hansard may change. Check the original before quoting.';
   return doc.labels.source === 'openaustralia'
     ? 'Third-party transcription. Check Hansard before quoting.'
     : null;
@@ -54,8 +59,9 @@ export function recordSource(doc: DocumentRecord): RecordSource {
   const federal = (doc.labels.state ?? 'federal') === 'federal';
   const where = host(doc.url);
   const committee = committeeReference(doc);
+  const proof = victorianProof(doc);
   const notes = [
-    doc.hearingCitation?.revision === 'Proof'
+    proof || doc.hearingCitation?.revision === 'Proof'
       ? 'Proof Hansard may be corrected before the official transcript is published.'
       : null,
     doc.labels.speaker_type === 'multi_speaker'
@@ -82,14 +88,18 @@ export function recordSource(doc: DocumentRecord): RecordSource {
   if (kind === 'speech' || kind === 'division')
     return {
       citation: {
-        label: committee ?? 'Hansard',
+        label:
+          committee ??
+          (proof ? 'Victorian Parliament · Proof Hansard' : 'Hansard'),
         title:
           committee ??
-          (doc.labels.source === 'openaustralia'
-            ? 'Hansard, via OpenAustralia'
-            : doc.labels.source === 'zenodo'
-              ? 'Hansard, via the Zenodo federal speech archive'
-              : 'Hansard'),
+          (proof
+            ? 'Victorian Parliament · Proof Hansard'
+            : doc.labels.source === 'openaustralia'
+              ? 'Hansard, via OpenAustralia'
+              : doc.labels.source === 'zenodo'
+                ? 'Hansard, via the Zenodo federal speech archive'
+                : 'Hansard'),
       },
       // Only federal Hansard's terms are verified (Sources and licences).
       ...(federal ? { licence: 'CC BY-NC-ND', licenceDataset: 'hansard' } : {}),
@@ -147,4 +157,15 @@ export function recordOriginal(doc: DocumentRecord): SourceOriginal | null {
     url: doc.url,
     record: day ? `${what}, ${formatDate(day, 'short')}` : what,
   };
+}
+
+export function recordOriginals(doc: DocumentRecord): SourceOriginal[] {
+  const first = recordOriginal(doc);
+  if (!first) return [];
+  const next = victorianContinuation(doc);
+  if (!next) return [first];
+  return [
+    { ...first, label: 'Proof Hansard', record: 'First contribution' },
+    { label: 'Proof Hansard', url: next.url, record: 'Next contribution' },
+  ];
 }

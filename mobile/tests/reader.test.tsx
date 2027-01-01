@@ -22,6 +22,7 @@ import {
   Button,
   SectionHeader,
   LinkRow,
+  SourceLine,
   MachinePill,
 } from '../src/design/primitives';
 import { useReduceMotion } from '../src/design/accessibility';
@@ -34,6 +35,8 @@ import {
   subscribeContents,
 } from '../src/features/records/contentsChannel';
 import { decodeDocument } from '../src/features/records/model';
+import { recordOriginals } from '../src/features/records/source';
+import { citationsFor } from '../src/features/records/citations';
 import { records } from '../src/features/records/runtime';
 import { setShelfReaderForTests } from '../src/features/records/SavedShelf';
 import { citeRoute, moneyRecordRoute } from '../src/navigation/routes';
@@ -952,3 +955,112 @@ test.each(['tax', 'housing afford'])(
     await act(async () => view.unmount());
   },
 );
+
+const victorianSource =
+  'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-2145855009-12345#27';
+const continuation = {
+  source_url: victorianSource + 'X1',
+  interruption: 'A member interjected.',
+  byline: 'The SPEAKER (11:33):',
+  decision: 'Assembly divided on motion:',
+};
+const proofSpeech = {
+  slug: 'speech-1205524',
+  title: 'Alex Example — Assembly business — 2026-12-01',
+  speaker: 'Alex Example',
+  labels: {
+    kind: 'speech',
+    source: 'vic_hansard',
+    state: 'vic',
+    chamber: 'vic_la',
+  },
+  metadata: {
+    date: '2026-12-01',
+    proof: true,
+    source_url: victorianSource,
+    hansard_continuation: continuation,
+  },
+  text: [
+    'An opening remark.',
+    continuation.interruption,
+    continuation.byline,
+    'A reply.',
+    continuation.decision,
+  ].join('\n\n'),
+  url: victorianSource,
+};
+test.each(['ios', 'android'] as const)(
+  'Proof Hansard separates the chamber record and links both turns on %s',
+  async (os) => {
+    const previous = Platform.OS;
+    Platform.OS = os;
+    try {
+      const doc = decodeDocument(proofSpeech);
+      jest.mocked(records.document).mockResolvedValue(record(doc));
+      const view = await mount(<DocumentReader />);
+      const parts = view.root.findByType(ReaderList).props.parts;
+      expect(parts.map((p: { title: string }) => p.title)).toEqual([
+        'First contribution',
+        'In the chamber',
+        'Next contribution',
+        'Chamber decision',
+      ]);
+      expect(parts.map((p: { text: string }) => p.text).join('\n\n')).toBe(
+        doc.text,
+      );
+      expect(text(view)).toContain('Proof Hansard may change');
+      const line = view.root
+        .findAllByType(SourceLine)
+        .find((x) => x.props.testID === 'doc-source')!;
+      expect(line.props.originals).toMatchObject([
+        { url: victorianSource, record: expect.stringContaining('First') },
+        {
+          url: continuation.source_url,
+          record: expect.stringContaining('Next'),
+        },
+      ]);
+      const citations = citationsFor(doc, {
+        origin: 'https://opax.com.au',
+        corpusVersion: 'fixture',
+        accessed: '2027-01-02',
+      });
+      for (const c of citations) {
+        expect(c.text).toContain('Proof Hansard');
+        if (c.id === 'bibtex' || c.id === 'ris') {
+          expect(c.text).toContain(victorianSource + ';');
+          expect(c.text).toContain(continuation.source_url);
+        }
+      }
+      await act(async () => view.unmount());
+    } finally {
+      Platform.OS = previous;
+    }
+  },
+);
+test('a stale, unconfirmed or unrelated continuation never adds a second source', () => {
+  for (const change of [
+    { labels: { ...proofSpeech.labels, chamber: 'vic_lc' } },
+    { text: proofSpeech.text.replace('interjected', 'spoke') },
+    { url: victorianSource + '2' },
+    { metadata: { ...proofSpeech.metadata, proof: false } },
+    {
+      metadata: {
+        ...proofSpeech.metadata,
+        hansard_continuation: {
+          ...continuation,
+          source_url: 'https://example.org/#27X1',
+        },
+      },
+    },
+    {
+      metadata: {
+        ...proofSpeech.metadata,
+        hansard_continuation: { ...continuation, decision: undefined },
+      },
+    },
+  ]) {
+    const doc = decodeDocument({ ...proofSpeech, ...change });
+    expect(recordOriginals(doc)).toHaveLength(1);
+    expect(recordOriginals(doc)[0]?.url).toBe(doc.url);
+  }
+});
