@@ -2697,6 +2697,7 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
   font: var(--type-fine); color: var(--ink-soft);
 }
 .answer .table-scroll { margin-bottom: var(--space-block); }
+.answer .table-scroll:not(.table-fits) { overflow-x: auto; }
 .answer .answer-recipients :is(th, td) { padding-right: var(--sp-12); }
 .answer .answer-recipients tr > :first-child {
   position: sticky; left: 0; background: var(--paper); z-index: 1;

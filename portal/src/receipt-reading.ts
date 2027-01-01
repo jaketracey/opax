@@ -109,12 +109,13 @@ export function readReceiptPeriod(question:string, latest:number|undefined, opti
   let text=questionSpaces(question).replace(/\bFY(?=(?:19|20)\d{2})/gi,'FY ')
   const allYears:PeriodOption={label:'All years',from:null,to:null}
   const latestOnly:PeriodOption={label:`${financialYear(latest)} only`,from:latest,to:latest}
-  const clamp=(y:number)=>Math.min(y,latest)
 
   // 1. Calendar dates, months, quarters and halves.
   const calendar=calendarPeriod(text)
   if(calendar) {
-    const from=clamp(Math.min(...calendar.years)),to=clamp(Math.max(...calendar.years))
+    // Interpret the date independently of coverage. A later July cannot be
+    // part of the financial year ending in the preceding June.
+    const from=Math.min(...calendar.years),to=Math.max(...calendar.years)
     return {query:place(calendar.text,explicit(from,to),calendar.at),
       reading:`These records are grouped by financial year, so this reads the period as ${span(from,to)}, the financial ${from===to?'year that contains':'years that contain'} it.`,
       options:[allYears,...(from!==to?[{label:`${financialYear(to)} only`,from:to,to}]:[]),...(to!==latest?[latestOnly]:[])]}
@@ -174,10 +175,12 @@ export function readReceiptPeriod(question:string, latest:number|undefined, opti
   const startRead=(word:string,label:string|undefined,yearText:string,suffix:string|undefined,offset:number)=>{
     const year=Number(yearText),fy=!!(label||suffix)
     const after=/^after/i.test(word)
-    const from=clamp(fy?year+(after?1:0):after?year:year-1)
+    const from=fy?year+(after?1:0):after?year:year-1
     const phrase=quote(`${word} ${label?label+' ':''}${yearText}${suffix??''}`)
     // A calendar year starts at the financial year that includes its January.
-    const reading=`Reading ${phrase} as the ${span(from,latest)} disclosure years.`
+    const reading=from>latest?`The requested period starts in ${financialYear(from)}.`
+      :from===latest?`Reading ${phrase} as the ${financialYear(from)} disclosure year.`
+      :`Reading ${phrase} as the ${span(from,latest)} disclosure years.`
     // The other start is offered only when it differs from the reading taken.
     const alt=!fy&&year<=latest&&year!==from?[{label:`${financialYear(year)} onwards`,from:year,to:latest}]:[]
     since??={from,at:offset,reading,options:[...alt,allYears,...(from!==latest?[latestOnly]:[])]}
@@ -185,7 +188,9 @@ export function readReceiptPeriod(question:string, latest:number|undefined, opti
   text=text.replace(startRe,(_match,word,label,yearText,suffix,offset)=>{startRead(word,label,yearText,suffix,offset);return '\u0000'})
   text=text.replace(onwardsRe,(_match,label,yearText,suffix,offset)=>{startRead('from',label,yearText,suffix,offset);return '\u0000'})
   if(since) {
-    const window=explicit(since.from,latest)
+    // Preserve the first requested year even when there is no overlap.
+    // A reversed range would be sorted by the calculator and include latest.
+    const window=explicit(since.from,Math.max(since.from,latest))
     const placed=text.replace('\u0000',window).replace(/\u0000/g,' ')
     return {query:tidy(placed),reading:since.reading,options:since.options}
   }

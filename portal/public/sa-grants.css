@@ -7,13 +7,23 @@
 .sa-grants-content p{max-width:var(--size-readable)}
 .sa-grants-receipt{font:var(--type-fine);color:var(--ink-soft);overflow-wrap:anywhere;margin-block:var(--space-block)}
 .sa-grants-receipt summary{cursor:pointer}
-.sa-grants-content .dt :is([data-label="Year"],[data-sa-grants-column="year"]){white-space:nowrap;overflow-wrap:normal;word-break:normal}
-@media(max-width:760px){
- .sa-grants-content .dt{table-layout:fixed}
- .sa-grants-content .dt th:not([data-sa-grants-column]),
- .sa-grants-content .dt td:not([data-label="Recipient"]):not([data-label="Year"]):not([data-label="Amount"]):not([colspan]){display:none}
- .sa-grants-content .dt :is(th,td){padding:var(--space-tight)}
- .sa-grants-content .dt :is([data-sa-grants-column="recipient"],[data-label="Recipient"]){display:table-cell;width:46%;min-width:0;position:static;box-shadow:none}
- .sa-grants-content .dt :is([data-sa-grants-column="year"],[data-label="Year"]){display:table-cell;width:23%;white-space:nowrap}
- .sa-grants-content .dt :is([data-sa-grants-column="amount"],[data-label="Amount"]){display:table-cell;width:31%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sa-grants-content .dt [data-label="Year"]{white-space:nowrap}
+@media(width < 700px){
+ .sa-grants-content{container-type:inline-size;overflow-wrap:anywhere}
+ .sa-grants-content .dt-toolbar{contain:layout;position:relative;z-index:3}
+ /* Reflow the actual cells so the source link and any selected columns survive. */
+ .sa-grants-content .dt-root[data-phone="stack"] .dt>tbody>tr{flex-wrap:wrap;align-items:baseline;padding-block:var(--space-block)}
+ .sa-grants-content .dt-root[data-phone="stack"] .dt>tbody>tr>td[data-label]{
+   display:block;flex:1 1 100%;min-width:0;position:static;box-shadow:none;
+   padding:0;border:0;background:transparent;overflow-wrap:anywhere
+ }
+ .sa-grants-content .dt-root[data-phone="stack"] .dt>tbody>tr>td:is([data-label="Year"],[data-label="Amount"]){flex:0 1 auto}
+ .sa-grants-content .dt [data-label="Amount"]{margin-inline-start:auto;font:var(--type-strong);font-variant-numeric:tabular-nums}
+ .sa-grants-content .dt [data-label="Project"]{font:var(--type-strong)}
+ .sa-grants-content .dt [data-label="Region as published"]{color:var(--ink-soft)}
+ .sa-grants-content .dt [data-label="Source row"] a{display:inline-flex;align-items:center;min-height:var(--size-target)}
+ @container(width < 16rem){
+   .sa-grants-content .dt-toolbar{display:flex;flex-direction:column;align-items:stretch}
+   .sa-grants-content .dt-choice{flex-wrap:wrap;min-width:0;max-width:100%}
+ }
 }

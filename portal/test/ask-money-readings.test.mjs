@@ -183,3 +183,66 @@ test('a question that names its donor or party is answered for it, with its peri
  assert.match(labor.money_reading,/Reading “in recent years” as the last three published disclosure years, 2022–23 to 2024–25\./)
  assert.match(labor.answer,/\| 2022–23 \| \$15,000 \| 1 \|/)
 })
+
+test('a calendar date after the latest annual return stays outside the published years',async()=>{
+ for(const when of ['on 1 July 2025','in January 2026','on 2025-07-01','since 2026','after 2024–25','since FY2025-26']){
+  const out=await ask('Who funds Labor '+when+'?')
+  assert.equal(out?.answer_status,'evidence_gap',when)
+  assert.equal(out.coverage.matched,false,when)
+  assert.equal(out.coverage.requested_since,'2025-01-01',when)
+  assert.match(out.answer,/2025–26/)
+  assert.match(out.answer,/through 2024–25/)
+  assert.doesNotMatch(out.answer,/\$|2024–25, the financial year that contains it/)
+  const link=new URL(out.sources[0].href)
+  assert.equal(link.pathname,'/money/receipts')
+  assert.equal(link.searchParams.get('party'),'party:Labor')
+  assert.equal(link.searchParams.get('from'),'2024')
+  assert.equal(link.searchParams.get('to'),'2024')
+ }
+ const follow=await federalPartyMoneyAnswer({question:'And in January 2026?',context:[{author:'user',text:'Who funds Labor in 2023?'}]},assets)
+ assert.equal(follow?.answer_status,'evidence_gap')
+ assert.equal(follow.coverage.requested_since,'2025-01-01')
+ assert.equal(new URL(follow.sources[0].href).searchParams.get('party'),'party:Labor')
+})
+
+test('a labelled financial year starts in July while a calendar year starts in January',async()=>{
+ for(const [when,from] of [['on 30 June 2025',2024],['since 2024–25',2024],['since FY 2024',2024],['since financial year 2024–25',2024],['after 2023–24',2024],['since 2024',2023],['since   2024 !',2023]]){
+  const out=await ask('Who funds Labor '+when+'?')
+  assert.equal(out?.answer_status,'calculated',when)
+  assert.equal(out.coverage.requested_since,from+'-01-01',when)
+  assert.equal(out.coverage.requested_until,'2024-12-31',when)
+  assert.ok(out.answer.includes(from===2024?'$19,762,805':'$22,302,963'),when)
+  assert.equal(new URL(out.sources[0].href).searchParams.get('from'),String(from))
+ }
+})
+
+test('incomplete windows exclude unpublished years from the table and ledger',async()=>{
+ for(const [question,start,end,requested] of [
+  ['Who funds Labor in calendar year 2025?',2024,2024,2025],
+  ['Who receives the most gambling donations from 2023 to 2027?',2023,2024,2027],
+  ['Who funds Labor from 1997 to 2000?',1998,2000,2000],
+ ]){
+  const out=await ask(question)
+  assert.equal(out?.answer_status,'calculated',question)
+  assert.match(out.answer,/Partial coverage/)
+  assert.equal(out.coverage.requested_until,requested+'-12-31')
+  assert.doesNotMatch(out.answer,/Donations (?:2025–26|2026–27|2027–28|1997–98)/)
+  for(const source of out.sources.filter(s=>s.href.includes('/money/receipts?'))){
+   const p=new URL(source.href,'https://opax.com.au').searchParams
+   assert.equal(p.get('from'),String(start),question)
+   assert.equal(p.get('to'),String(end),question)
+  }
+ }
+ const donor=await ask('How much has Westpac donated in 2025–26?')
+ assert.equal(donor?.answer_status,'evidence_gap')
+ assert.doesNotMatch(donor.answer,/\$0/)
+ assert.ok(new URL(donor.sources[0].href).searchParams.get('focus'))
+})
+
+test('a period without annual data cannot break a tie between matching names',async()=>{
+ const out=await ask('Which party got the most donations from Santos in January 2026?')
+ assert.equal(out?.answer_status,'needs_scope')
+ assert.match(out.answer,/full organisation name/)
+ assert.doesNotMatch(out.answer,/the one with the most|\$/)
+ assert.deepEqual(out.sources,[])
+})

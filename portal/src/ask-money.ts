@@ -44,6 +44,39 @@ const recordCount=(n:number)=>`${n.toLocaleString('en-AU')} disclosed receipt ${
 const sourceCopy=(text:string)=>plain(text).replace(/\s+/g,' ').trim()
 type MoneyAnswerPayload={answer:string;citations:Record<string,number[][]>;sources:{resource:string;title:string;href:string;url:string;kind:string;snippet:string;cited:boolean;source?:string;dateLabel?:string;date?:string;receipt?:ReceiptFact}[];answer_status:string;money_ranking:boolean;measure?:ReceiptTotals['measure']|'donor_declared';measure_label?:string;donor_declared_only?:boolean;donor_declared_aud?:number;records?:number;coverage:ReceiptTotals['period_coverage']&{held_since?:string|null;held_until?:string|null};money_context?:string;money_question?:string;money_facts?:MoneyFacts;scope?:{state:string;party?:string}}
 type ReceiptTotals = Exclude<ReturnType<typeof receiptAnswer>, null | {needs_scope:boolean}>
+
+/** The general graph coverage also includes other disclosures. Use the
+ * annual return years for the ledger, never a party's first or last gift. */
+function annualWindow(graph:ReceiptGraph,result:ReceiptTotals) {
+  const {from,to}=result.requested_years
+  if(result.jurisdiction!=='federal'||!result.typed||(from===null&&to===null))return
+  const first=earliestReceiptYear(graph),last=latestReceiptYear(graph)
+  if(first===undefined||last===undefined)return
+  const start=Math.max(first,from??first),end=Math.min(last,to??last)
+  if(start===(from??first)&&end===(to??last))return
+  const outside=start>end
+  const years=start===end?financialYear(start):`${financialYear(start)} to ${financialYear(end)}`
+  const notice=outside?'':`**Partial coverage.** OPAX can show only ${years} within the requested period. `
+  return {first,last,outside,notice,from:start,to:end}
+}
+
+/** A missing annual return cannot establish a zero. Offer a separate,
+ * explicitly dated ledger link without attributing its figures to the gap. */
+function missingAnnualReturn(graph:ReceiptGraph,result:ReceiptTotals,window:NonNullable<ReturnType<typeof annualWindow>>):MoneyAnswerPayload {
+  const {first,last}=window
+  const {from,to}=result.requested_years
+  const period=from===null?`through ${financialYear(to!)}`:to===null?`from ${financialYear(from)} onwards`:
+    from===to?`for ${financialYear(from)}`:`for ${financialYear(from)} to ${financialYear(to)}`
+  const url=receiptUrl(graph,result)
+  url.searchParams.set('from',String(last))
+  url.searchParams.set('to',String(last))
+  const title=`View ${financialYear(last)} ${result.measure==='donations'?'donations':'receipts'} instead`
+  const snippet=`OPAX has no annual receipt figures ${period}. Its federal annual returns cover ${financialYear(first)} through ${financialYear(last)}.`
+  return {answer:`${snippet}\n\n[${title}](${url.href})`,answer_status:'evidence_gap',money_ranking:true,coverage:result.period_coverage,
+    citations:{'receipt-coverage':[[0,Array.from(snippet).length]]},
+    sources:[{resource:'receipt-coverage',title,href:url.href,url:url.href,kind:'receipt',snippet,cited:true}]}
+}
+
 /** Federal rankings include donors beyond the drawing cap. Use the ledger for
  * those figures, preserving the exact IDs and period selected by the calculator.
  * State maps, legacy data and donor-only declarations retain their own views. */
@@ -52,6 +85,11 @@ function receiptUrl(graph:ReceiptGraph,result:ReceiptTotals,href=result.sources[
   if(graph.meta.uncapped&&result.jurisdiction==='federal'&&result.typed){
     url.pathname='/money/receipts'
     if(result.measure==='donations')url.searchParams.set('receipt','donations')
+    const window=annualWindow(graph,result)
+    if(window&&!window.outside){
+      if(url.searchParams.has('from')&&Number(url.searchParams.get('from'))<window.first)url.searchParams.set('from',String(window.first))
+      if(Number(url.searchParams.get('to'))>window.last)url.searchParams.set('to',String(window.last))
+    }
   }
   return url
 }
@@ -456,8 +494,11 @@ function readMoneyRanking(input:RecordQuestion,graph:ReceiptGraph,file:string,ju
         if(names(name)&&(at===0||splits(at))&&(at+size===words.length||splits(at+size)))choice=choose(name,[...words.slice(0,at),...words.slice(at+size)].join(' '))
       }
     if(!choice)return null
-    return readMoneyRanking({...input,question:choice.question},graph,file,jurisdiction,
+    const answer=readMoneyRanking({...input,question:choice.question},graph,file,jurisdiction,
       {reading:[carried.reading,read.reading,choice.reading].filter(Boolean).join(' '),options:[...carried.options,...choice.options??[]]},asked,{...options,choices:choicesLeft-1})
+    // With no figures to rank, keep the original name clarification. An
+    // alphabetical tie cannot identify which organisation the reader meant.
+    return choice.options?.length&&answer?.answer_status==='evidence_gap'?null:answer
   }
   const missingScope=()=>({answer:'Name a donor, industry or recipient party from the [money map](https://opax.com.au/money) and OPAX will calculate its disclosed receipts.',citations:{},sources:[],answer_status:'needs_scope',money_ranking:true})
   if(!result) return comparisonQuestion(query)||yearComparisonQuestion(query)?null:nameChoice(unmatchedReceiptRankingScope(graph,query,{selected_donors:[],selected_parties:[],selected_industries:[]}))||missingScope()
@@ -481,7 +522,7 @@ function readMoneyRanking(input:RecordQuestion,graph:ReceiptGraph,file:string,ju
   }
   if(comparisonQuestion(query)){
     const compared=comparedMoneyAnswer(result,graph,query,file)
-    return compared&&withReading(compared,lines,choices('parties'),asked)
+    return compared&&withReading(compared,[...lines,annualWindow(graph,result)?.notice.trim()],choices('parties'),asked)
   }
   if(result.selected_parties.length>1) return null
   if(result.selected_industries.length>1) return null
@@ -526,10 +567,12 @@ function donorDeclaredMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph):Money
 export function donorTotalMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph):MoneyAnswerPayload {
   const declared=donorDeclaredMoneyAnswer(result,graph)
   if(declared)return declared
+  const window=annualWindow(graph,result)
+  if(window?.outside)return missingAnnualReturn(graph,result,window)
   const name=plain(result.subject),label=result.measure_label
-  const {from,to}=result.requested_years
+  const {from,to}=window??result.requested_years
   const period=result.period??(from!==null&&to!==null?from===to?`in ${financialYear(from)}`:`${financialYear(from)} to ${financialYear(to)}`:'the published financial years')
-  let answer=`**${name}** has **${aud(result.total_aud)}** recorded in ${label} to ${result.selected_parties.length?plain(result.selected_parties.join(' and ')):'political parties'}, ${period}.`
+  let answer=(window?.notice??'')+`**${name}** has **${aud(result.total_aud)}** recorded in ${label} to ${result.selected_parties.length?plain(result.selected_parties.join(' and ')):'political parties'}, ${period}.`
   const nodes=new Map(graph.nodes.map(n=>[n.id,n]))
   const edges=graph.edges.filter(e=>{
     const donor=nodes.get(e.source),party=nodes.get(e.target)
@@ -561,6 +604,9 @@ export function donorTotalMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph):M
 export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,query:string,file:string,input:RecordQuestion,options:{total?:boolean;bankGrouping?:boolean;topTen?:boolean;held?:boolean;member?:{name:string;href:string}}={}):MoneyAnswerPayload {
   const declared=donorDeclaredMoneyAnswer(result,graph)
   if(declared)return declared
+  const window=annualWindow(graph,result)
+  // Preserve the existing historical ranking fallback for early years.
+  if(window?.outside&&window.from>window.last)return missingAnnualReturn(graph,result,window)
   const jurisdiction=result.jurisdiction
   const selection=receiptUrl(graph,result)
   const donorIntent = !/\b(?:receiv\w*|takes?|gets?)\b/i.test(query) && (/\b(?:biggest|largest|top)\b[^?.]{0,60}\bdonors?\b/i.test(query) || (/^who\s+donat\w*\b/i.test(query) && !/\bto who(?:m)?\b/i.test(query)))
@@ -610,8 +656,8 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
   // When the AEC records no donations in the selection, the answer says so
   // first, then ranks the receipts it does record under their own label.
   const noDonations=result.typed&&result.measure!=='donations'&&!options.total&&!options.member
+  const bounds=window??result.requested_years
   if(noDonations){
-    const bounds=result.requested_years
     const window=bounds.from!==null&&bounds.to!==null?(bounds.from===bounds.to?`in ${financialYear(bounds.from)}`:`from ${financialYear(bounds.from)} to ${financialYear(bounds.to)}`)
       :bounds.from!==null?`from ${financialYear(bounds.from)} onwards`:`in ${period}`
     const phrase=receiptMeasurePhrase(result.measure)
@@ -621,6 +667,7 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
     lead=`The AEC records no donations from ${allFlows?'any source':from} to ${recipient||'any party'} ${window}. In ${phrase}, ${ranking}.`
   }
   if(options.held)lead='Held-period figures: '+lead
+  if(window?.notice)lead=window.notice+lead
   const sources:{resource:string;title:string;href:string;url:string;kind:string;snippet:string;cited:boolean;source?:string;dateLabel?:string;date?:string;receipt?:ReceiptFact;coverage?:boolean}[]=[]
   const citations:Record<string,number[][]>={}
   let answer=lead
@@ -635,7 +682,6 @@ export function calculatedMoneyAnswer(result:ReceiptTotals,graph:ReceiptGraph,qu
   // Recipient rankings also show donation-only amounts (AEC "Donation Received"),
   // per financial year for a window of up to six years, and in total.
   const recipients=result.typed&&!fromDonors&&!allFlows
-  const bounds=result.requested_years
   const yearCols=recipients&&!noDonations&&bounds.from!==null&&bounds.to!==null&&bounds.to-bounds.from<=5?Array.from({length:bounds.to-bounds.from+1},(_,i)=>bounds.from!+i):[]
   const donationsCol=recipients&&result.measure!=='donations'&&!noDonations
   const donated=(row:object)=>(row as {donations_aud?:number}).donations_aud??0
