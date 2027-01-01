@@ -355,13 +355,13 @@ test('no page script needs the module to run: it is asked for at load and a fail
   for (const file of ['suppliers.js', 'electorates.js', 'grant-recipient.js', 'record-core-content.js', 'record-core.js', 'app.js']) {
     const source = read(`../public/${file}`);
     assert.doesNotMatch(source, /^import [^;]*next-steps\.js/m, `${file} has no static import of next-steps.js`);
-    if (/next-steps\.js/.test(source)) assert.match(source, /import\(["']\.?\/next-steps\.js["']\)\.then\(\(?module\)? => \{ nextSteps = module; \}, \(\) => \{\}\)/, `${file} survives a failed load`);
+    if (/next-steps\.js/.test(source)) assert.match(source, /import\(["']\.?\/next-steps\.js\?v=[0-9a-f]{10}["']\)\.then\(\(?module\)? => \{ nextSteps = module; \}, \(\) => \{\}\)/, `${file} survives a failed load`);
   }
 });
 
 test('the app draws the block on the document, bill and member pages, and waits on nothing new for it', () => {
   const app = read('../public/app.js');
-  assert.match(app, /const nextStepsReady = lazyReady\(\(\) => import\("\/next-steps\.js"\)/);
+  assert.match(app, /const nextStepsReady = lazyReady\(\(\) => import\("\/next-steps\.js\?v=[0-9a-f]{10}"\)/);
   // Requested beside what each page already awaits, never before it.
   assert.match(app, /Promise\.all\(\[api\(`\/api\/resource\/\$\{encodeURIComponent\(slug\)\}`\), nextStepsReady\]\)/);
   assert.match(app, /Promise\.all\(\[growthModulesReady,voteTablesReady,nextStepsReady\]\)/);

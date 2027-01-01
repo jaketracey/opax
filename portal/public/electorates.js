@@ -5,7 +5,7 @@ import { shortDate } from './format.js';
 import { renderNotFound } from './not-found.js';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
-export const nextStepsReady = import('./next-steps.js').then((module) => { nextSteps = module; }, () => {});
+export const nextStepsReady = import('./next-steps.js?v=50cdde99ec').then((module) => { nextSteps = module; }, () => {});
 import { PARTY_MAP, partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).

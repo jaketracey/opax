@@ -83,7 +83,7 @@ import { runIndexNow, INDEXNOW_CRON } from './indexnow'
 import { type MoneyFacts, moneyOverviewPrompt, verifiedOverview } from './ask-money-overview'
 import {readGenerationCache, storeGenerationCache} from './generation-cache'
 import {speechPresentation, joinMixedSpeakers, type Participant} from './mixed-speakers'
-import { isWitness, isUnattributed, belongsToScope, scopeFilter, speakerHref, splitSpeakers, printSpeakers, personScope, scopedCollaborators, speakerSpellings, speakerVariantIndex, type SpeechScope } from '../public/speech-attribution.js'
+import { isWitness, isUnattributed, belongsToScope, scopeFilter, speakerHref, splitSpeakers, printSpeakers, personScope, scopedCollaborators, speakerSpellings, speakerVariantIndex, releaseByline, type SpeechScope } from '../public/speech-attribution.js'
 /**
  * OPAX portal Worker — thin proxy over the Progress Data Platform knowledge box.
  *
@@ -181,7 +181,7 @@ import { SUPPLIER_ID_RE, supplierRowsPath } from '../public/supplier-row-buckets
 import { MONEY_GRAPH_PATHS, MONEY_PARTIES_PATH } from '../public/money-parties.js'
 import {renderMoneyConnectionsTable} from './money-connections-table'
 import { pressHeadlineAndText, pressTitle } from './press-title'
-import { correctPressResource, correctedPressTitle, pressCreatedFilter } from './press-corrections'
+import { correctPressResource, correctedPressTitle, pressCreatedFilter, reviewedReleaseQuotes, vicNewYearSlug } from './press-corrections'
 import { pressSourceHTML } from './press-source'
 import { photoFor, validStory, STORY_VERSION as STORY_SLIDES_VERSION, type PhotoCatalogue, type StoryFormat } from './story'
 import { withTranscriptNote, transcriptNoteResponse } from './transcript-answer'
@@ -3018,8 +3018,11 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       }
     }
   }
-  // Retire cached combined transcripts only for the five reviewed Victorian records.
-  const cacheName = slug.startsWith('press-') ? 'resource-press-v3'
+  // Retire stale cached metadata only for the reviewed records.
+  const isRelease = slug.startsWith('press-')
+  const reviewedQuotes = isRelease && slug === vicNewYearSlug
+  const cacheName = reviewedQuotes ? 'resource-press-vic-quotes-v1'
+    : isRelease ? 'resource-press-v3'
     : /^speech-(?:1639867|1639905|1640014|1640097|1640137)$/.test(slug) ? 'resource-vic-turns-v1' : 'resource-body-v5-hearing-citations'
   const cacheKey = cacheRequest(cacheName, `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
   const bypass = cacheBypass(request, url)
@@ -3045,7 +3048,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
     extra?: { metadata?: Record<string, unknown> }
     data?: { texts?: Record<string, { value?: { body?: string } }> }
   }
-  const r = slug.startsWith('press-') ? correctPressResource(slug, raw) : raw
+  const r = isRelease ? correctPressResource(slug, raw) : raw
   // Source publishers use body or t-body. Prefer the standard family when
   // both exist, and never include generated summary fields in the source text.
   const texts = r.data?.texts ?? {}
@@ -3064,6 +3067,10 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   // PM Transcripts titles stored entity-encoded (speeches-press-005): decoded at read time.
   const press = pressHeadlineAndText(slug, metadata.headline, bodyText)
   if (press.headline !== metadata.headline) metadata.headline = press.headline
+  if (reviewedQuotes) {
+    const quotes = reviewedReleaseQuotes(r, await sha256Hex(bodyText))
+    if (quotes) metadata.quoted_speakers = quotes
+  }
   const witness = isWitness({ ...labels, ...metadata })
   const speaker = DIVISION_SLUG_RE.test(slug) ? null : r.origin?.collaborators?.[0] ?? null
   const scope = witness ? null : await speakerAttribution(env, speaker)
@@ -6278,8 +6285,8 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     )
     // A stored brief can omit the publication day and name people it quotes.
     // Keep the record's own attribution separate from that text and its notice.
-    const role = typeof r.metadata.role === 'string' ? r.metadata.role.trim() : ''
-    const byline = [date && `Published ${longDate(date)}`, r.speaker, role !== r.speaker && role].filter(Boolean).join(' · ')
+    const issuer = releaseByline(r.speaker, r.metadata.role, r.labels.source)
+    const byline = [date && `Published ${longDate(date)}`, issuer].filter(Boolean).join(' · ')
     const original = pressSourceHTML(slug, r.labels.source, r.url, r.summary ? byline : '')
     return {
       ...generic,
@@ -6299,7 +6306,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
       card: {
         kicker: `${source}${when}`,
         title: headline,
-        lines: [[r.speaker, r.metadata.role].filter(Boolean).join(' · '), 'Read the official source text on OPAX.'],
+        lines: [issuer, 'Read the official source text on OPAX.'],
       },
       trail: docTrail(null, headline),
     }
@@ -6334,19 +6341,25 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   const member = r.speaker && !witness && !committee && !mixed && !isUnattributed(r)
     ? personPath(await loadPeople(env).catch(() => null), r.speaker) : null
   const federalSpeech = r.labels.kind === 'speech' && r.labels.state === 'federal'
-  const source = federalSpeechSource(slug, r) ?? victorianSpeechSource(r)
+  const victoria = victorianSpeechSource(r)
+  const source = federalSpeechSource(slug, r) ?? victoria
+  const continuation = victoria?.continuation
   const official = federalSpeech ? source?.href : safeHref(saRestricted ? saOfficialUrl(r) || "" : typeof r.metadata.source_url === 'string' ? r.metadata.source_url : r.url || '')
   const context = [
     r.debate ? `<p>${escHtml(r.debate)}</p>` : '',
     member && member !== '/subject/person' ? `<p><a href="${escHtml(member)}">More from ${escHtml(speaker)}</a></p>` : '',
-    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">${escHtml(source?.label || 'Official parliamentary record')}${source?.wholeSitting ? ' (whole sitting)' : ''}</a></p>` : '',
+    continuation ? `<p><a href="${escHtml(victoria.href)}" rel="noopener">First turn in Proof Hansard · ${escHtml(speaker)}</a></p>`
+      + `<p><a href="${escHtml(continuation.href)}" rel="noopener">Next turn in Proof Hansard · ${escHtml(continuation.byline)}</a></p>`
+      : official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">${escHtml(source?.label || 'Official parliamentary record')}${source?.wholeSitting ? ' (whole sitting)' : ''}</a></p>` : '',
     comparison ? `<p><a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : '',
   ].join('')
   const briefTurn = r.labels.kind === 'speech' && !committee && !mixed && !comparison && !r.summary?.trim() && shortTurn(r.metadata.word_count)
   const recordOf = `the official ${r.labels.state === 'federal' ? 'federal' : (r.labels.state ?? '').toUpperCase()} parliamentary record`
   const words = typeof r.metadata.word_count === 'number' ? `${num(r.metadata.word_count)} words` : 'a speech'
+  const turnNote = continuation ? 'Two speaking turns and chamber notes in Proof Hansard.' : ''
+  const turnDescription = continuation ? `${[chamber, date && longDate(date)].filter(Boolean).join(', ')}. ${turnNote}` : ''
   const description = clip(
-    r.summary?.trim() ||
+    continuation ? `${speaker}, ${turnDescription}` : r.summary?.trim() ||
       `${committee ? 'Evidence given by' : 'Speech by'} ${speaker}${who ? ` (${who})` : ''}${date ? `, ${longDate(date)}` : ''}: ${words} from the official ${r.labels.state === 'federal' ? 'federal' : (r.labels.state ?? '').toUpperCase()} parliamentary record, on OPAX.`,
   )
   return {
@@ -6354,7 +6367,8 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     title: `${speaker}${date ? `, ${longDate(date)}` : ''} · From the record · OPAX`,
     description,
     ...(briefTurn ? {noindex: true} : {}),
-    ...briefPrerender(`${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`, description, r.summary, context),
+    ...briefPrerender(continuation ? speaker : `${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`,
+      turnDescription || description, continuation ? null : r.summary, context),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Article',
@@ -6362,15 +6376,14 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
       description,
       url: canonical,
       ...(date ? { datePublished: date } : {}),
-      ...(r.speaker ? { author: { '@type': 'Person', name: r.speaker, url: speakerHref({ speaker_type: r.labels.speaker_type, chamber: r.labels.chamber, speaker_attribution: r.speaker_attribution, person_id: witness ? null : 'member' }, `${SITE_ORIGIN}${personPath(await loadPeople(env).catch(() => null), r.speaker)}`) } } : {}),
+      ...(r.speaker ? { [continuation ? 'contributor' : 'author']: { '@type': 'Person', name: r.speaker, url: speakerHref({ speaker_type: r.labels.speaker_type, chamber: r.labels.chamber, speaker_attribution: r.speaker_attribution, person_id: witness ? null : 'member' }, `${SITE_ORIGIN}${personPath(await loadPeople(env).catch(() => null), r.speaker)}`) } } : {}),
       publisher,
     },
     card: {
       kicker: `From the record${when}`,
       title: speaker,
-      // The KB's title for a speech is "speaker, date", which the card already
-      // says: the second line is the summary when the record has one, else the length.
-      lines: [mixed ? r.debate || 'Parliamentary debate' : [r.labels.party, chamber].filter(Boolean).join(' · '), r.summary?.trim() || `${words[0].toUpperCase()}${words.slice(1)} from ${recordOf}.`],
+      // Keep the combined record's word count out of an individual speaker's card.
+      lines: [mixed ? r.debate || 'Parliamentary debate' : [r.labels.party, chamber].filter(Boolean).join(' · '), turnNote || r.summary?.trim() || `${words[0].toUpperCase()}${words.slice(1)} from ${recordOf}.`],
       ...(saRestricted ? {sourceNotice:{label:SA_EXCERPT_LABEL,url:saOfficialUrl(r)}} : {}),
       dot: partyColour(moneyParties, r.labels.party),
       portraitId,

@@ -4,11 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { importBundle } from './fixtures/import-bundle.mjs';
 
-test('a committee page needs the published turn, original, date, speaker and matching passage', async () => {
+const read = async path => JSON.parse(await readFile(new URL('../public'+path, import.meta.url)));
+
+async function citationModule() {
   const compiled = await build({entryPoints:[new URL('../src/hearing-citation.ts',import.meta.url).pathname],
     bundle:true, write:false, platform:'browser', format:'esm', external:['node:*']});
-  const { hearingCitation } = await importBundle(compiled.outputFiles[0].text, 'hearing-citation');
-  const read = async path => JSON.parse(await readFile(new URL('../public'+path, import.meta.url)));
+  return importBundle(compiled.outputFiles[0].text, 'hearing-citation');
+}
+
+test('a committee page needs the published turn, original, date, speaker and matching passage', async () => {
+  const { hearingCitation } = await citationModule();
   const hearing = (await read('/hubs/estimates-video.json')).hearings.find(h=>h.ref==='30043');
   const turn = (await read('/hubs/hearing-turns/30043.json')).turns[1402];
   const meta = {source_url:hearing.source, date:hearing.date, speaker_raw:turn.speaker,
@@ -23,4 +28,21 @@ test('a committee page needs the published turn, original, date, speaker and mat
     assert.equal(await hearingCitation(read,{...meta,...override},body),null);
   assert.equal(await hearingCitation(read,meta,body+' Other evidence'),null);
   assert.equal(await hearingCitation(async()=>{throw new Error('unavailable')},meta,body),null);
+});
+
+test('long witness turns cite all three verified printed pages and reject missing middle pages', async () => {
+  const { hearingCitation } = await citationModule();
+  const {hearings} = await read('/hubs/estimates-video.json');
+  for (const [ref, seq, location] of [['30030','0933','pp. 67–69'], ['30035','2005','pp. 105–107'], ['30040','0305','pp. 26–28']]) {
+    const hearing = hearings.find(h => h.ref === ref);
+    const asset = await read('/hubs/hearing-turns/' + ref + '.json');
+    const turn = asset.turns[Number(seq) - 1];
+    const meta = {source_url:hearing.source, date:hearing.date, speaker_raw:turn.speaker,
+      citation_anchor:'committees/estimate/' + ref + '/lpdf/' + seq};
+    const result = await hearingCitation(read,meta,turn.text);
+    assert.deepEqual(result,{url:hearing.source,citation:{ref,location,revision:'Proof'}});
+    turn.pages.splice(1,1);
+    const incomplete = async path => path.includes('/hearing-turns/') ? asset : read(path);
+    assert.equal(await hearingCitation(incomplete,meta,turn.text),null);
+  }
 });

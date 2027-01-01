@@ -9,7 +9,7 @@ import { partyUrl } from "./canonical-urls.js?v=3248d0175f";
 import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=2fc9bfa365";
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
-const nextStepsReady = import("./next-steps.js").then((module) => { nextSteps = module; }, () => {});
+const nextStepsReady = import("./next-steps.js?v=50cdde99ec").then((module) => { nextSteps = module; }, () => {});
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const number = (value) => (Number(value) || 0).toLocaleString("en-AU");
 const currency = (value) => (Number(value) || 0).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });

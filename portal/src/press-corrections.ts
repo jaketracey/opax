@@ -1,11 +1,38 @@
 // Read-time repairs to specific releases in the create-only index. Keep the source
 // text and the stored record intact. Drop a repair once its upstream record agrees.
 interface PressResource {
+  id?: string
   slug?: string
   title?: string | null
   origin?: { collaborators?: string[]; url?: string; created?: string }
   usermetadata?: { classifications?: { labelset: string; label: string }[] }
   extra?: { metadata?: Record<string, unknown> }
+}
+
+// https://www.premier.vic.gov.au/celebrate-new-year-safely quotes two ministers.
+// Only the original export missed the second one, whose portfolio contains a comma.
+// Bind the correction to the exact Tide node and complete indexed text, including
+// the headline. Never alter an issuer, a collaborator or a later attribution.
+export const vicNewYearSlug = 'press-vic-celebrate-new-year-safely'
+export function reviewedReleaseQuotes(resource: PressResource, bodyDigest: string) {
+  const meta = resource.extra?.metadata
+  const labels = resource.usermetadata?.classifications
+  if (resource.slug !== vicNewYearSlug || resource.id !== 'd270dfa4c58444a3abb5c2334c262fbc' ||
+      resource.title !== 'Celebrate the New Year safely — 2026-12-30' ||
+      resource.origin?.url !== 'https://www.premier.vic.gov.au/celebrate-new-year-safely' ||
+      resource.origin.collaborators?.length || meta?.nid !== 'd0819f73-c6c4-4c3d-8e24-013f52ab101a' ||
+      meta.date !== '2026-12-30' || meta.headline !== 'Celebrate the New Year safely' ||
+      meta.speaker_raw != null || meta.speaker_from != null || meta.role != null ||
+      !Array.isArray(meta.speakers) || meta.speakers.length ||
+      bodyDigest !== '88d5f32d81e88ce2eef0425513668fa56f049d77c1956623f6116eb075cf3d9a') return null
+  for (const [key, value] of [['kind', 'press_release'], ['source', 'vic'], ['state', 'vic']]) {
+    const matches = labels?.filter(c => c.labelset === key)
+    if (matches?.length !== 1 || matches[0].label !== value) return null
+  }
+  const quotes = meta.quoted_speakers
+  if (!Array.isArray(quotes) || quotes.length !== 1 || quotes[0]?.name !== 'Brad Battin' ||
+      quotes[0].role !== 'Minister for Police and Emergency Services') return null
+  return [...quotes, { name: 'David Southwick', role: 'Minister for Melbourne and Minister for Sport, Tourism and Major Events' }]
 }
 
 // On 26 Dec 2026 we compared the publisher's date on https://statements.qld.gov.au/
