@@ -420,6 +420,28 @@ test.each([1, 3.571])(
     act(() => r.unmount());
   },
 );
+test('a link to a second 10–71 decision opens that vote, not the first', async () => {
+  mockParams.key = 'au-federal-r7434';
+  delete mockParams.section;
+  mockParams.division = 'federal-representatives-10335';
+  jest
+    .mocked(runtime.billFor)
+    .mockResolvedValue(await fixture.billFor(mockParams.key));
+  const r = await render();
+  try {
+    expect(
+      host(r.root, 'bill-division-federal-representatives-10335-expanded'),
+    ).toBeDefined();
+    expect(
+      r.root.findAllByProps({
+        testID: 'bill-division-federal-representatives-10334-expanded',
+      }),
+    ).toHaveLength(0);
+  } finally {
+    act(() => r.unmount());
+  }
+});
+
 test('a linked amendment reads in full before its party split, even at AX5', async () => {
   jest.mocked(useWindowDimensions).mockReturnValue({
     width: 320,

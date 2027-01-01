@@ -1,0 +1,30 @@
+// main 988f3ce37d4ba5100379d1f424d4082082bd6e2e
+// portal/public/vote-tables.js and portal/public/app.js.
+// The mobile integration branch still bundles the older tally-based reader.
+function divisionIdentity(division) {
+  const url = String(division?.url || division?.source_url || '');
+  const numbered = /\/divisions\/([a-z_]+)\/(\d{4}-\d{2}-\d{2})\/(\d+)\b/.exec(url);
+  if (numbered) return `${numbered[1]}|${numbered[2]}|${Number(numbered[3])}`;
+  const own = String(division?.slug || division?.key || '').replace(/^division-/, '');
+  return own ? `key:${own}` : '';
+}
+const voteTables = { divisionIdentity };
+function billDedupeDivisions(divisions, bill) {
+  const groups = new Map();
+  for (const d of divisions || []) {
+    const k = voteTables.divisionIdentity(d) || `row:${groups.size}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(d);
+  }
+  const kept = [];
+  let collapsed = 0;
+  for (const group of groups.values()) {
+    // Prefer a row whose question is the motion; then one that has a question at all.
+    const best = group.find((d) => billQuestionParts(d, bill).head)
+      || group.find((d) => d.question) || group[0];
+    kept.push(best);
+    collapsed += group.length - 1;
+  }
+  kept.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  return { divisions: kept, collapsed };
+}
