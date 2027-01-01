@@ -568,6 +568,16 @@ Every Australian Government agency must publish FOI response details under Secti
 
 **Transparency Value:** Health outcomes data per region. Compare health spending decisions with actual health outcomes. Identify areas where rhetoric ("investing in health") diverges from reality.
 
+### 11.6 Australian Health Insurance, Declared Hospitals & MBS Open Data
+
+- **Open-Data Portal:** https://healthcovercompare.com.au/open-data/
+- **GitHub Repository:** https://github.com/healthcovercompare/australian-health-insurance-open-data
+  - Open and free (`CC BY 3.0 AU`), no authentication required
+  - Machine-readable CSV, JSON, Frictionless `datapackage.json`, plus R (`aushealthdata`), Python, and npm packages
+- **Data Collections:** All 47 APRA-registered health funds (mapped to corporate underwriting groups), 272 Commonwealth-declared private hospitals (with DoH provider numbers, suburbs, and parent operators such as Ramsay, Healthscope, and St Vincent's), 2027 Medicare Benefits Schedule (MBS) fee/rebate tables, and MLS/LHC statutory thresholds
+
+**Transparency Value:** Cross-reference private hospital corporate ownership concentration and APRA health insurer underwriting groups against federal private health insurance rebate expenditure and regional hospital access.
+
 ---
 
 ## 12. MEDIA & PUBLIC DISCOURSE
@@ -751,5 +761,6 @@ The biggest technical challenge is linking entities across datasets. Key identif
 | 28 | Google Trends API | REST | JSON | Alpha | Search interest data |
 | 29 | data.gov.au | CKAN | Various | Yes | 30,000+ government datasets |
 | 30 | Ministerial Diaries | Web | PDF/HTML | Yes | QLD/NSW/VIC/ACT only |
+| 31 | Australian Health Insurance & Declared Hospitals Open Data | Static JSON/CSV | CSV/JSON/R/Py | Yes | 47 APRA funds, 272 private hospitals, 2027 MBS |
 
 *GrantConnect requires registration for downloads
