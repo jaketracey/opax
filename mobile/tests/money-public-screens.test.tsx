@@ -1610,6 +1610,75 @@ describe('the seat grant list', () => {
   });
 });
 
+test('search grants by published opportunity number, clear a miss and reopen the program', async () => {
+  const r = await mount(Grants);
+  const page = () => r.root.findByType(MoneyList).props;
+  const search =
+    r.root.findByType(RouteOptions).props.options.headerSearchBarOptions;
+  const clearText = jest.fn();
+  search.ref.current = { clearText };
+  const find = async (text: string) =>
+    act(async () => search.onChangeText({ nativeEvent: { text } }));
+  const original = page().rows.length;
+  await find(' go6821 ');
+  expect(page().rows.map((p: { id: string }) => p.id)).toContain('GO6821');
+  const program = page().rows.find((p: { id: string }) => p.id === 'GO6821');
+  const row = page().render(program, 0);
+  expect(row.props.detail).toContain('GO6821');
+  expect(row.props.href.params).toMatchObject({ jur: 'federal', id: 'GO6821' });
+  await find('GO9999999999');
+  expect(page().rows).toHaveLength(0);
+  expect(
+    r.root.findByProps({ testID: 'grants-empty' }).props.message,
+  ).toContain('listed programs');
+  await act(async () =>
+    r.root.findByProps({ testID: 'grants-clear-search' }).props.onPress(),
+  );
+  expect(clearText).toHaveBeenCalled();
+  expect(page().rows).toHaveLength(original);
+  await act(async () => r.unmount());
+});
+
+test.each(['federal', 'qld'])(
+  '%s grant program search says how many programs it covers even after filtering',
+  async (jur) => {
+    const data = decodeGrantIndex(raw(`/graph/grants.${jur}.json`));
+    Object.assign(mockParams, { jur });
+    const r = await mount(Grants);
+    const scope = () =>
+      r.root.findByProps({ testID: 'grants-scope' }).props.children;
+    const expected = `${data.programs.length} of ${data.counts.programsTotal.toLocaleString('en-AU')} programs`;
+    expect(scope()).toContain(expected);
+    expect(scope()).toContain('all years');
+    const search =
+      r.root.findByType(RouteOptions).props.options.headerSearchBarOptions;
+    await act(async () =>
+      search.onChangeText({ nativeEvent: { text: 'zzz' } }),
+    );
+    expect(scope()).toContain(expected);
+    await act(async () => r.unmount());
+  },
+);
+
+test('grant recipients are listed organisations, and electorate coverage is by value', async () => {
+  const data = decodeGrantIndex(raw('/graph/grants.federal.json'));
+  Object.assign(mockParams, { jur: 'federal', view: 'recipients' });
+  const r = await mount(Grants);
+  const scope = () =>
+    r.root.findByProps({ testID: 'grants-scope' }).props.children;
+  expect(scope()).toContain(data.counts.recipients.toLocaleString('en-AU'));
+  expect(scope()).toContain('listed organisations');
+  expect(
+    r.root.findByProps({ testID: 'grants-caption' }).props.children,
+  ).not.toMatch(/largest recipients/i);
+  await act(async () =>
+    r.root.findByProps({ testID: 'grants-view' }).props.onChange('electorates'),
+  );
+  expect(scope()).toContain('grant value');
+  expect(scope()).toContain('postcode');
+  await act(async () => r.unmount());
+});
+
 test('a seat seeded from the link stops filtering once the view changes', async () => {
   const { SegmentedPicker } = jest.requireActual('../src/design/controls');
   Object.assign(mockParams, {
