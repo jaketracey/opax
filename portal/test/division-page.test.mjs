@@ -137,7 +137,11 @@ test('an export with a member list is the source: no index read, names linked to
   const html = ctx.divisionMembersHTML(names, { ayes: 2, noes: 1 });
   assert.match(html, /<a href="\/subject\/person\/penny-allman-payne">Penny Allman-Payne<\/a>/);
   assert.match(text(html), /Ayes 2 Penny Allman-Payne David Pocock Noes 1 Sue Lines/);
-  assert.doesNotMatch(html, /Fatima Payman/, 'absent members are not on either side');
+  const groups = [...new JSDOM(html).window.document.querySelectorAll('.division-sides > div')];
+  assert.equal(groups.length, 3);
+  for (const side of groups.slice(0, 2)) assert.doesNotMatch(side.textContent, /Fatima Payman/);
+  assert.match(groups[2].textContent, /Recorded as absent 1/);
+  assert.match(groups[2].textContent, /Fatima Payman/);
 });
 
 function finder(ctx, names, counts) {
@@ -181,6 +185,34 @@ test('find a member or party in either column without changing links, tallies or
   assert.equal(f.status.textContent, '');
   assert.deepEqual(f.rows(), [alice, clare, zoe]);
   assert.deepEqual(ctx.calls, []);
+});
+
+test('Senate 10701 keeps each recorded absence searchable without counting it as a vote', async () => {
+  const d = JSON.parse(readFileSync(new URL('../public/divisions/division-federal-senate-10701.json', import.meta.url)));
+  const ctx = page({});
+  const f = finder(ctx, await ctx.loadDivisionNames(d.slug, d), d);
+  assert.equal(f.rows().length, d.members.length);
+  assert.deepEqual([...f.document.querySelectorAll('.division-side')].map(h => h.textContent),
+    ['Ayes 11', 'Noes 24', 'Recorded as absent 41']);
+  f.search('Payman');
+  assert.equal(f.status.textContent, 'Showing 1 of 76 names. Vote totals are unchanged.');
+  const [row] = f.rows();
+  assert.equal(row.querySelector('a').getAttribute('href'), '/subject/person/fatima-payman');
+  const group = row.closest('.division-sides > div');
+  assert.match(group.textContent, /Recorded as absent 41/);
+  assert.match(group.textContent, /No vote counted/);
+  assert.match(group.textContent, /leave/);
+  f.escape();
+  assert.equal(f.rows().length, 76);
+  assert.deepEqual(ctx.calls, []);
+});
+
+test('a pair, an abstention and a missing name are never interpreted as absence', async () => {
+  const ctx = page({});
+  const d = { members: [{ name: 'Pair', vote: 'paired' }, { name: 'Abstention', vote: 'abstain' }, { name: 'Unknown' }] };
+  const f = finder(ctx, await ctx.loadDivisionNames(slug, d), d);
+  assert.doesNotMatch(f.document.body.textContent, /Recorded as absent/);
+  assert.match(f.document.body.textContent, /Paired, not counted 1/);
 });
 
 test('a partial list retains the tally, paired status and caveat, even after no matches', () => {

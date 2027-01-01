@@ -114,6 +114,14 @@ export function divisionReading(d, title) {
   // themselves the title, so keep explicit questions as questions.
   const titleOnly = !question || (question === name && !/^(?:That|The question|Question)\b/i.test(question));
   const notes = [];
+  // The exporter verifies a dated source link and matching named votes
+  // before setting duplicate_of. Keep the publisher's own summary below.
+  const original = d._meta?.duplicate_of;
+  const federalKey = /^federal-(senate|representatives)-[1-9]\d*$/;
+  if (typeof original === 'string' && original !== d.key && d.jurisdiction === 'federal' &&
+      d.house && federalKey.exec(original)?.[1] === d.house && federalKey.exec(d.key)?.[1] === d.house) {
+    notes.push('OPAX excludes this duplicate from member totals. <a href="/doc/division-' + original + '">View the counted division</a>.');
+  }
   if (titleOnly) notes.push('This record has no separate wording for the question put.');
   if (atDivisionLimit(d)) notes.push(limitNotice);
   if (d._meta?.member_coverage === 'partial') notes.push('The member list is partial.');

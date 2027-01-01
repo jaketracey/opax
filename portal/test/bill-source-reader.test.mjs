@@ -105,3 +105,71 @@ test('earlier text identifies the different version summarised above without cha
   handle.selectVersion(versions[1].id);
   assert.doesNotMatch(notice.textContent, /In short/);
 });
+
+test('a temporary text lookup failure offers the official source and retry on an ordinary visit', async t => {
+  const record = bill('r7553');
+  const { slot } = await reader(t, record, new Response(null, {status:502}));
+  assert.ok(!slot.hidden);
+  assert.equal(slot.querySelector('button').textContent, 'Check again');
+  assert.equal(slot.querySelector('a').href, record.sources.find(s => ['billhome','text'].includes(s.kind)).url);
+});
+
+test('a version index for a different bill is a failed check, not evidence of missing text', async t => {
+  const response = Response.json({bill_key:'au-federal-r7573', versions:[{id:'r7573-first-reps'}]});
+  const { slot } = await reader(t, bill('r7553'), response, {open:true});
+  assert.match(slot.querySelector('.bill-text-notice').textContent, /could not be checked/);
+  assert.equal(slot.querySelector('button').textContent, 'Check again');
+  assert.equal(slot.querySelector('select'), null);
+});
+
+test('the full selected stage and date stay readable outside the closed select, even without text', async t => {
+  const record = bill('r7553');
+  const versions = [
+    {id:'r7553-aspassed', source_version:'r7553_aspassed', stage_label:'As passed by both houses',
+      date:'2026-11-25', status:'complete', text_url:'/bill-texts/' + record.key + '/r7553-aspassed.json'},
+    {id:'r7553-first-reps', source_version:'r7553_first-reps', stage_label:'First reading — House of Representatives',
+      date:'2026-10-15', status:'unavailable'},
+  ];
+  const { slot, handle } = await reader(t, record, Response.json({bill_key:record.key, versions}));
+  const notice = slot.querySelector('.bill-text-notice');
+  assert.match(notice.textContent, /As passed by both houses · 25 Nov 2026/);
+  handle.selectVersion(versions[1].id);
+  assert.match(notice.textContent, /First reading — House of Representatives · 15 Oct 2026 · text unavailable/);
+  assert.match(notice.textContent, /In short.*as passed.*25 Nov 2026/);
+  assert.equal(slot.querySelector('.bill-text-read'), null);
+  handle.selectVersion('unknown');
+  assert.doesNotMatch(notice.textContent, /First reading|As passed/);
+});
+
+test('a legacy text summary needs one exact, dated source match to identify a different version', async t => {
+  const record = bill('r7517');
+  assert.equal(record.summary.source_version, undefined);
+  const source = record.sources.find(s => s.kind === 'text');
+  const passed = {id:'r7517-aspassed', source_version:'r7517_aspassed', status:'complete',
+    date:'2026-10-15', text_url:'/bill-texts/' + record.key + '/r7517-aspassed.json'};
+  const first = {id:'r7517-first-reps', source_version:'r7517_first-reps', status:'complete',
+    date:'2026-07-01', source_url:source.url, text_url:'/bill-texts/' + record.key + '/r7517-first-reps.json'};
+  for (const [name, candidates, sources, match] of [
+    ['exact', [first], [source], true],
+    ['different URL', [{...first, source_url:source.url + '?other'}], [source], false],
+    ['different date', [{...first, date:'2026-07-02'}], [source], false],
+    ['undated source', [first], [{...source, document_date:null}], false],
+    ['missing URL', [{...first, source_url:null}], [{...source, url:null}], false],
+    ['no text source', [first], [], false],
+    ['two text sources', [first], [source, {...source, url:source.url + '?other'}], false],
+    ['two matching versions', [first, {...first, id:'duplicate'}], [source], false],
+  ]) {
+    await t.test(name, async t => {
+      const manifest = {bill_key:record.key, versions:[passed, ...candidates], default_version_id:passed.id};
+      const { slot, handle } = await reader(t, {...record, sources}, Response.json(manifest));
+      const notice = slot.querySelector('.bill-text-notice');
+      assert.equal(slot.querySelector('select').value, passed.id);
+      assert.equal(notice.textContent.includes('In short'), match);
+      if (match) {
+        assert.match(notice.textContent, /as introduced on 1 Jul 2026/);
+        handle.selectVersion(first.id);
+        assert.doesNotMatch(notice.textContent, /In short/);
+      }
+    });
+  }
+});

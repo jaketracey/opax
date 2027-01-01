@@ -5,6 +5,7 @@ export function divisionPlain(text: unknown): string;
 export function renderDivisionMarkdown(text: unknown): string;
 export function divisionLimitHTML(division: { question?: string; source_url?: string; url?: string }): string;
 export interface DivisionCoverage {
+  duplicate_of?: string | null;
   member_coverage?: string;
   refresh_retained?: boolean;
   refresh_retained_reason?: string | null;

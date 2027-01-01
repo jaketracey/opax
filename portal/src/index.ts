@@ -107,7 +107,7 @@ import { operatorAuthorized } from './operator-auth'
 import { deliverReplyEmails, REPLY_EMAIL_CRON } from './community-notifications'
 import { partyUrl, personUrl, personNameKey } from '../public/party-page.js'
 import { formerReferencePeople, referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
-import { findPerson, rosterCountNote } from '../public/member-seats.js'
+import { findPerson, rosterCountNote, type MemberRosterSource } from '../public/member-seats.js'
 import { profileLead } from '../public/profile-jurisdictions.js'
 import { NO_HANSARD_HELD } from '../public/held-back-transcripts.js'
 import {foldDonorName} from '../public/donor-entity.js'
@@ -5112,7 +5112,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
         const seatPerson=electorates ? findPerson(electorates.people,p.name) : null
         // The source line, ask block and "Next in the record" the app keeps when it takes the page over.
         const lead=profileLead(p)
-        const boot=personBootBlocks(p,{party:content.party,voteRows:content.voteRows,seatPerson,rosterUpdated:people.rosterUpdated,lead})
+        const boot=personBootBlocks(p,{party:content.party,voteRows:content.voteRows,seatPerson,rosterSources:electorates?.sources,rosterUpdated:people.rosterUpdated,lead})
         const head=personHeadPrerender(content.html,p,{party:content.party,portraitId:photoIdFor(photos,p.name),ended:vicEndedSeat(p,vicData?.electorates ?? null,vicData?.people ?? null),
           seatsNow:p.current ? (seatPerson?.electorates || []).filter(e=>e.current) : [],...boot})
         meta.prerender = head + (p.representation?.some(r=>r.jurisdiction==='vic') ? `<div class="wrap">${await vicGiftsPersonBlock(new URL(meta.canonical).pathname,vicGiftsReader(env.ASSETS),url)}</div>` : '')
@@ -5334,17 +5334,18 @@ interface ElectorateSummary {
 }
 interface ElectoratePerson {
   person_id: string; name: string; aliases: string[]; legacy_person_id?: string;
+  sources?: string[]; source_url?: string;
   electorates: { current: boolean; name: string; jurisdiction: string; chamber: string; party?: string; as_of?: string; url: string }[];
 }
-let electorateMemo: Promise<{ generated: string; electorates: ElectorateSummary[]; people: ElectoratePerson[] }> | null = null
+let electorateMemo: Promise<{ generated: string; sources?: MemberRosterSource[]; electorates: ElectorateSummary[]; people: ElectoratePerson[] }> | null = null
 function loadElectorates(env: Env) {
-  electorateMemo ??= sharedAssetJson<{ index_url: string; people_url: string; generated: string }>(env, '/electorates/manifest.json')
+  electorateMemo ??= sharedAssetJson<{ index_url: string; people_url: string; generated: string; sources?: MemberRosterSource[] }>(env, '/electorates/manifest.json')
     .then(async (manifest) => {
       const [index, people] = await Promise.all([
         sharedAssetJson<{ electorates: ElectorateSummary[] }>(env, manifest.index_url),
         sharedAssetJson<{ people: ElectoratePerson[] }>(env, manifest.people_url),
       ])
-      return { generated: manifest.generated, electorates: index.electorates, people: people.people }
+      return { generated: manifest.generated, sources: manifest.sources, electorates: index.electorates, people: people.people }
     }).catch((error) => { electorateMemo = null; throw error })
   return electorateMemo
 }

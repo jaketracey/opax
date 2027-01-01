@@ -61,7 +61,13 @@ function billHTML(b:StateBill){
   const register=!b.version_index_missing ? '' : links.bill_url
     ? `<p><a href="${esc(links.bill_url)}">View this bill on the ACT Legislation Register</a></p>`
     : links.summary_url ? `<p><a href="${esc(links.summary_url)}">Find this title in the Assembly’s summary of bills</a> and follow the title link to the ACT Legislation Register.</p>` : ''
-  const documents=`<h3 id="bill-versions">Versions and explanatory material</h3><p>Read these materials at the publisher. ${esc(b.licence.hold_reason)}.</p>${register}${b.sources.length?`<ul>${b.sources.map(d=>`<li><a href="${esc(d.url)}">${esc(d.label)}</a> <span>· ${esc(d.kind)} · ${d.document_date?esc(d.document_date):'Version date not published'}</span></li>`).join('')}</ul>`:'<p>No document links in the matched version index.</p>'}`
+  const textLinks=new Set(b.sources.filter(d=>d.kind==='text').map(d=>d.url))
+  const items=b.sources.map(d=>{
+    const repeated=d.kind==='explanatory' && textLinks.has(d.url)
+      ? '. The publisher gives the same link for this document and the bill text.' : ''
+    return `<li><a href="${esc(d.url)}">${esc(d.label)}</a> <span>· ${esc(d.kind)} · ${d.document_date?esc(d.document_date):'Version date not published'}</span>${repeated}</li>`
+  }).join('')
+  const documents=`<h3 id="bill-versions">Versions and explanatory material</h3><p>Read the documents on the publisher’s site. OPAX has not confirmed permission to republish them.</p>${register}${items?`<ul>${items}</ul>`:'<p>No document links in the matched version index.</p>'}`
   return `<article class="state-bill"><p class="state-bills-kicker">${names[b.jurisdiction]} · ${b.parliament?`${b.jurisdiction==='act'?'Assembly':'Parliament'} ${b.parliament}`:'Parliament not published'} · Publisher bill ID ${esc(b.source_id||'not supplied')}</p><h2>Bill status</h2><p class="state-bills-status">${esc(statuses[b.status])} <span>· ${statusDate}</span></p><dl><div><dt>Introduced</dt><dd>${esc(dateLabel(b.introduced_date))}</dd></div><div><dt>Sponsor as published</dt><dd>${sponsor(b)}</dd></div><div><dt>Last dated action</dt><dd>${b.last_action?`${esc(b.last_action.date)} · ${esc(b.last_action.stage)}${b.last_action.house?' · '+esc(b.last_action.house):''}`:'Not published'}</dd></div></dl><p>${esc(b.introduction_basis)}. Source-page update: ${esc(dateLabel(b.source_updated_date))}.</p>${(b.source_notes||[]).map(note=>`<p class="state-bills-note">${esc(note)}</p>`).join('')}${b.version_index_missing?'<p class="state-bills-note">This bill is in the status list but absent from the matched version index.</p>':''}${events}${documents}${receipt(b,b.licence)}${b.metadata_receipts?.length?`<details><summary>Metadata sources</summary>${b.metadata_receipts.map(r=>receipt(r,b.licence,'Metadata component')).join('')}</details>`:''}</article>`
 }
 /** Explicit metadata columns keep held bodies outside hydration and CSV too. */

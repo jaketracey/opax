@@ -3607,6 +3607,9 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
 /* On a phone the person page's row meta reads at the metadata size (15 px);
    fine print is kept for source lines and the one short caveat (TOKENS.md). */
 @media (max-width: 700px) {
+  .subject-person .votes-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+  .subject-person #subject-votes .dt-value > a,
+  .subject-person #person-expenses :is(.subject-section-title, .expense-name) { overflow-wrap: anywhere; }
   .subject-person :is(.pay-row, .pay-post small, .pay-rate small, .expense-key, .expense-value small, .tile span, .votes-tiles .tile span, .news-meta) { font: var(--type-metadata); }
   .subject-person :is(.expense-name, .expense-name.barrow-term, .expense-value b) { font: var(--type-metadata); font-weight: var(--weight-strong); }
   .subject-person .pay-post { font-weight: var(--weight-strong); }
@@ -4236,6 +4239,12 @@ html[data-panel="chat"] footer { display: none; }
    noes read at a glance; the title (the recorded stage) follows. */
 .bill-division-out { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-line) var(--space-tight); margin: 0 0 var(--space-line); color: var(--ink); }
 .bill-division-count { font: var(--type-strong); font-variant-numeric: tabular-nums; }
+/* At large text sizes the result can fill a phone row on its own. */
+@media (width < 700px) {
+  #bill-body .vote-table .dt-phone { flex-direction: column; align-items: stretch; gap: 0; }
+  #bill-body .vote-table .dt-phone-meta { flex: none; }
+  #bill-body .vote-table .dt-phone-figure { margin-inline-start: 0; text-align: start; white-space: normal; }
+}
 /* The count on TheyVoteForYou or the state Hansard: the number's own source,
    on the division's date line. Its 44px target reaches above and below the
    line without making the line taller. */
@@ -5738,6 +5747,12 @@ html[data-panel="search"] .research-app main.compact .hero-intro { display: bloc
 .subject-person .subject-head { position: relative; padding-bottom: var(--space-tight); }
 .subject-person .subject-head > .ui-source { padding-right: calc(var(--size-target) + var(--space-tight)); }
 @media (max-width: 700px) {
+  /* Let the sheet use the whole column and keep the menu below its last fact. */
+  .subject-person .subject-head > .ui-source[open] { padding-right: 0; width: 100%; }
+  .subject-person .subject-head:has(> .ui-source[open]) { padding-bottom: calc(var(--size-target) + var(--space-tight)); }
+  .subject-person .subject-head .ui-sheet { overflow-wrap: anywhere; }
+  .subject-person .subject-head .ui-sheet-facts { grid-template-columns: minmax(0, 1fr); }
+  .subject-person .entry-rail-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
   .growth-ask { margin-bottom: var(--space-group); }
   .growth-ask-form { flex-wrap: wrap; }
   .growth-ask-form textarea { flex-basis: calc(100% - 6rem); }
