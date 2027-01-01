@@ -228,3 +228,32 @@ test('advertising year searches keep exact campaign names and report source date
  assert.match(first.textContent,/2017–18 ended before the listed start date/);
  assert.match(first.textContent,/Campaign spanned the 2017–18 and 2018–19 financial years/);
 });
+
+test('repeated advertising totals show each report year beside the figure and link to both versions',async()=>{
+ const filter=new URLSearchParams({'advertising.f.financial_year':'["2015-16"]','advertising.f.record_kind':'["published total"]'});
+ const doc=new JSDOM((await render(hub,'?'+filter)).prerender).window.document;
+ const rows=[...doc.querySelectorAll('#gov-advertising-table tbody tr')];
+ const comparison=[...doc.querySelectorAll('.ad-variants li')].find(li=>li.textContent.includes('2015–16'));
+ const amounts=rows.map(row=>row.querySelector('[data-label="Published amount / unit"]').textContent);
+ assert.deepEqual(amounts.sort(),['$74.6 · AUD million · 2018–19 report','$74.6 · AUD million · 2023–24 report','$74.9 · AUD million · Historical series']);
+ for(const row of rows){
+  const link=row.querySelector('[data-label="Original source / table"] a');
+  const reference=[...comparison.querySelectorAll('a')].find(a=>a.href===link.href);
+  assert.ok(reference && row.textContent.includes(reference.textContent));
+ }
+ assert.equal(doc.querySelectorAll('.ad-variants li').length,3);
+});
+
+test('advertiser search keeps the combined spend distinct from individual examples',async()=>{
+ const query='?advertising.q='+encodeURIComponent('School Savings Bonus');
+ const doc=new JSDOM((await render(hub,query)).prerender).window.document;
+ const row=[...doc.querySelectorAll('#gov-advertising-table tbody tr')].find(tr=>tr.textContent.includes('2024-25'));
+ assert.match(row.textContent,/\$8,400,320 · AUD · Advertiser total across campaigns/);
+ const rows=advertisingTableRows(clearedAdvertising(hub),[]);
+ const advertisers=rows.filter(r=>r.record_kind==='advertiser');
+ assert.equal(advertisers.length,40);
+ assert.ok(advertisers.every(r=>r.source_display.includes('Advertiser total')));
+ assert.ok(rows.filter(r=>r.record_kind!=='advertiser').every(r=>!r.source_display.includes('Advertiser total')));
+ const csv=toCSV(advertisers,govAdvertisingTableConfig(rows));
+ assert.ok(csv.includes('8400320') && csv.includes('"$8,400,320"') && csv.includes('examples are not separately costed'));
+});

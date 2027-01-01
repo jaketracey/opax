@@ -2274,6 +2274,11 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 /* A directory title stands on its own above the controls: no figures, no
    sentence, just a breath of paper. */
 .dir-head { margin-bottom: var(--space-tight); }
+/* Keep the selected value reachable when the label grows at large type. */
+#dir-controls > .dir-field { flex-wrap: wrap; }
+#dir-controls .ui-filter-key { white-space: normal; overflow-wrap: anywhere; }
+#dir-controls select { min-width: 0; overflow: clip; text-overflow: ellipsis; }
+#dir-controls .dir-check { height: auto; overflow-wrap: anywhere; }
 /* Directories (/subject/<kind>), Bills and Declared share the filter bar
    (ui-filter-bar, ui-controls.css): the search field, each filter a pill
    select, each toggle a chip. Then the count, the withheld-donor aggregates as
@@ -5241,7 +5246,7 @@ html[data-panel="chat"] footer { display: none; }
 /* Electorate reference directory and entry (pass 4G): one title and meta line,
    blocks opened by a rule with one source line each; the census is one figure
    and a key/value list; the date control sits in Representation history. */
-.el-directory-row { display: grid; grid-template-columns: var(--size-portrait-row) minmax(180px, 1fr) minmax(160px, 1fr) 150px; gap: var(--space-block); align-items: center; padding: var(--space-block) 0; }
+.el-directory-row { display: grid; overflow-wrap: anywhere; grid-template-columns: var(--size-portrait-row) minmax(0, 1fr) minmax(0, 1fr) 150px; gap: var(--space-block); align-items: center; padding: var(--space-block) 0; }
 /* The seat name is the link; the parliament line under it is plain text. */
 .el-directory-row .el-seat { display: grid; gap: var(--space-line); min-width: 0; }
 .el-directory-row .el-name { font: var(--type-strong); }

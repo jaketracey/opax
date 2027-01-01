@@ -125,6 +125,21 @@ export async function govAdvertisingReady(request:Request,read:AdvertisingRead){
   return new Response(request.method==='HEAD'?null:JSON.stringify({ready:count>0,count}),{headers:{'content-type':'application/json','cache-control':'public, max-age=300'}})
 }
 
+// Keep the published value and unit intact. Search results can show the same
+// financial year in several reports, or examples beside one combined amount.
+function sourceDisplay(r:Campaign){
+  if(!r.source_value)return null
+  const amount=r.source_value+' · '+r.unit
+  if(r.jurisdiction!=='VIC')return amount
+  if(r.record_kind==='advertiser')return amount+' · Advertiser total across campaigns'
+  if(r.record_kind==='published total'){
+    if(r.report_year)return amount+' · '+advertisingYear(r.report_year)+' report'
+    if(r.table_heading==='Advertising expenditure by media channel')return amount+' · Media channels'
+    if(r.category==='Annual total ($m)')return amount+' · Historical series'
+  }
+  return amount
+}
+
 export function advertisingTableRows(rows:Campaign[],agencies:Agency[]):Row[]{
   return rows.map(original=>{
     const r=original.jurisdiction==='VIC'?{...original,
@@ -134,7 +149,7 @@ export function advertisingTableRows(rows:Campaign[],agencies:Agency[]):Row[]{
     const matches=r.jurisdiction==='VIC'?[]:agencies.filter(a=>a.name===r.entity && /^a-[a-f0-9]{20}$/.test(a.id))
     return {campaign:r.campaign,financial_year:r.financial_year,entity:r.entity,total:r.total_cents==null?null:r.total_cents/100,
       jurisdiction:r.jurisdiction||'Federal',record_kind:r.record_kind||'campaign',media_type:r.media_type||null,
-      report_year:r.report_year||null,table_heading:r.table_heading||null,source_display:r.source_value?r.source_value+' · '+r.unit:null,category:r.category||null,campaign_period:r.campaign_period||null,period_note:r.period_note||null,period_warning:r.period_warning||null,
+      report_year:r.report_year||null,table_heading:r.table_heading||null,source_display:sourceDisplay(r),category:r.category||null,campaign_period:r.campaign_period||null,period_note:r.period_note||null,period_warning:r.period_warning||null,
       period_source_snapshot:r.period_source_snapshot||null,period_source_sha256:r.period_source_sha256||null,
       unit:r.unit||'AUD',source_value:r.source_value||null,supplier:publicAdvertisingSupplier(r.supplier,r.supplier_kind),
       ...Object.fromEntries(['media','campaign_development','gst','other'].map(k=>[k,r.categories_cents[k]==null?null:r.categories_cents[k]!/100])),
@@ -171,17 +186,17 @@ function annualDifferences(rows:Campaign[],series:Campaign[]){
     .sort((a,b)=>b.report_year!.localeCompare(a.report_year!))
   const link=(r:Campaign,label:string)=>`<a href="${esc(r.source_url)}">${esc(label)}</a>`
   const differences=series.flatMap(r=>{
-    const report=reports.find(other=>other.financial_year===r.financial_year)
-    if(!report || r.total_cents===null || report.total_cents===r.total_cents)return []
+    const editions=reports.filter(other=>other.financial_year===r.financial_year)
+    if(r.total_cents===null || editions.every(other=>other.total_cents===r.total_cents))return []
     const channel=rows.find(other=>other.record_kind==='published total' && other.financial_year===r.financial_year && other.table_heading==='Advertising expenditure by media channel')
     return [`<li><strong>${esc(advertisingYear(r.financial_year))}</strong>
       <br>${link(r,'Historical series')} · ${esc(publishedAmount(r))}
-      <br>${link(report,advertisingYear(report.report_year!)+' report')} · ${esc(publishedAmount(report))}
+      ${editions.map(report=>`<br>${link(report,advertisingYear(report.report_year!)+' report')} · ${esc(publishedAmount(report))}`).join('')}
       ${channel?`<br>${link(channel,'Media channels')} · ${esc(channel.source_value)}`:''}</li>`]
   })
   if(!differences.length)return ''
   return `<details class="ui-disclosure ad-variants"><summary>Where the published totals differ</summary>
-    <div class="ui-disclosure-body"><p>The historical series excludes GST. The annual report table doesn’t specify its GST treatment. The sources don’t explain the differences.</p>
+    <div class="ui-disclosure-body"><p>The historical series excludes GST. The annual report tables don’t specify their GST treatment. The sources don’t explain the differences.</p>
     <ul>${differences.join('')}</ul></div></details>`
 }
 
