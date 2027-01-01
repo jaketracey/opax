@@ -1,6 +1,7 @@
 import { FUNDING_SECTIONS, type ReportIndex } from '../public/official-reports-model.js'
 import type { RecordRow } from './tools/published-records'
 import { machineNoticeHTML } from '../public/party-page.js'
+import { agencyFigureAnchor, scanSource } from './agency-report-figures.ts'
 import { contractCountIssue, contractSpending } from './annual-contract-count.ts'
 import { REMUNERATION_FIELD_LABELS, isNilRemunerationCell, parseRemunerationNote, remunerationNotes } from './remuneration-notes.ts'
 
@@ -555,30 +556,40 @@ const factValue = (f: RecordRow) => { const v = String(f.value_as_published ?? (
 export function reportPreview(r: ReportDetail): string {
   if (r.report_type !== 'agency_report') return r.snippet
   const first = r.facts[0]
-  if (!first?.label || !first.unit || !finite(first.value)) return r.snippet
+  const prefix = scanSource(first?.extraction) ? 'Read from a scan (OCR). ' : ''
+  if (!first?.label || !first.unit || !finite(first.value)) return prefix + r.snippet
   const period = first.period || r.year
   // Preserve the printed scale and qualifications rather than implying
   // additional precision from a rounded financial statement.
-  if (first.unit !== 'thousands_of_dollars' && first.unit !== 'millions_of_dollars') return r.snippet
+  if (first.unit !== 'thousands_of_dollars' && first.unit !== 'millions_of_dollars') return prefix + r.snippet
   const scale = first.unit === 'thousands_of_dollars' ? 1000 : 1000000
   const name = String(first.label).trim()
   const label = name.charAt(0).toUpperCase() + name.slice(1) + (first.counterparty ? ` (${first.counterparty})` : '')
   const value = scale === 1000 ? `${first.value < 0 ? '-' : ''}$${figure(Math.round(Math.abs(first.value) * scale))} (reported in thousands)` : factValue(first)
-  return `${label} was ${value}${period ? ' in ' + String(period).replace(/(\d{4})-(\d{2})$/, '$1–$2') : ''}.${first.page ? ' See page ' + first.page + '.' : ''}${first.note ? ' ' + first.note : ''}`
+  return `${prefix}${label} was ${value}${period ? ' in ' + String(period).replace(/(\d{4})-(\d{2})$/, '$1–$2') : ''}.${first.page ? ' See PDF page ' + first.page + '.' : ''}${first.note ? ' ' + first.note : ''}`
 }
 
-function factRow(f: RecordRow, doc: string): string {
+function figurePage(f: RecordRow): string {
+  const href = url(f.source_url)
+  return href ? link(pageTarget(href, f.page), finite(f.page) ? `PDF page ${f.page}` : 'Report PDF', 'rr-cite') : ''
+}
+
+function factRow(f: RecordRow): string {
+  const id = agencyFigureAnchor(f.report_id, f.id)
+  const scan = scanSource(f.extraction)
+  const checked = scan === 'image-checked' ? ' <span class="rr-fact-meta">· Figure checked against the page image</span>' : ''
   const title = f.counterparty || f.name || f.label
   const meta = [f.position, f.purpose, f.column && f.column !== f.period ? `Column: ${f.column}` : '', f.period, f.band && f.band !== f.label ? `Band: ${f.band}` : ''].filter(Boolean).map(esc)
-  return `<li class="rr-fact"><div class="rr-fact-head"><p class="rr-fact-label">${esc(title)}</p><p class="rr-fact-value">${esc(factValue(f))}</p></div>` +
+  return `<li class="rr-fact"${id ? ` id="${id}" tabindex="-1"` : ''}><div class="rr-fact-head"><p class="rr-fact-label">${esc(title)}</p><p class="rr-fact-value">${esc(factValue(f))}</p></div>` +
     (title !== f.label ? `<p class="rr-fact-meta">${esc(f.label)}</p>` : '') + (meta.length ? `<p class="rr-fact-meta">${meta.join(' · ')}</p>` : '') +
     (f.note ? text(f.note, 'rr-fact-meta') : '') +
-    `<p class="rr-fact-quote"><span class="rr-quote-label">Printed as</span> <q>${esc(f.quote)}</q></p>${citeLine({ url: f.source_url, document: doc, page: f.page }, doc)}</li>`
+    `<p class="rr-fact-quote"><span class="rr-quote-label">${scan ? 'Scan text (OCR)' : 'Printed as'}</span> <q>${esc(f.quote)}</q></p>` +
+    `<p class="rr-cite-line">${figurePage(f)}${checked}</p></li>`
 }
 function hasStaffBreakdown(facts: RecordRow[]) {
   return ['staff_headcount', 'staff_fte'].some(metric => facts.filter(f => f.metric === metric).length > 1)
 }
-function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
+function agency(r: ReportDetail, parts: Part[]): Stat[] {
   if (r.record.status === 'catalogue_only') {
     const paper = object(r.record.tabled)
     const filenames = Array.isArray(paper.attachments) ? paper.attachments.map(String) : []
@@ -600,24 +611,28 @@ function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
     for (const f of facts.filter(f => f.metric === metric)) {
       const scale = f.unit === 'millions_of_dollars' ? 1e6 : f.unit === 'thousands_of_dollars' ? 1e3 : 0
       const readable = scale && finite(f.value) ? dollars(f.value * scale) : factValue(f)
-      const note = [readable !== factValue(f) ? `Printed as ${esc(factValue(f))}` : '',
+      const scan = scanSource(f.extraction)
+      const id = agencyFigureAnchor(f.report_id, f.id)
+      const scanLink = scan && id ? `<a class="rr-cite" href="#${id}">Check scan text (OCR)<span class="visually-hidden"> for ${esc(f.label)}</span></a>` : ''
+      const note = [readable !== factValue(f) ? `${scan ? 'Scan shows' : 'Printed as'} ${esc(factValue(f))}` : '',
         metric.startsWith('staff_') && f.period ? esc(f.period) : '', f.note ? esc(f.note) : '',
-        citeLink({ url: f.source_url, document: mainDocument, page: f.page }, mainDocument)].filter(Boolean).join(' · ')
+        figurePage(f), scanLink || (scan ? 'Scan text (OCR)' : '')].filter(Boolean).join(' · ')
       stats.push({ label: String(f.label), value: esc(readable), note })
     }
   }
   for (const [id, title, metrics] of FAMILIES) {
     const rows = facts.filter(f => metrics.includes(String(f.metric)))
     rows.forEach(f => used.add(f))
-    if (rows.length) parts.push({ id, title, count: rows.length, html: `<ul class="rr-facts" role="list">${rows.map(f => factRow(f, mainDocument)).join('')}</ul>` })
+    if (rows.length) parts.push({ id, title, count: rows.length, html: `<ul class="rr-facts" role="list">${rows.map(factRow).join('')}</ul>` })
   }
   const rest = facts.filter(f => !used.has(f))
-  if (rest.length) parts.push({ id: 'other-figures', title: 'Other figures', count: rest.length, html: `<ul class="rr-facts" role="list">${rest.map(f => factRow(f, mainDocument)).join('')}</ul>` })
+  if (rest.length) parts.push({ id: 'other-figures', title: 'Other figures', count: rest.length, html: `<ul class="rr-facts" role="list">${rest.map(factRow).join('')}</ul>` })
   // Same words as the agency report tool uses for an unread file.
   const unread = r.record.status === 'not_read_no_text' ? 'The file is a scan without a text layer, so OPAX has not read figures from it. ' : ''
   if (!facts.length) parts.push({ id: 'figures', title: 'Figures as published', html: text(`${unread}No figures are reproduced in this record. This does not establish that the report contains none.`) })
   const c = r.record
   const about = kv([['Edition', esc(human(EDITION[String(c.edition)] || c.edition))], ['Edition note', esc(c.edition_note)], ['Reading status', esc(READING[String(c.status)] || human(c.status))], ['Pages', finite(c.pages) ? figure(c.pages) : ''],
+    ['Scanned pages', facts.some(f => scanSource(f.extraction)) ? 'OPAX used optical character recognition (OCR) to read scanned pages. OCR can misread words or mix table columns. Check the PDF page before quoting.' : ''],
     ['Figures not found in the report', Array.isArray(c.not_found) && c.not_found.length ? esc(c.not_found.map(human).join('; ')) : ''],
     ['Rights', esc(c.rights_note)], ['Attribution', esc(c.attribution)], ['File note', esc(c.file_note)]])
   if (about) parts.push({ id: 'document', title: 'About the document', html: about })
@@ -736,7 +751,7 @@ export function renderReport(r: ReportDetail, index: ReportIndex | null = null) 
     if (citeHref) main = { href: url(c.source_url) || citeHref, label: c.status === 'catalogue_only'
       ? 'Search SA Parliament’s tabled papers' : mainDocument || 'Report', pages: c.pages, size: c.bytes }
     more.push({ href: c.catalogue_url, label: `Report catalogue on ${host(String(c.catalogue_url))}` }, { href: c.corrigendum_url, label: 'Corrigendum' }, { href: c.reuse_terms_url, label: 'Reuse terms' })
-    stats = agency(r, parts, mainDocument)
+    stats = agency(r, parts)
   }
 
   const summary = summaryPart(r, mainDocument)

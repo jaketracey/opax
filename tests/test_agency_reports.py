@@ -156,3 +156,13 @@ def test_funding_requires_a_monetary_basis_and_published_counterparty():
             assert ar.check_fact(f | bad, pages, row)
         assert ar.check_fact(f, pages, row | {"portal_body_id": "cth"})
     assert ar.check_fact(dict(base, metric="funding_approved", counterparty=""), pages, row)
+
+
+def test_export_describes_ocr_checks_per_figure():
+    from scripts import export_agency_reports as export
+
+    caveat, = [s for s in export.CAVEATS if "OCR" in s]
+    assert "extraction" in caveat and "engine" in caveat and "check" in caveat
+    assert "Apple Vision" not in caveat and "Tesseract" not in caveat
+    published = json.loads((export.OUT / "index.json").read_text())
+    assert caveat in published["meta"]["caveats"]

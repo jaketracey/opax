@@ -1,4 +1,5 @@
 /** Figures read from Commonwealth, state and territory agency annual report PDFs (public/agency-reports). */
+import { agencyFigureAnchor, scanSource } from '../agency-report-figures.ts'
 import { clip, fold, siteUrl } from './record-common'
 import { object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
@@ -104,6 +105,15 @@ function docRow(env: ToolEnv, d: RecordRow): RecordRow {
     full_record_url: siteUrl(env, '/agency-reports/index.json'),
     ...(Number(d.facts) ? { follow_up: { view: 'facts', report_id: d.id } } : {}) }
 }
+// Keep publisher citations and export URLs intact. Only a single-row result
+// identifies one OPAX page to open, including a single catalogue entry.
+function reportLink(env: ToolEnv, rows: RecordRow[]) {
+  if (rows.length !== 1) return {}
+  const { report_id, fact_id } = rows[0]
+  if (typeof report_id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(report_id)) return {}
+  const id = agencyFigureAnchor(report_id, fact_id)
+  return { opax_url: siteUrl(env, `/report/agency-report-${report_id}${id ? '#' + id : ''}`) }
+}
 function docCite(d: RecordRow): ToolCitation {
   if (d.status === 'catalogue_only') {
     const paper = object(d.tabled)
@@ -113,7 +123,7 @@ function docCite(d: RecordRow): ToolCitation {
   const read = d.status === 'read'
     ? `OPAX read ${d.facts} ${Number(d.facts) === 1 ? 'figure' : 'figures'} from it, each quoted with its page.`
     : d.status === 'not_read_no_text' ? 'The file is a scan without a text layer, so OPAX has not read figures from it.' : 'OPAX has not read figures from it.'
-  const scan = d.text_source === 'ocr' ? ' The file is a scan: its text was read by on-device OCR and each figure was checked against the page image.' : ''
+  const scan = d.text_source === 'ocr' ? ' OPAX used on-device OCR for scanned pages. Each OCR figure records how it was checked.' : ''
   const links = [d.matched_related_body ? `OPAX lists ${d.matched_related_body} as a related body.` : '',
     d.integrity_record ? 'Its findings and recommendations, if any, are in the integrity reports dataset.' : '',
     d.portal_body_id ? 'Its pay, staffing and finance figures are in the Transparency Portal annual reports dataset.' : ''].filter(Boolean).join(' ')
@@ -131,7 +141,8 @@ function factRow(f: RecordRow): RecordRow {
 function factCite(f: RecordRow): ToolCitation {
   const category = f.metric === 'employee_expenses' || f.metric === 'expense_category'
   const what = [category ? 'expense category' : '', extras(f), !f.counterparty && f.purpose ? clip(f.purpose, 120) : '', f.column ? `column "${f.column}"` : '', f.period ? String(f.period) : ''].filter(Boolean).join(', ')
-  const scan = f.extraction ? ' (a scanned page, read by on-device OCR and checked against the page image)' : ''
+  const source = scanSource(f.extraction)
+  const scan = source ? ` (a scanned page, read by on-device OCR${source === 'image-checked' ? ' and checked against the page image' : ''})` : ''
   return { kind: 'record', url: String(f.source_url), text: clip(`The ${f.agency} (${f.jurisdiction}) ${f.reporting_year} report, page ${f.page}${scan}, prints ${f.value_as_published} (${UNIT[String(f.unit)] ?? f.unit}) under "${clip(f.label, 140)}"${what ? `, ${what}` : ''}: "${f.quote}"`, 800) }
 }
 
@@ -246,7 +257,7 @@ export const tool: ToolDefinition = {
       const notes = [NOTE]
       if (docs.some(d => d.status !== 'catalogue_only' && d.edition !== 'current')) notes.push('Earlier editions are the latest verified for the agency. Archived editions have a newer report in the collection. Companion documents and statutory returns are separate documents.')
       if (docs.some(d => d.portal_body_id)) notes.push(cthHint)
-      return publishedResult(rows, cites, { view: 'documents', total: docs.length, offset, next_offset: offset + rows.length < docs.length ? offset + rows.length : null, snapshot, notes })
+      return publishedResult(rows, cites, { view: 'documents', ...reportLink(env, rows), total: docs.length, offset, next_offset: offset + rows.length < docs.length ? offset + rows.length : null, snapshot, notes })
     }
 
     // facts
@@ -296,11 +307,11 @@ export const tool: ToolDefinition = {
     if (unread.length) notes.push(clip(`Not read (no text layer or not yet read): ${unread.map(d => docTitle(d)).join('; ')}.`, 500))
     if (docs.some(d => d.portal_body_id)) notes.push(`${cthHint} For a linked Commonwealth body only operational figures are here.`)
     if (docs.some(d => d.integrity_body)) notes.push('Integrity commission figures here are operational counts in each commission\'s own terms; their findings and recommendations are in integrity_reports.')
-    if (rows.some(r => r.extraction)) notes.push('Figures marked extraction come from a scanned report with no text layer: the quote is the OCR reading of the page, checked against the page image. Quote the figure as the report\'s and say it is from a scan.')
+    if (rows.some(r => scanSource(r.extraction))) notes.push('Figures marked extraction come from a scan. The quote is OCR text and may contain errors. Refer to the PDF page and identify the scan when quoting.')
     if (rows.some(r => r.value === null)) notes.push('value is null where the report prints a band, a range or a word; value_as_published holds the text.')
     if (args.rank && new Set(all.map(f => f.metric)).size > 1) notes.push('Ranked across more than one metric: pass metric for a like-for-like ranking.')
     if (args.rank && all.length) notes.push(`Ranked ${args.rank} first by published value (a band by its lower bound) among the ${all.length} figures read from the reports OPAX holds, which is not every agency.`)
     if (!all.length) notes.push('No figure matched. Try view=documents for what was read and not found in each report.')
-    return publishedResult(rows, cites, { view: 'facts', total: all.length, offset, next_offset: offset + rows.length < all.length ? offset + rows.length : null, snapshot, notes, ...(rows.length ? { coverage: reportingPeriod(picked, snapshot) } : {}) })
+    return publishedResult(rows, cites, { view: 'facts', ...reportLink(env, rows), total: all.length, offset, next_offset: offset + rows.length < all.length ? offset + rows.length : null, snapshot, notes, ...(rows.length ? { coverage: reportingPeriod(picked, snapshot) } : {}) })
   },
 }

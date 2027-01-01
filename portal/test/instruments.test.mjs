@@ -277,8 +277,26 @@ test('missing instrument links recover only a well-formed register ID and the di
   assert.match(page.prerender,/href="\/instrument\/F2026L00001"/);
   for(const id of ['null','F2026L00001?private','private@example.com','<script>private</script>']){
     const unsafe = await instrumentPage(id,stale,read,block);
-    assert.doesNotMatch(unsafe.prerender,/private|instruments\.q/);
+    assert.doesNotMatch(unsafe.prerender,/private|instruments\.q|legislation\.gov\.au/);
     assert.match(unsafe.prerender,/href="\/instruments"/);
+  }
+});
+
+test('an ID outside the snapshot offers a Register lookup without assigning a status or repeating an empty search', async () => {
+  // F2026L01803 was registered on 24 December, after the fixture snapshot. F9999L99999 is unverified.
+  for (const id of ['F2026L01803','f2026l01803','F9999L99999']) {
+    const code = id.toUpperCase();
+    const url = new URL('https://opax.com.au/instrument/'+id+'?unrelated=private');
+    const result = await instrumentPage(id,url,read,block);
+    assert.equal(result.status,404);
+    const root = JSDOM.fragment(result.prerender);
+    assert.match(root.textContent,/9 Oct 2026 snapshot/);
+    assert.match(root.textContent,/listed as in force on that date/);
+    assert.doesNotMatch(result.prerender,/private|instruments\.q|repealed|ceased|registered after/i);
+    const links = [...root.querySelectorAll('a')];
+    assert.deepEqual(links.map(a=>a.href),['https://www.legislation.gov.au/'+code+'/latest','/instruments']);
+    assert.ok(links[0].textContent.includes(code));
+    assert.match(links[0].textContent,/Federal Register of Legislation/);
   }
 });
 
@@ -286,15 +304,20 @@ test('null/unknown ids return noindex 404 through the actual Worker and no paid 
   const compiled=await build({entryPoints:[new URL('../src/index.ts',import.meta.url).pathname],bundle:true,platform:'browser',format:'esm',write:false,external:['node:*'],plugins:[{name:'omit-renderer',setup(b){b.onResolve({filter:/^\.\/og-render$/},()=>({path:'renderer',namespace:'instrument-test'}));b.onLoad({filter:/.*/,namespace:'instrument-test'},()=>({contents:'export const renderOgPng=async()=>null;export const renderOgJpeg=renderOgPng;export const renderStoryJpeg=renderOgPng;',loader:'js'}));}}]});
   const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
   const missing=await instrumentPage(null,new URL('https://opax.com.au/instrument/null'),read,block);assert.equal(missing.status,404);
-  globalThis.HTMLRewriter=class { on(){return this} transform(res){return res} };
+  globalThis.HTMLRewriter=(await import('./helpers/worker-fetch.mjs')).HTMLRewriter;
   const paths=[];
   const env={COMMUNITY_ORIGIN:'https://opax.com.au',ASSETS:{async fetch(req){const p=new URL(req.url).pathname;paths.push(p);try{return new Response(p.startsWith('/instruments/') ? fixtureFiles[p.slice('/instruments/'.length)] : readFileSync(new URL(p==='/'?'index.html':p.slice(1),root)))}catch{return new Response('Not found',{status:404})}}}};
-  for(const id of ['null','NULL','%6Eull','undefined','unknown','F9999L99999','']) {
+  for(const id of ['null','NULL','%6Eull','undefined','unknown','F9999L99999','F2026L01803','']) {
     const res=await worker.fetch(new Request('https://opax.com.au/instrument/'+id),env,{});
     assert.equal(res.status,404,id);assert.equal(res.headers.get('x-robots-tag'),'noindex');
+    const doc=new JSDOM(await res.text()).window.document;
+    assert.equal(doc.querySelector('link[rel="canonical"],meta[property="og:url"]'),null);
+    if (id==='F2026L01803' || id==='F9999L99999') assert.equal(doc.querySelector('meta[name="robots"]')?.content,'noindex',id);
   }
   for(const path of ['/instruments','/instrument/'+index.records[0][0]]){
     const res=await worker.fetch(new Request('https://opax.com.au'+path),env,{});assert.equal(res.status,200);
+    const doc=new JSDOM(await res.text()).window.document;
+    assert.equal(doc.querySelector('link[rel="canonical"]').href,'https://opax.com.au'+path);
   }
   assert.ok(paths.every(p=>p==='/'||/^\/(?:instruments|graph|suppliers|grants)\//.test(p)||p==='/suppliers.json'||p==='/table-private-identities.json'));
   for(const m of [null,{...manifest,complete:false}]) {
@@ -314,7 +337,9 @@ test('missing or incomplete catalogue gives directory and valid-id detail 404', 
   for (const read of [async () => { throw new Error('asset 404') }, async () => ({...manifest,complete:false})]) {
     for (const [id,path] of [[null,'/instruments'],['F2026L00001','/instrument/F2026L00001']]) {
       const result=await instrumentPage(id,new URL('https://opax.com.au'+path),read,block);
-      assert.equal(result.status,404); assert.match(result.prerender,/No legislative instruments here yet/);
+      assert.equal(result.status,404); assert.match(result.prerender,/temporarily unavailable/);
+      assert.match(result.prerender,/Federal Register of Legislation/);
+      assert.doesNotMatch(result.prerender,/snapshot|instruments\.q/);
       assert.doesNotMatch(result.prerender,/\/subject\/person\//);
     }
   }
@@ -323,6 +348,16 @@ test('missing or incomplete catalogue gives directory and valid-id detail 404', 
       if(path===missing)throw new Error('asset 404');return json(path);
     },block); assert.equal(result.status,404);
   }
+});
+
+test('a missing chunk record is a read failure rather than evidence the ID was absent from the snapshot', async () => {
+  const id = fixture.titles[0].id;
+  const result = await instrumentPage(id,new URL('https://opax.com.au/instrument/'+id),
+    async path => path===manifest.chunks[0].path ? {records:[]} : read(path),block);
+  assert.equal(result.status,404);
+  assert.match(result.prerender,/temporarily unavailable/);
+  assert.doesNotMatch(result.prerender,/not found|snapshot|instruments\.q/i);
+  assert.equal(JSDOM.fragment(result.prerender).querySelector('a').href,'https://www.legislation.gov.au/'+id+'/latest');
 });
 
 test('missing and incomplete catalogues omit sitemap type and llms discovery', () => {

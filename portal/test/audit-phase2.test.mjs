@@ -89,6 +89,40 @@ test('internal holds never render and still prevent body and response reads',asy
  }
 });
 
+test('publisher appendices link to responses and prior recommendations without claiming either as OPAX text',async()=>{
+ const row=JSON.parse(files['reports-1.json']).records[0];
+ row.pdf.status='held';
+ row.recommendations=[];
+ row.responses_path=undefined;
+ row.has_responses=false;
+ row.response_count=0;
+ const base='https://www.qao.qld.gov.au/sites/default/files/2026-12/';
+ row.appendices=[
+  {label:'A. Full responses from entities',url:base+'Health%202026%20Appendix%20A.pdf'},
+  {label:'E. Status of prior recommendations',url:base+'Health%202026%20Appendix%20E.pdf'},
+  {label:'Other host',url:'https://example.org/report.pdf'},
+  {label:'Different format',url:base+'unrelated.html'},
+ ];
+ const seen=[];
+ const render=async()=>{
+  const page=await auditPage(id,new URL('https://opax.com.au/audit/'+id),async path=>{
+   seen.push(path);
+   return path.includes('reports-')?{records:[row]}:read(path);
+  },block);
+  assert.equal(page.status,200);
+  return JSDOM.fragment(page.prerender);
+ };
+ const dom=await render();
+ const list=dom.querySelector('ul.audit-appendices');
+ assert.match(list.previousElementSibling.textContent,/Selected PDFs linked from the report tabled on/);
+ assert.deepEqual([...list.querySelectorAll('a')].map(a=>[a.textContent,a.href]),row.appendices.slice(0,2).map(a=>[a.label+' (PDF)',a.url]));
+ assert.ok(dom.querySelector('a[href="'+row.canonical_url+'"]'));
+ assert.equal(dom.querySelector('.audit-response, .audit-recommendations'),null);
+ assert.ok(!seen.some(path=>path.includes('responses-')));
+ row.licence.body_skipped=true;
+ assert.equal((await render()).querySelector('.audit-appendices'),null);
+});
+
 test('unknown phase 2 id returns 404 without fetching responses',async()=>{
  calls.length=0;const p=await auditPage('qao-9999-1',new URL('https://opax.com.au/audit/qao-9999-1'),read,block);
  assert.equal(p.status,404);assert.ok(!calls.some(p=>p.includes('responses-')));

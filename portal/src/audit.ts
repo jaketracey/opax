@@ -18,6 +18,7 @@ interface Report extends AuditRow {
   recommendations: { number: number | null; text: string; html: string; addressed_to: string | null; source_intro?: string; source_text: string; provenance?: string; page?: number }[]
   licence: { status: string; body_skipped: boolean; exceptions: string[] }
   pdf?: { status: string; sha256: string | null; page_count: number; document_licence?: string }
+  appendices?: { label: string; url: string }[]
   responses_path?: string; response_count?: number
 }
 interface EntityResponse { id: string; body: string; text: string; page_start: number; page_end: number; recommendation_numbers: number[] }
@@ -71,6 +72,15 @@ function entities(r: Report) {
 const PROVENANCE: Record<string, string> = { html: 'the report’s web page', pdf: 'the full report' }
 /** One block of the report page: a ui-section with its title. */
 const section = (title: string, body: string) => `<section class="ui-section audit-section"><h2 class="ui-section-title">${title}</h2>${body}</section>`
+/** QAO publishes these PDFs separately. A link does not imply we hold the response text. */
+function appendices(r: Report) {
+  if (r.licence.body_skipped || !Array.isArray(r.appendices)) return ''
+  const links = r.appendices.filter(item => item?.label && /^https:\/\/www\.qao\.qld\.gov\.au\/sites\/default\/files\/\d{4}-\d{2}\/[A-Za-z0-9%_-]+\.pdf$/.test(item.url))
+  if (!links.length) return ''
+  const when = r.tabled_date ? ` tabled on ${shortDate(r.tabled_date)}` : ''
+  return section('QAO appendices', `<p class="audit-meta">Selected PDFs linked from the report${when}.</p><ul class="ui-list audit-appendices" role="list">${links.map(item =>
+    `<li class="ui-row-name"><a href="${esc(item.url)}" rel="noopener">${esc(item.label)} (PDF)</a></li>`).join('')}</ul>`)
+}
 function recommendationText(rec: Report['recommendations'][number]) {
   // Only text structure and a bounded set of source list markers are allowed.
   const marker = '(?: style="list-style-type:(?:disc|circle|square|none|decimal|decimal-leading-zero|lower-alpha|lower-latin|upper-alpha|upper-latin|lower-roman|upper-roman)")?'
@@ -136,6 +146,6 @@ export async function auditPage(id: string | null, url: URL, read: Read, block: 
       : `<p class="audit-meta"><a href="${esc(r.pdf_url)}" rel="noopener">Full report (PDF)</a>: ${esc(pdfTerms(r))}</p>`
     const entityList = entities(r)
     return { title: `${r.title} · OPAX`, description, status: 200,
-      prerender: block(r.title, meta, '', trail('/audit', r.title)) + `<section class="wrap audit-content">${r.sectors.length ? `<p class="audit-tags">${r.sectors.map(s => tagHTML(s)).join(' ')}</p>` : ''}<p class="audit-out"><a href="${esc(r.canonical_url)}" rel="noopener">Read the report on qao.qld.gov.au ↗</a></p>${pdfLink}${entityList ? section('Entities audited', entityList) : ''}${recommendations ? section('Recommendations', recommendations) : ''}${responseSection}${source(m, originals, r.licence)}</section>` }
+      prerender: block(r.title, meta, '', trail('/audit', r.title)) + `<section class="wrap audit-content">${r.sectors.length ? `<p class="audit-tags">${r.sectors.map(s => tagHTML(s)).join(' ')}</p>` : ''}<p class="audit-out"><a href="${esc(r.canonical_url)}" rel="noopener">Read the report on qao.qld.gov.au ↗</a></p>${pdfLink}${appendices(r)}${entityList ? section('Entities audited', entityList) : ''}${recommendations ? section('Recommendations', recommendations) : ''}${responseSection}${source(m, originals, r.licence)}</section>` }
   } catch { return missing() }
 }

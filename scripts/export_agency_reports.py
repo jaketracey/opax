@@ -47,7 +47,7 @@ CAVEATS = [
     "Reports define staff, executives and remuneration differently (headcount or FTE, at 30 June or over the year, packages or salary), so figures are not comparable across agencies or jurisdictions without reading each label.",
     "A metric in not_found was looked for and not found in that document; it may be published elsewhere (for example a separate financial statements file or website table).",
     "Commonwealth bodies on the Transparency Portal keep their pay, staffing and finance figures in the annual_reports dataset; their PDFs here are linked to it and carry operational figures only.",
-    "A figure with an extraction field comes from a scan with no text layer: it was read by on-device OCR (Apple Vision, with a local vision model as a second reader) and checked against the page image; its quote is the OCR text.",
+    "A figure with an extraction field comes from a scanned page. Its quote is the text read by optical character recognition (OCR). The engine and check fields identify the software and how the figure was verified. Check the PDF page before quoting.",
     "Integrity commission annual reports here carry their operational counts, staffing and finance figures. Findings and recommendations are in the integrity reports dataset, quoted there; nothing here is an allegation or a finding about any person.",
 ]
 
