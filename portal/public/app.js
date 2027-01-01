@@ -51,9 +51,9 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=ac955cae96").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=26b9439985").then(module => { voteTables = module; }));
 let divisionMarkdown;
-const divisionMarkdownReady = import('/division-markdown.js?v=b2069837b0').then(module => { divisionMarkdown = module; });
+const divisionMarkdownReady = import('/division-markdown.js?v=f4641ec145').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
 // Shared chair modules revalidate on each use; keep browser and Worker imports identical.
 let divisionAgainst;
@@ -7096,8 +7096,8 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // Static profile reads do not depend on the speech search. A verified roster
   // entry needs them, so start them together and retain the same head gate below.
   const loadElectorateReference = () => loadElectorateModule().then(async (module) => {
-    const [data, people] = await Promise.all([module.loadIndex(), module.loadPeople().catch(() => ({ people: [] }))]);
-    return { module, data, person: module.findPerson(people.people, name) };
+    const [data, people, manifest] = await Promise.all([module.loadIndex(), module.loadPeople().catch(() => ({ people: [] })), module.loadManifest()]);
+    return { module, data, person: module.findPerson(people.people, name), sources: manifest.sources };
   }).catch(() => null);
   const earlyFits = roster ? loadFits() : null;
   const earlyElectorate = roster ? loadElectorateReference() : null;
@@ -7258,6 +7258,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     dateLabel: "As at",
     source: "Parliamentary roster",
     originals: [
+      ...(electorateReference?.module.memberRosterSources?.(roster, electorateReference.person, electorateReference.sources) || []),
       lead?.description ? { label: lead.label, href: lead.href }
         : roster?.states?.includes('federal') && { label: "Parliamentary profile", href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${q}` },
       ...profileAffiliations(roster).map((r) => r.source_url && { label: `${r.jurisdictionLabel} service record`, href: r.source_url }),
@@ -8363,7 +8364,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=217a7759b2").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=1f7e34f84c").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -9471,7 +9472,7 @@ async function openBillText(bill) {
   const generation = billTextGeneration;
   const slot = $('bill-text-slot');
   try {
-    const module = await import('/bill-text.js?v=f3eac268d9');
+    const module = await import('/bill-text.js?v=561654ba97');
     if (generation !== billTextGeneration || billView !== `bill:${bill.key}` || !slot?.isConnected) return;
     const handle = billTextHandle = module.mountBillText(slot, { bill,
       // The error notice under the model's overview of a version, in the shared wording (labels.js).
@@ -14859,12 +14860,12 @@ function divisionNamesFromResource(doc) {
  *  otherwise the division's record in the index, by the same /api/resource
  *  read this page made before it drew from the exports (and so the same
  *  caching), plus any further parts a large division was stored in. Resolves
- *  { aye, no, paired, from } with names as { name, slug }, or { failed: true }. */
+ *  { aye, no, paired, absent?, from } with names as { name, slug }, or { failed: true }. */
 async function loadDivisionNames(slug, d) {
   const members = (Array.isArray(d?.members) ? d.members : []).filter((m) => m?.name);
   if (members.length) {
     const side = (vote) => members.filter((m) => m.vote === vote).map((m) => ({ name: m.name, slug: m.person_slug || "", party: m.party || "" }));
-    return { aye: side("aye"), no: side("no"), paired: side("paired"), absent: side("absent").length, from: "export" };
+    return { aye: side("aye"), no: side("no"), paired: side("paired"), absent: side("absent"), from: "export" };
   }
   let first;
   try { first = await api(`/api/resource/${encodeURIComponent(slug)}`); } catch { return { failed: true }; }
@@ -14898,9 +14899,13 @@ function divisionMembersHTML(names, { ayes, noes } = {}) {
     const name = href && href !== "/subject/person" ? `<a href="${esc(href)}">${esc(m.name)}</a>` : esc(m.name);
     return `<li${code ? ` data-party-code="${esc(code)}"` : ""}>${name}${m.party ? ` ${partyChipHTML(m.party)}` : ""}</li>`;
   }).join("");
-  const sides = [["Ayes", names.aye, ayes], ["Noes", names.no, noes], ...(names.paired?.length ? [["Paired, not counted", names.paired, names.paired.length]] : [])];
-  return `${open}<div class="division-sides">${sides.map(([label, list, count]) => `<div>
+  const sides = [["Ayes", names.aye, ayes], ["Noes", names.no, noes]];
+  if (names.paired?.length) sides.push(["Paired, not counted", names.paired]);
+  if (names.absent?.length) sides.push(["Recorded as absent", names.absent, null,
+    "No vote counted. This label alone cannot tell you whether a member attended or had leave."]);
+  return `${open}<div class="division-sides">${sides.map(([label, list, count, note]) => `<div>
         <h3 class="division-side">${label} <span>${list.length === Number(count ?? list.length) ? list.length.toLocaleString() : `${list.length.toLocaleString()} named (tally ${Number(count).toLocaleString()})`}</span></h3>
+        ${note ? `<p class="ui-hint">${note}</p>` : ""}
         ${list.length ? `<ul class="division-names" role="list">${who(list)}</ul>` : `<p class="division-none">None named.</p>`}</div>`).join("")}</div>
       ${names.missingParts ? `<p class="division-none">Part of this list could not load just now.</p>` : ""}
     </section>`;

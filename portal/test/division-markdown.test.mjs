@@ -135,3 +135,32 @@ test('the reader omits a repeated plain heading while keeping links, explicit mo
  assert.equal(motion.heading, 'Question');
  assert.equal(motion.html, render(question));
 });
+
+test('published repeats link to the counted division and preserve the original summary', () => {
+ const repeats = read('divisions/index.json').divisions.filter(row => row.duplicate_of);
+ assert.ok(repeats.length);
+ const votes = d => d.members.filter(m => ['aye','no'].includes(m.vote)).map(m => [m.person_id,m.vote]).sort();
+ for (const row of repeats) {
+  const d = read('divisions/'+row.slug+'.json');
+  const counted = read('divisions/division-'+row.duplicate_of+'.json');
+  assert.equal(d._meta.duplicate_of, counted.key);
+  assert.notEqual(counted.key, d.key);
+  assert.ok(!counted._meta.duplicate_of);
+  assert.deepEqual([counted.date,counted.house,counted.ayes,counted.noes], [d.date,d.house,d.ayes,d.noes]);
+  assert.ok(votes(d).length);
+  assert.deepEqual(votes(d), votes(counted));
+  for (const html of [markdown.divisionReading(d,d.name).html, renderDivisionAnswer(d,[],new Map()).html]) {
+   assert.ok(html.includes('href="/doc/'+counted.slug+'"'), d.key);
+   assert.match(html, /duplicate/i);
+   assert.ok(html.includes(render(d.question)));
+  }
+ }
+});
+
+test('a missing, malformed, self or cross-chamber reference cannot become a division link', () => {
+ const d = read('divisions/division-federal-representatives-346.json');
+ for (const duplicate_of of [null, undefined, d.key, 'federal-senate-347', 'federal-representatives-347/other', 'federal-representatives-347" onclick="bad']) {
+  const item = {...d, _meta: {...d._meta, duplicate_of}};
+  assert.doesNotMatch(markdown.divisionReading(item,d.name).html, /href="\/doc\//);
+ }
+});

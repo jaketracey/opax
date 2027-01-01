@@ -39,6 +39,18 @@ export function billTextDefault(manifest, requested) {
     || versions.find(version => version.status === 'complete') || versions[0] || null;
 }
 
+function summaryTextVersion(bill, versions) {
+  const summary = bill.summary;
+  if (summary?.basis !== 'text') return null;
+  if (summary.source_version) return summary.source_version;
+  // Older summaries identify the source by its original URL and date.
+  // Neither a matching stage label nor a date alone establishes a version.
+  const texts = (bill.sources || []).filter(source => source.kind === 'text');
+  if (texts.length !== 1 || !safeSource(texts[0].url) || !summary.as_of || texts[0].document_date !== summary.as_of) return null;
+  const matches = versions.filter(version => version.source_url === texts[0].url && version.date === summary.as_of);
+  return matches.length === 1 ? matches[0].source_version : null;
+}
+
 export function mountBillText(container, { bill, requestedVersion = null, open = false, onVersion = () => {}, machineNotice = '' }) {
   const aborter = new AbortController();
   let destroyed = false, generation = 0, manifest, selected, loadedId, loadedComplete = false, textAborter, downloadUrl;
@@ -97,16 +109,20 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
     const source = sourceLink(selected.source_url, `Original ${selected.format === 'pdf' ? 'PDF' : 'document'}`);
     if (source) controls.append(source);
     const summary = bill.summary;
-    const differentVersion = summary?.basis === 'text' && summary.source_version && summary.describes_version
-      && selected.source_version && summary.source_version !== selected.source_version;
+    const summaryVersion = summaryTextVersion(bill, manifest.versions);
+    const differentVersion = summaryVersion && summary.describes_version
+      && selected.source_version && summaryVersion !== selected.source_version;
     const summaryNote = differentVersion
-      ? `“In short” describes the bill ${summary.describes_version}${summary.as_of ? ` on ${shortDate(summary.as_of)}` : ''}. You have selected a different version.`
+      ? `“In short” describes a different version of the bill, ${summary.describes_version}${summary.as_of ? ` on ${shortDate(summary.as_of)}` : ''}.`
       : '';
-    notice.textContent = [summaryNote, Number(selected.pages) > 0 ? `${selected.pages} source pages.` : '', selected.coverage_note, !selected.date ? 'The source does not supply a version date.' : '', manifest.coverage_note].filter(Boolean).join(' ');
+    // Native selects truncate long stage names. Keep the date and stage readable
+    // in the wrapping status, including for a version without readable text.
+    const selection = `${billTextVersionLabel(selected)}.`;
     const path = billTextPath(bill.key, selected.text_url);
     if (!path || !['complete', 'incomplete'].includes(selected.status)) {
-      notice.textContent = [selected.coverage_note || 'No readable text for this version yet.', 'Use the original document for the complete source.'].join(' '); return;
+      notice.textContent = [selection, summaryNote, selected.coverage_note || 'No readable text for this version yet.', 'Use the original document for the complete source.'].filter(Boolean).join(' '); return;
     }
+    notice.textContent = [selection, summaryNote, Number(selected.pages) > 0 ? `${selected.pages} source pages.` : '', selected.coverage_note, !selected.date ? 'The source does not supply a version date.' : '', manifest.coverage_note].filter(Boolean).join(' ');
     const read = element('button', selected.status === 'complete' ? 'Read full bill text' : 'Read available text', 'primary bill-text-read'); read.type = 'button'; read.setAttribute('aria-controls', content.id); read.setAttribute('aria-expanded', 'false');
     controls.append(read);
     read.addEventListener('click', () => {
@@ -199,16 +215,17 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
       manifest = await response.json();
       if (!alive()) return;
       delete root.dataset.state;
-      if (manifest.bill_key !== bill.key || !Array.isArray(manifest.versions) || !manifest.versions.length) throw new Error('not-found');
+      if (manifest.bill_key !== bill.key || !Array.isArray(manifest.versions)) throw new Error('unavailable');
+      if (!manifest.versions.length) throw new Error('not-found');
       selected = billTextDefault(manifest, requestedVersion);
       controls.removeAttribute('aria-busy'); versionControls(open || Boolean(requestedVersion));
       if (location.hash === '#bill-full-text') root.scrollIntoView({ block: 'start' });
     } catch (error) {
       if (!alive() || error.name === 'AbortError') return;
-      // Collapse an empty optional block, but keep an explicit text request
-      // visible even when its URL has a version without the usual fragment.
+      // Only collapse confirmed absences on ordinary visits. A failed check
+      // needs a visible retry even when no version was requested.
       manifest = null;
-      container.hidden = !open && !requestedVersion;
+      container.hidden = error.message === 'not-found' && !open && !requestedVersion;
       root.dataset.state = error.message === 'not-found' ? 'none' : 'failed';
       controls.replaceChildren(originalSources()); controls.removeAttribute('aria-busy');
       notice.textContent = error.message === 'not-found' ? 'OPAX has no full text for this bill.' : 'Published text versions could not be checked.';

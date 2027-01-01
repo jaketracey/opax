@@ -113,3 +113,15 @@ test('long section and version titles use the same shrinkable select on narrow b
   assert.equal(select.overflow, 'hidden');
   assert.equal(select.textOverflow, 'ellipsis');
 });
+
+test('phone vote rows give the chamber and result their own lines at large text sizes', () => {
+  const { window } = new JSDOM(`<style>${flatSheet()}</style><div id="bill-body">
+    <div class="vote-table"><section class="dt-root" data-phone="stack">
+      <span class="dt-phone"><span class="dt-phone-meta">House of Representatives</span>
+      <span class="dt-phone-figure">Not agreed, 40 to 96</span></span>
+    </section></div></div>`);
+  const style = selector => window.getComputedStyle(window.document.querySelector(selector));
+  assert.equal(style('.dt-phone').flexDirection, 'column');
+  assert.equal(style('.dt-phone-figure').whiteSpace, 'normal');
+  assert.equal(style('.dt-phone-figure').textAlign, 'start');
+});

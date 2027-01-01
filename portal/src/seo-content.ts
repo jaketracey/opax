@@ -9,7 +9,7 @@ import { profileHouses, earlierSeats, profileAffiliations, profileLeadHTML, type
 import { askBlockHTML } from '../public/growth-modules.js'
 import { nextStepsHTML, supplierEvidence, memberNextSteps, memberVoteSteps } from '../public/next-steps.js'
 import { sourceLineHTML } from '../public/party-page.js' // labels.js, through its stamped re-export: one copy in the bundle
-import { memberSeats, type ElectoratePersonSeat } from '../public/member-seats.js'
+import { memberSeats, memberRosterSources, type SeatMember, type MemberRosterSource } from '../public/member-seats.js'
 import { receiptHeadline } from '../public/money-explain.js'
 import { personUrl, partyUrl } from '../public/party-page.js'
 import {sponsorPerson} from '../public/sponsor-person.js'
@@ -414,13 +414,14 @@ export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'
  * holds only the originals; the app redraws it in place, on the same one line, with its facts.
  * A scoped speaker's votes are not read here: their two rows are held for the app to fill.
  */
-export function personBootBlocks(p: Pick<Person,'name'|'full'|'states'>, opts: {party?: string; voteRows?: readonly object[]; seatPerson?: {electorates?: readonly ElectoratePersonSeat[]} | null; rosterUpdated?: string; lead?: ProfileLead | null}): {source: string; blocks: string; lead?: ProfileLead | null} {
+export function personBootBlocks(p: Pick<Person,'name'|'full'|'states'|'chambers'|'pid'>, opts: {party?: string; voteRows?: readonly object[]; seatPerson?: SeatMember | null; rosterSources?: readonly MemberRosterSource[]; rosterUpdated?: string; lead?: ProfileLead | null}): {source: string; blocks: string; lead?: ProfileLead | null} {
   const {seatPerson} = opts
   const source = sourceLineHTML({
     updated: seatPerson?.electorates?.find(e => e.current)?.as_of || opts.rosterUpdated || '',
     dateLabel: 'As at',
     source: 'Parliamentary roster',
     originals: [
+      ...memberRosterSources(p, seatPerson, opts.rosterSources),
       opts.lead?.description ? {label: opts.lead.label, href: opts.lead.href}
       : p.states?.includes('federal') ? {label: 'Parliamentary profile', href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${encodeURIComponent(p.name)}`} : null,
       ...profileAffiliations(p).map((r: {source_url?: string; jurisdictionLabel?: string}) => r.source_url ? {label: `${r.jurisdictionLabel} service record`, href: r.source_url} : null),

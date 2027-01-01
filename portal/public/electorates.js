@@ -16,8 +16,8 @@ import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vac
 export { seatVacancy, vacatedSeat };
 export const JURISDICTIONS = { federal: 'Federal', nsw: 'New South Wales', vic: 'Victoria', qld: 'Queensland', sa: 'South Australia', wa: 'Western Australia', tas: 'Tasmania', nt: 'Northern Territory', act: 'Australian Capital Territory' };
 // The seat map, the person lookup and a member's seat rows are shared with the Worker's first paint of a member.
-import { CHAMBERS, findPerson, memberSeats, rosterCountNote } from './member-seats.js?v=3a58df5c42';
-export { CHAMBERS, findPerson, memberSeats };
+import { CHAMBERS, findPerson, memberRosterSources, memberSeats, rosterCountNote } from './member-seats.js?v=2bef02ff0c';
+export { CHAMBERS, findPerson, memberRosterSources, memberSeats };
 export const escapeHTML = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const esc = escapeHTML;
 const number = (n) => Number(n).toLocaleString('en-AU', { maximumFractionDigits: 1 });

@@ -221,3 +221,20 @@ test('Tasmanian reprint notes and fact sheets are explanatory, distinct from the
  assert.deepEqual(row.documents.filter(d=>d.kind==='text').map(d=>d.label),['Text of Bill as introduced','Reprint of Bill']);
  assert.equal(row.documents.filter(d=>d.kind==='explanatory' && d.label.includes('(Reprint')).length,2);
 });
+
+test('an explanatory link that repeats the bill text is identified without changing either original',async()=>{
+ for(const [key,duplicate] of [['au-act-11-1affae84119d0055',true],['au-act-11-35262124ff303906',true],['au-act-11-9f5a2b6b226c7baa',false],['au-tas-2026-30',false]]){
+  const bill=hubs[key.split('-')[1]].bills.find(b=>b.key===key);
+  const doc=JSDOM.fragment((await render('?bill='+key)).prerender);
+  const rows=[...doc.querySelectorAll('#bill-versions ~ ul > li')];
+  assert.deepEqual(rows.map(li=>li.querySelector('a').href),bill.sources.map(s=>s.url));
+  const repeated=rows.filter(li=>li.textContent.includes('same link'));
+  assert.equal(repeated.length,duplicate?1:0);
+  if(duplicate){
+   assert.match(repeated[0].textContent,/Explanatory statement/);
+   assert.equal(repeated[0].querySelector('a').href,bill.sources.find(s=>s.kind==='text').url);
+  }
+  assert.match(doc.querySelector('#bill-versions + p').textContent,/permission to republish/);
+  assert.ok(doc.querySelector('a[href="'+bill.licence.policy_url+'"]'));
+ }
+});
