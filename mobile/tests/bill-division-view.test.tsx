@@ -21,6 +21,7 @@ import {
 } from '../src/design/primitives';
 import { sheetPayload } from '../src/navigation/sheets';
 import { fromWebPath } from '../src/navigation/routes';
+import * as external from '../src/navigation/external/sheets';
 import * as share from '../src/navigation/share';
 import * as actions from '../src/features/records/actions';
 import BillDetail from '../src/features/bills/BillDetail';
@@ -591,6 +592,76 @@ test.each(['', 'No text recorded.', 'Long debate text truncated'])(
     ).toHaveLength(0);
     expect(row.findAllByProps({ title: 'The question' })).toHaveLength(0);
     act(() => r.unmount());
+  },
+);
+
+test.each(['ios', 'android'] as const)(
+  '%s shows the vote source beside a limited or missing question even with party votes folded',
+  async (os) => {
+    const original = Platform.OS;
+    Platform.OS = os;
+    const open = jest.spyOn(external, 'openSource').mockResolvedValue();
+    try {
+      const record = await fixture.billFor(mockParams.key);
+      const base = record.data.divisions.data!;
+      const url =
+        'https://theyvoteforyou.org.au/divisions/representatives/2024-03-26/13';
+      // The stage prefix is stripped on display. The emoji is one code point.
+      const capped = 'Second reading - 🏠 '.padEnd(2001, 'x');
+      for (const [question, source, note] of [
+        [capped, url, '2,000'],
+        ['', url, 'no question'],
+        [capped.slice(0, -1), url, null],
+        [capped + 'x', url, null],
+        [capped, url.replace('theyvoteforyou.org.au', 'example.org'), null],
+      ] as const) {
+        jest.mocked(runtime.billFor).mockResolvedValue({
+          ...record,
+          data: {
+            ...record.data,
+            divisions: {
+              ...record.data.divisions,
+              data: {
+                ...base,
+                rows: [
+                  {
+                    ...base.rows[0]!,
+                    question,
+                    stage: 'Second reading',
+                    url: source,
+                  },
+                ],
+              },
+            },
+          },
+        });
+        const r = await render();
+        try {
+          const row = host(r.root, 'bill-division-0');
+          expect(
+            row.findAllByProps({ testID: 'bill-division-0-breakdown' }),
+          ).toHaveLength(0);
+          const id = 'bill-division-0-question-source';
+          if (!note) {
+            expect(row.findAllByProps({ testID: id })).toHaveLength(0);
+            continue;
+          }
+          expect(
+            host(row, 'bill-division-0-question-note').props.children,
+          ).toContain(note);
+          const link = host(row, id);
+          expect(link.props.accessibilityRole).toBe('link');
+          open.mockClear();
+          act(() => button(row, id).props.onPress());
+          expect(open).toHaveBeenCalledWith(url, 'They Vote For You');
+        } finally {
+          act(() => r.unmount());
+        }
+      }
+    } finally {
+      open.mockRestore();
+      Platform.OS = original;
+    }
   },
 );
 
