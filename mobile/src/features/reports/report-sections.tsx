@@ -22,6 +22,7 @@ import {
   contractCountIssue,
   contractSpendingIssue,
   factPrinted,
+  figureOrigin,
   factReadable,
   recommendationIndex,
   rightsText,
@@ -353,7 +354,11 @@ export function Facts({
             <Text variant="tileFigure" tabular>
               {factReadable(fact)}
             </Text>
-            <Text variant="secondary">{`Printed as ${factPrinted(fact)} · ${citationLabel({ url: fact.source_url, document: report.citation.document, page: fact.page }, report.citation.document)}`}</Text>
+            <Text variant="secondary">
+              {fact.extraction
+                ? `${figureOrigin(fact)} · ${factPrinted(fact)} · PDF page ${fact.page}`
+                : `Printed as ${factPrinted(fact)} · ${citationLabel({ url: fact.source_url, document: report.citation.document, page: fact.page }, report.citation.document)}`}
+            </Text>
             {fact.counterparty || fact.name ? (
               <Text variant="secondary">{fact.label}</Text>
             ) : null}
@@ -373,6 +378,9 @@ export function Facts({
                   {value}
                 </Text>
               ))}
+            {fact.extraction ? (
+              <Text variant="secondary">Scan text (OCR)</Text>
+            ) : null}
             <Text selectable>{fact.quote}</Text>
             <CitationLink
               cite={{

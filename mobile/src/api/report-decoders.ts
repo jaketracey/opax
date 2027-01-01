@@ -201,7 +201,25 @@ const record = shape({
   attribution: optional(text),
   file_note: optional(text),
 });
+// Older figures have no extraction metadata. Retain only the supported
+// scan states, without making a new reader or check a decoding failure.
+function scanEvidence(value: unknown) {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('method' in value) ||
+    value.method !== 'ocr'
+  )
+    return undefined;
+  const check = 'check' in value ? value.check : undefined;
+  return {
+    pageImageChecked:
+      check === 'page_image_checked' ||
+      check === 'both_readers_agree_and_page_image_checked',
+  };
+}
 const fact = shape({
+  extraction: scanEvidence,
   id: nonempty,
   metric: optional(nonempty),
   label: nonempty,
