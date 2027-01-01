@@ -5,7 +5,11 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { View as NativeView } from 'react-native';
 import { catalogs } from '../../api/runtime';
 import { Button, SegmentedPicker } from '../../design/controls';
-import { formatMoney, formatMoneyCompact } from '../../design/format';
+import {
+  formatMoney,
+  formatMoneyCompact,
+  formatPercent,
+} from '../../design/format';
 import { Section } from '../../design/layout';
 import { FigureBlock } from '../../design/record';
 import { LinkRow, MoneyRow, ValueRow } from '../../design/rows';
@@ -108,7 +112,7 @@ function grantNotes(index: GrantIndex) {
       ? `${c.donorRecipients.toLocaleString('en-AU')} of ${c.recipients.toLocaleString('en-AU')} recipients also appear in political donation records. They received ${formatMoneyCompact(c.donorDollars)}, ${(c.donorShare * 100).toFixed(1)}% of the total.`
       : null,
     c.programsTotal > index.programs.length
-      ? `The list shows the ${index.programs.length.toLocaleString('en-AU')} largest of ${c.programsTotal.toLocaleString('en-AU')} programs.`
+      ? `The list shows ${index.programs.length.toLocaleString('en-AU')} of ${c.programsTotal.toLocaleString('en-AU')} programs.`
       : null,
     c.undisclosedDollars
       ? `${formatMoneyCompact(c.undisclosedDollars)} went to recipients the register doesn’t name.`
@@ -117,6 +121,30 @@ function grantNotes(index: GrantIndex) {
     index.meta.threshold,
     ...index.meta.caveats,
   ];
+}
+
+// Some program IDs are internal activity keys. Only expose public
+// GrantConnect opportunity numbers, including on otherwise identical titles.
+function opportunityNumber(id: string) {
+  return /^GO\d+$/i.test(id) ? id.toUpperCase() : '';
+}
+
+function grantScope(data: GrantIndex, view: View) {
+  const counts = data.counts;
+  if (view === 'programs') {
+    const listed = data.programs.length;
+    return listed < counts.programsTotal
+      ? `Search covers ${listed.toLocaleString('en-AU')} of ${counted(counts.programsTotal, 'program')} across all years.`
+      : 'Program totals cover all years.';
+  }
+  if (view === 'recipients') {
+    // The index also includes selected cross-register matches, not a top N.
+    return `Search covers listed organisations only. The full record includes ${counted(counts.recipients, 'recipient')} across all years.`;
+  }
+  const share = counts.electorateKnownShare;
+  return share
+    ? `Across all years, ${formatPercent(share * 100, 1)} of grant value could be matched to an electorate by postcode.`
+    : 'Only grants matched to an electorate by postcode are shown.';
 }
 
 function GrantList({
@@ -144,7 +172,9 @@ function GrantList({
   });
   const search = useMoneySearch(
     view === 'programs'
-      ? 'Grant programs'
+      ? jur === 'federal'
+        ? 'Program name or GO number'
+        : 'Grant programs'
       : view === 'recipients'
         ? 'Recipients'
         : 'Electorates',
@@ -181,7 +211,13 @@ function GrantList({
     () =>
       [...all]
         .filter((r) =>
-          matches(query, r.name, 'state' in r ? stateName(r.state) : ''),
+          'listedAs' in r
+            ? matches(query, r.name, r.listedAs, opportunityNumber(r.id))
+            : matches(
+                query,
+                r.name,
+                ...('state' in r ? [stateName(r.state), r.state] : []),
+              ),
         )
         .sort((a, b) => b.total - a.total),
     [all, query],
@@ -190,15 +226,13 @@ function GrantList({
     view === 'programs'
       ? ['program', 'programs']
       : view === 'recipients'
-        ? ['recipient', 'recipients']
+        ? ['organisation', 'organisations']
         : ['electorate', 'electorates'];
   const caption = !data
     ? ''
     : query.trim()
       ? `${rows.length.toLocaleString('en-AU')} of ${counted(all.length, noun[0]!, noun[1])}`
-      : view === 'recipients'
-        ? `The ${counted(all.length, 'largest recipient', 'largest recipients')}, largest first`
-        : `${counted(all.length, noun[0]!, noun[1])}, largest first`;
+      : `${counted(all.length, noun[0]!, noun[1])}, largest first`;
   const figure = data ? grantsFigure(data, 'grants') : null;
   const saved = recordSource(status.record);
   const path = `/money/grants?jur=${jur}${view === 'electorates' ? '&view=electorates' : ''}`;
@@ -311,6 +345,9 @@ function GrantList({
                     testID="grants-view"
                   />
                 ) : null}
+                <Text wordSafe variant="footnote" testID="grants-scope">
+                  {grantScope(data, view)}
+                </Text>
                 <ListCaption announce={!!query.trim()} testID="grants-caption">
                   {caption}
                 </ListCaption>
@@ -320,17 +357,34 @@ function GrantList({
         }
         empty={
           query.trim() ? (
-            <EmptyState
-              message={`No ${noun[1]} match “${query.trim()}”.`}
-              testID="grants-empty"
-            />
+            <>
+              <EmptyState
+                message={`No listed ${noun[1]} match “${query.trim()}”.`}
+                testID="grants-empty"
+              />
+              <Button
+                label="Clear search"
+                variant="plain"
+                onPress={() => {
+                  setSeeded(false);
+                  search.clear();
+                }}
+                testID="grants-clear-search"
+              />
+            </>
           ) : null
         }
         render={(r, i) =>
           'id' in r && 'key' in r ? (
             <MoneyRow
               name={r.name}
-              detail={counted(r.count, 'grant')}
+              detail={[
+                !r.name.toUpperCase().includes(r.id.toUpperCase()) &&
+                  opportunityNumber(r.id),
+                counted(r.count, 'grant'),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
               amount={r.total}
               href={grantProgramRoute(r.id, jur, r.name)}
               testID={`grants-row-${i}`}
