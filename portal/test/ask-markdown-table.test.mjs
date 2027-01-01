@@ -73,15 +73,21 @@ for (const stream of [false,true]) test('calculated gambling answer keeps one co
   assert.equal(box.querySelectorAll('button.ask-citation').length,9);
   assert.ok(box.querySelector('a[href="https://opax.com.au/money/explain"]'));
   for (const a of box.querySelectorAll('a')) assert.equal(a.origin,'https://opax.com.au');
+  const style = box.ownerDocument.createElement('style');
+  style.textContent = readFileSync(new URL('public/style.css',root),'utf8');
+  box.ownerDocument.head.append(style);
   const target = table.parentElement;
+  const overflow = () => box.ownerDocument.defaultView.getComputedStyle(target).overflowX;
   assert.equal(target.getAttribute('role'),'region');
   assert.ok(target.getAttribute('aria-label'));
   Object.defineProperties(target,{clientWidth:{value:280},scrollWidth:{value:370,configurable:true}});
   resize([{target}]);
   assert.equal(target.tabIndex,0);
+  assert.equal(overflow(),'auto');
   Object.defineProperty(target,'scrollWidth',{value:281});
   resize([{target}]);
   assert.equal(target.hasAttribute('tabindex'),false);
+  assert.equal(overflow(),'clip');
 });
 
 test('fallback preserves the calculated ranking while genuine raw output still triggers the prose guard', async()=>{

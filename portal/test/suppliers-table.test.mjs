@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
 import {tableApi} from '../src/table-api.ts';
-import {suppliersTableConfig, mountSuppliersTable} from '../public/suppliers-table.js';
+import {suppliersTableConfig, suppliersTableHTML, mountSuppliersTable} from '../public/suppliers-table.js';
 import {tableDatabase} from './table-d1-harness.mjs';
 import {tableHarness} from './datatable-harness.mjs';
 import {loadWorker,offline} from './worker-harness.mjs';
@@ -21,12 +22,49 @@ const assets={fetch:async()=>Response.json(directory)};
 const env={TABLE_DB:local.db,ASSETS:assets};
 const request=(id,extra={})=>tableApi(new Request('https://local.invalid/api/table/suppliers?'+new URLSearchParams({donor:id,...extra})),env);
 
+test('each supplier link identifies its own ABN even when the name is shared',()=>{
+  const rows=['52705101522','12862898150',null].map((abn,i)=>({
+    id:'s-'+String(i).padStart(20,'0'),name:'Department of Education',abn,total:i+1,count:1,agency_count:1,
+  }));
+  const params=new URLSearchParams({'t.q':'Department of Education','t.sort':'name:asc',donor:'donor:fixture'});
+  const doc=JSDOM.fragment(suppliersTableHTML({rows,total:3,page:1,pageSize:50},params));
+  const links=[...doc.querySelectorAll('[data-phone-title] .dt-value > a')];
+  assert.deepEqual(links.map(link=>link.getAttribute('href')),rows.map(row=>'/subject/supplier/'+row.id));
+  assert.deepEqual(links.map(link=>link.querySelector('.dt-link-caption')?.textContent),
+    ['ABN 52 705 101 522','ABN 12 862 898 150','No ABN recorded']);
+  assert.equal(doc.querySelector('input[name="t.q"]').value,params.get('t.q'));
+  assert.equal(doc.querySelector('input[name="donor"]').value,params.get('donor'));
+  assert.equal(doc.querySelector('input[name="t.sort"]').value,'name:asc');
+  assert.equal(doc.querySelector('.dt-phone-sort option[selected]').value,'name:asc');
+  assert.ok(doc.querySelector('a[href="/subject/supplier"]'));
+});
+
+test('the directory explains its coverage and keeps the state register in reach on a miss',()=>{
+  const doc=JSDOM.fragment(suppliersTableHTML({rows:[],total:0,page:1,pageSize:50},new URLSearchParams({'t.q':'No matching supplier'})));
+  assert.match(doc.textContent,/at least one .*award/i);
+  assert.ok(doc.querySelector('a[href="/money/state-contracts"]'));
+  assert.ok(doc.querySelector('.dt-empty a[href="https://www.tenders.gov.au/"]'));
+  assert.equal(doc.querySelector('input[data-search]').placeholder,'Name or ABN');
+});
+
+test('the linked profile identifies the supplier in the initial HTML',async()=>{
+  const restore=offline();
+  try {
+    const worker=await loadWorker(new URL('../src/index.ts',import.meta.url).pathname,pub);
+    const supplier=directory.suppliers.find(row=>row.abn && row.count===1);
+    const response=await worker.fetch('/subject/supplier/'+supplier.id);
+    assert.equal(response.status,200);
+    const doc=JSDOM.fragment(await response.text());
+    assert.ok(doc.querySelector('#prerender').textContent.includes('ABN '+supplier.abn));
+  } finally {restore();}
+});
+
 test('supplier searches accept a pasted ABN and exclude similar longer numbers',async t=>{
   const supplier = directory.suppliers.find(s=>s.abn==='86689561797');
   const near = {...supplier, id:'other', abn:supplier.abn+'8', name:'Different supplier'};
   const db = await tableDatabase({memorySQL:true,datasets:{suppliers:[supplier,near].map(row=>({row:{...row,jurisdiction:'federal'}}))}});
   t.after(()=>db.close());
-  for(const q of ['ABN: 86 689 561 797','86-689-561-797','Austal 86 689 561 797']) {
+  for(const q of ['ABN 86 689 561 797','ABN: 86 689 561 797','86-689-561-797','Austal 86 689 561 797']) {
     const url='https://local.invalid/api/table/suppliers?'+new URLSearchParams({q});
     const result=await (await tableApi(new Request(url),{TABLE_DB:db.db})).json();
     assert.deepEqual(result.rows.map(row=>row.id),[supplier.id],q);

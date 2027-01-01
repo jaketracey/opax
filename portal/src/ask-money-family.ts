@@ -49,7 +49,12 @@ function exactRankingQuestion(q:string):string|null {
   const ordinaryPeriod=!period.error&&(!period.query||/^(?:(?:in|during|for|since|from|before|after|until|through|between) )?(?:19|20)\d{2}(?: (?:to|through|until|and) (?:19|20)\d{2})?$/.test(period.query.trim()))
   const needsPeriod=/^(?:(?:in|during|for|since|from|before|after|until|through|between|around|over) )?(?:[0-9\s–—/.,-]+|(?:the )?(?:last|past|this|current|latest|recent)(?: [0-9]+)? (?:financial )?(?:year|years|decade)|(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: [0-9 ,]+)?|back then)$/.test(withoutRegion)
   if(!ordinaryPeriod&&!needsPeriod)return null
-  const scope=ordinaryPeriod?period.query.trim():withoutRegion
+  // Keep the FY marker until the period reader interprets an open start.
+  // Otherwise "since 2024–25" becomes "since 2024" and picks up January.
+  const normalized=period.query.trim()
+  const labelledStart=ordinaryPeriod&&/^(?:since|from|after) (?:19|20)\d{2}$/.test(normalized)
+    &&/\bfy\s*\d|\bfinancial[ -]years?\b|\d\s*[/–—‑-]\s*\d/.test(withoutRegion)
+  const scope=labelledStart?normalized.replace(' ',' FY '):ordinaryPeriod?normalized:withoutRegion
   return `Who has the most disclosed receipts to ${party}${scope?' '+scope:''}?`
  }
  return null

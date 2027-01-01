@@ -25,9 +25,43 @@ test('server renders bounded historical awards, source receipt and shared table'
  assert.match(d.body.textContent,/not current SA-wide grants coverage/);
  assert.match(d.body.textContent,/not proof of payment/);
  for(const text of ['Source:','Dataset:','Resource:','Year:','Snapshot:','CC BY 4.0','SHA-256','Resource UUID:'])assert.ok(d.body.textContent.includes(text));
- assert.deepEqual(saGrantsPhoneColumns,['recipient','year','amount']);
+ assert.deepEqual(saGrantsPhoneColumns,['recipient','year','amount','project_title','project_description','region','locator']);
+ assert.ok(d.querySelector('[data-phone="stack"]'));
+ assert.equal(d.querySelectorAll('tbody td').length,saGrantsPhoneColumns.length);
+ assert.equal(d.querySelector('[data-label="Source row"] a').href,doc.resource_url);
  assert.equal(d.querySelector('[data-label="Amount"]').textContent,'$1,250');
- assert.ok(d.querySelector('[data-sa-grants-column="year"]'));
+ assert.equal(d.querySelector('[data-label="Year"]').textContent,award.year);
+});
+
+test('CSV row search keeps the exact project and source, even for equal amounts',async()=>{
+ const h=fixture();
+ for(const n of [20,200]){
+  const project={...award,source_row:n,project_title:'Different project '+n};
+  h.documents[0].source_rows['CSV!'+n]=project;
+  h.rows.push({...row,...project});
+ }
+ const rows=saGrantsRows(h),config=saGrantsConfig(rows,id);
+ for(const [q,total] of [['CSV row 2',1],[' csv ROW 20 ',1],['CSV row 200',1],['CSV row 3',0],['20',3],['Different',2],['1250',3]]){
+  assert.equal(applyQuery(rows,config,{q}).total,total,q);
+ }
+ const result=await page(h,'https://opax.com.au/register/sa-grants?sa00000000.q=CSV+row+2');
+ const d=new JSDOM(result.prerender).window.document;
+ assert.equal(d.querySelectorAll('tbody tr').length,1);
+ assert.equal(d.querySelector('[data-label="Project"]').textContent,award.project_title);
+ const link=d.querySelector('[data-label="Source row"] a');
+ assert.equal(link.textContent,'CSV row 2');
+ assert.equal(link.href,doc.resource_url);
+ assert.equal(d.querySelector('[data-search]').name,'sa00000000.q');
+ assert.match(d.querySelector('caption').textContent,/2016–17/);
+ const empty=await page(h,'https://opax.com.au/register/sa-grants?sa00000000.q=CSV+row+3');
+ const recovery=new JSDOM(empty.prerender).window.document;
+ assert.equal(recovery.querySelector('.dt-empty a').href,doc.resource_url);
+ assert.equal(recovery.querySelector('[data-export]').disabled,true);
+ recovery.defaultView.close();
+ const csv=toCSV(applyQuery(rows,config,{q:'CSV row 2'}).rows,config);
+ assert.match(csv,/CSV row 2/);
+ assert.doesNotMatch(csv,/Different project/);
+ d.defaultView.close();
 });
 
 test('whole dollars and published cents survive server rendering, enhancement and CSV',async()=>{

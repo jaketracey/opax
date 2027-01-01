@@ -684,7 +684,7 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
 }
 
 interface Contract { id: string; end_date?: string; procurement_method?: string; title?: string; description?: string; agency?: string; amount: number; start_date?: string; published?: string; url?: string; link_scope?: string }
-interface SupplierProfile { id: string; name: string; total: number; count: number; agencies: {name:string;total:number;count:number}[]; contracts: Contract[] }
+interface SupplierProfile { id: string; name: string; abn?: string | null; total: number; count: number; agencies: {name:string;total:number;count:number}[]; contracts: Contract[] }
 interface AgencyProfile { id: string; name: string; profile_path: string }
 type AgencySupplier = AgencyTopRow
 /** An agency's largest suppliers, largest first (stable), enough to fill "Other suppliers" after removing the page's own supplier. */
@@ -722,7 +722,8 @@ export async function renderSupplierAnswer(id: string, read: ReadAsset, params =
     ? `AusTender lists one Commonwealth contract for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : ''}.${work ? ' ' + work : ''}`
     : `AusTender lists ${count(profile.count)} Commonwealth ${profile.count === 1 ? 'contract' : 'contracts'} for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : profile.agencies.length ? ' across ' + count(profile.agencies.length) + ' agencies' : ''}. See the awards and AusTender notices.`
   const notice = supplierNoticeHTML(profile.contracts, publicContractQuery(params).q)
-  let body=`${notice || supplierEvidence(profile.contracts)}<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
+  const identity = profile.abn ? 'ABN ' + escapeHtml(profile.abn) : 'No ABN recorded'
+  let body=`<p>${identity}</p>${notice || supplierEvidence(profile.contracts)}<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
   const matches=profile.agencies.map(a=>({a,record:agencies.agencies.find(r=>r.name===a.name)}))
   body+=matches.map(({a,record})=>`<li>${record ? link(`/subject/agency/${record.id}`,a.name) : escapeHtml(a.name)} — ${count(a.count)} ${a.count===1?"contract":"contracts"}, ${currency(a.total)}</li>`).join('')+'</ul>'
   if (single) {
