@@ -214,6 +214,32 @@ class Tests(unittest.TestCase):
         self.assertEqual(report['entities'], [])
         self.assertFalse(any('source_intro' in x for x in public_html_fields(report)['recommendations']))
 
+    def test_separate_appendices_require_the_reviewed_report_page(self):
+        row = dict(parse_report(detail(), parse_index(listing(), INDEX)[0][0]),
+                   id='qao-2026-27-9', year='2026-27', number=9, title='Health 2026',
+                   canonical_url=INDEX + '/health-2026', tabled_date='2026-12-10', recommendations=[],
+                   page_sha256='9992463baf38f43d679eaaceb2b8af5ffafc4d232f825661173c1e5735baf560')
+        projected = public_html_fields(row)
+        links = projected['appendices']
+        self.assertEqual([a['label'] for a in links],
+                         ['A. Full responses from entities', 'E. Status of prior recommendations'])
+        for letter, item in zip('AE', links):
+            self.assertEqual(set(item), {'label', 'url'})
+            self.assertTrue(item['url'].startswith(SITE + '/sites/default/files/2026-12/Health%202026'))
+            self.assertTrue(item['url'].endswith('Appendix%20' + letter + '.pdf'))
+        self.assertEqual(projected['recommendations'], [])
+        self.assertNotIn('appendices', row)
+        self.assertEqual(public_html_fields(projected), projected)
+        validate_record(projected, public=True)
+        for change in [dict(id='qao-2026-27-8'), dict(canonical_url=INDEX + '/changed'),
+                       dict(tabled_date='2025-12-10'), dict(page_sha256='0' * 64),
+                       dict(licence=dict(row['licence'], body_skipped=True))]:
+            self.assertNotIn('appendices', public_html_fields(dict(projected, **change)))
+        for change in [dict(page_sha256='0' * 64), dict(appendices=links[::-1]),
+                       dict(appendices=[dict(links[0], text='Private response')])]:
+            with self.assertRaisesRegex(Held, 'Unverified QAO appendix links'):
+                validate_record(dict(projected, **change), public=True)
+
     def test_reviewed_headings_require_the_source_and_ordered_html_recommendations(self):
         row = dict(parse_index(listing(), INDEX)[0][0], id='qao-2026-27-1', year='2026-27',
                    canonical_url=INDEX + '/rehabilitating-reintegrating-prisoners')

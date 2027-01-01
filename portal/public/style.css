@@ -450,7 +450,8 @@
     .audit-content .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   }
 }
-.audit-recommendations { padding-left: var(--space-group); max-width: 46rem; }
+/* Keep the numbered advice readable at larger text sizes on phones. */
+.audit-recommendations { padding-inline-start: min(var(--space-group), 10vw); max-width: 46rem; }
 .audit-recommendations > li { padding: var(--space-row) 0; white-space: normal; overflow-wrap: anywhere; }
 .audit-recommendations > li > p:first-child { margin-top: 0; }
 .audit-recommendations > .audit-unnumbered { list-style: none; }

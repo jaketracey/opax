@@ -289,3 +289,20 @@ test('funding extract preserves reported units, pages and distinct approval, exp
     assert.ok(fund.some(r => r.metric === metric && r.page === page && !r.counterparty));
   }
 });
+
+test('a single result opens the agency document or its exact figure without replacing publisher evidence', async () => {
+  const report_id = 'vic-department-of-health-2025-26-annual-report';
+  const url = env.origin + '/report/agency-report-' + report_id;
+  const docs = await call({ view: 'documents', report_id });
+  assert.equal(docs.opax_url, url);
+  const query = { view: 'facts', report_id, query: 'Victorian Collaborative Centre' };
+  const out = await call(query);
+  assert.equal(out.rows.length, 1);
+  assert.equal(out.rows[0].agency, 'Department of Health');
+  assert.equal(out.rows[0].fact_id, report_id + '#65');
+  assert.equal(out.opax_url, url + '#figure-65');
+  assert.equal(out.citations[1].url, docs.rows[0].source_url + '#page=53');
+  assert.equal((await api.callTool(env, 'agency_reports', query, true)).opax_url, out.opax_url);
+  const several = await call({ view: 'facts', report_id });
+  assert.equal(several.opax_url, env.origin + '/official-reports/agency-reports');
+});

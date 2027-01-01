@@ -106,17 +106,27 @@ function instrumentPaging(page: Page, query: Query, urlKey?: string) {
 }
 
 export async function instrumentPage(id: string | null, url: URL, read: Read, block: Block, readPage?: (query:Query)=>Promise<Page>) {
-  const missing = () => {
-    // Only offer a Federal Register identifier, never arbitrary path or query text.
-    const code = id && FRL_ID.test(id.toUpperCase()) ? id.toUpperCase() : ''
-    const description = 'OPAX has no instrument at this address. Check the title or Federal Register ID.'
-    const search = code ? `<a href="/instruments?instruments.q=${code}">Search instruments for ${code}</a> · ` : ''
+  // A Register lookup can check an ID outside our snapshot. Never pass arbitrary path or query text.
+  const code = id && FRL_ID.test(id.toUpperCase()) ? id.toUpperCase() : ''
+  const registerLookup = () => code
+    ? `<p class="instrument-out"><a href="https://www.legislation.gov.au/${code}/latest" rel="noopener">Check ${code} on the ${REGISTER} ↗</a></p>`
+    : `<p class="instrument-out"><a href="https://www.legislation.gov.au/" rel="noopener">Visit the ${REGISTER} ↗</a></p>`
+  const missing = (asOf?: string) => {
+    const description = asOf
+      ? `OPAX’s ${asOf} snapshot has no entry for ${code}. It covers federal legislative instruments listed as in force on that date.`
+      : 'OPAX has no instrument at this address. Check the title or Federal Register ID.'
+    const search = code ? `<p><a href="/instruments?instruments.q=${code}">Search instruments for ${code}</a></p>` : ''
     return { title: 'Instrument not found · OPAX', description, status: 404,
-      prerender: block('Instrument not found', description, `<p>${search}<a href="/instruments">Browse legislative instruments</a></p>`, trail('/instruments', 'Not found')) }
+      prerender: block('Instrument not found', description, `${asOf ? registerLookup() : search}<p><a href="/instruments">Browse legislative instruments</a></p>`, trail('/instruments', 'Not found')) }
   }
   if (id === null && url.pathname.replace(/\/+$/, '') !== '/instruments') return missing()
-  if (id !== null && !FRL_ID.test(id)) return missing()
-  const unavailable = () => ({ title: 'Legislative instruments · OPAX', description: 'No legislative instruments here yet.', status: 404, prerender: block('Legislative instruments', 'No legislative instruments here yet.', '', trail('/instruments')) })
+  if (id !== null && !code) return missing()
+  const unavailable = () => {
+    const description = id ? 'This instrument’s metadata is temporarily unavailable on OPAX. Please try again later.'
+      : 'The OPAX instrument catalogue is temporarily unavailable. Please try again later.'
+    return { title: 'Legislative instruments · OPAX', description, status: 404,
+      prerender: block('Legislative instruments', description, registerLookup(), trail('/instruments')) }
+  }
   try {
     const manifest = await read<Manifest>('/instruments/manifest.json')
     if (!catalogueComplete(manifest)) return unavailable()
@@ -148,12 +158,14 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       return { title: 'Federal legislative instruments · OPAX', description, status: 200,noindex:guarded.rejected || Boolean(url.search),
         prerender: facts + `<section class="wrap instrument-content">${table}${instrumentPaging(page, query, config.urlKey)}${sourceLine(manifest, [],notes)}</section>` }
     }
-    const chunk = manifest.lookup[id]
-    if (!Number.isInteger(chunk) || !manifest.chunks[chunk]) return missing()
+    const chunk = manifest.lookup[code]
+    if (!Number.isInteger(chunk) || !manifest.chunks[chunk]) return missing(asOf)
+    // Known IDs with non-canonical casing can still be found in the directory.
+    if (id !== code) return missing()
     const data = await read<{ records: unknown[] }>(manifest.chunks[chunk].path)
     const records = data.records.map(v => unpack(v, manifest.schemas, manifest.strings) as { source: Instrument; opax: { canonical_url: string } })
     const record = records.find(r => r.source.id === id)
-    if (!record) return missing()
+    if (!record) return unavailable()
     const r = record.source
     const departments = r.administeringDepartments || []
     const sourceVersions = r.versions || []

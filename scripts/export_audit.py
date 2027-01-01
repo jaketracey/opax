@@ -22,6 +22,20 @@ SOURCE = "Source: Queensland Audit Office, CC BY 4.0"
 PUBLIC_PDF_FIELDS = {'checked', 'status', 'sha256', 'page_count', 'pdf_url', 'licence_url', 'document_licence'}
 
 
+# The QAO report pages list these separate downloads. Keep the published
+# anchors verbatim: even the main PDF's filename can differ by a suffix.
+REVIEWED_APPENDICES = json.loads(Path(__file__).with_name("qao_appendices.json").read_text())
+
+
+def reviewed_appendices(row):
+    """Return links only for the reviewed page. No PDF content or response counts."""
+    source = REVIEWED_APPENDICES.get(row["id"])
+    if (not source or row["licence"]["body_skipped"] or
+            any(row.get(k) != source[k] for k in ("canonical_url", "tabled_date", "page_sha256"))):
+        return []
+    return [{"label": item["label"], "url": source_url(item["url"])} for item in source["appendices"]]
+
+
 def encoded(value):
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
@@ -50,6 +64,8 @@ def validate_record(row, *, public=False):
         provenance = rec.get('provenance', 'html')
         if provenance != 'html' and (not re.fullmatch(r'pdf p\.[1-9]\d*', provenance) or provenance != f"pdf p.{rec.get('page')}"):
             raise Held('Invalid recommendation provenance')
+    if public and "appendices" in row and row["appendices"] != reviewed_appendices(row):
+        raise Held("Unverified QAO appendix links")
     if public and any("source_intro" in rec for rec in row["recommendations"]):
         if public_html_fields(row)["recommendations"] != row["recommendations"]:
             raise Held("Unverified recommendation introduction")
@@ -130,7 +146,12 @@ def public_html_fields(row):
     These phrases occur outside the numbered advice. Use only the reviewed
     report page, and never substitute recommendation recipients for auditees.
     """
+    # Discard any previously projected links before checking this snapshot.
+    if "appendices" in row:
+        row = {k: v for k, v in row.items() if k != "appendices"}
     if row["licence"]["body_skipped"]: return row
+    if links := reviewed_appendices(row):
+        row = {**row, "appendices": links}
     recs = public_recommendations(row["recommendations"])
     entities = row["entities"]
     source = (row["id"], row["canonical_url"], row.get("page_sha256"))
