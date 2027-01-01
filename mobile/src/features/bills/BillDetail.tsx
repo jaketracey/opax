@@ -114,6 +114,7 @@ import { useIsMyMember } from '../your-mp/useIsMyMember';
 import {
   countWords,
   divisionQuestion,
+  divisionQuestionNote,
   divisionTitle,
   divisionMeta,
   orderDivisions,
@@ -2002,6 +2003,7 @@ function BillVoteRow({
     title: bill.title,
     short_title: bill.shortTitle,
   });
+  const questionNote = divisionQuestionNote(division, question);
   // Link to the vote's own record on both web and mobile. A bill can
   // contain several votes on the same day, even at the same stage.
   const slug = division.key.startsWith('division-')
@@ -2159,6 +2161,19 @@ function BillVoteRow({
             <Section title="The question">
               <DivisionQuestion text={question} testID={`${id}-question`} />
             </Section>
+          </View>
+        ) : null}
+        {questionNote ? (
+          <View style={styles.voteBody}>
+            <Text variant="secondary" wordSafe testID={`${id}-question-note`}>
+              {questionNote}
+            </Text>
+            <LinkRow
+              title="View vote on They Vote For You"
+              accessibilityLabel={`View ${title}, ${meta} on They Vote For You`}
+              external={{ url: division.url, label: 'They Vote For You' }}
+              testID={`${id}-question-source`}
+            />
           </View>
         ) : null}
         <View ref={partiesAnchor} collapsable={false}>

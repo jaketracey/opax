@@ -3,7 +3,7 @@ import { billStripTitle } from '../../api/bill-transforms';
 // What a division is called and what its question says, for the bill page
 // (design review D5, sweep 3): a division is titled by its recorded stage
 // or the substantive motion put under a time limit, and the
-// record's question sits behind a disclosure, drawn from its Markdown as
+// record's question appears inline, drawn from its Markdown as
 // plain blocks. The renderer is a port of the web's shared, bounded one
 // (portal/public/division-markdown.js): the source is always text, only
 // http(s) links survive, and nothing is ever parsed as markup.
@@ -95,6 +95,25 @@ export function repairQuestion(text: string): string {
     .replace(/[ \t]+\)/g, ')')
     .replace(/[ \t]+/g, ' ')
     .trim();
+}
+
+// As on the web, measure the unformatted TVFY extract before removing a
+// title, stage or Markdown. votes_ingest.read_legacy limits it to 2,000
+// Unicode code points. An original might be exactly that long.
+export function divisionQuestionNote(
+  { url, question }: { url: string; question: string },
+  displayed: string,
+): string | null {
+  if (
+    !/^https:\/\/theyvoteforyou\.org\.au\/divisions\/(?:senate|representatives)\/\d{4}-\d{2}-\d{2}(?:\/\d+)?$/.test(
+      url,
+    )
+  )
+    return null;
+  if (!displayed) return 'OPAX has no question text for this vote.';
+  return question.length >= 2000 && [...question].length === 2000
+    ? 'OPAX shows up to 2,000 characters. This extract may end mid-sentence.'
+    : null;
 }
 
 /**
