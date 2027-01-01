@@ -400,11 +400,13 @@ export const PROFILE_SECTIONS = [
 ] as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 /** The sections a profile link may open at (`?section=`). */
-export type ProfileArrival = 'votes' | 'interests' | 'pay' | 'changes';
+export type ProfileArrival =
+  import('../../navigation/routes/people').PersonSection;
 export function profileArrival(value: unknown): ProfileArrival | undefined {
   return value === 'votes' ||
     value === 'interests' ||
     value === 'pay' ||
+    value === 'expenses' ||
     value === 'changes'
     ? value
     : undefined;

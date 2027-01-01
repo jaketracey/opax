@@ -26,12 +26,22 @@ export const peoplePaths = [
       if (person[2] === 'votes') return personVotesRoute(person[1]);
       if (person[2] === 'speeches') return personSpeechesRoute(person[1]);
       if (person[2] === 'interests') return personInterestsRoute(person[1]);
-      const section = u.searchParams.get('section');
+      const section =
+        u.searchParams.get('section') ??
+        (u.hash === '#person-pay'
+          ? 'pay'
+          : u.hash === '#person-expenses'
+            ? 'expenses'
+            : undefined);
       return personRoute(
         person[1],
         undefined,
-        ['votes', 'interests', 'pay', 'changes'].includes(section ?? '')
-          ? (section as 'votes' | 'interests' | 'pay' | 'changes')
+        section === 'votes' ||
+          section === 'interests' ||
+          section === 'pay' ||
+          section === 'expenses' ||
+          section === 'changes'
+          ? section
           : undefined,
       );
     }

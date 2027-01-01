@@ -365,3 +365,61 @@ test('external register destinations require the exact cited Queensland document
     }),
   ).toThrow();
 });
+
+test.each(['pay', 'expenses'] as const)(
+  'the %s result opens the matching heading on the verified member',
+  async (group) => {
+    const slug = 'david-pocock';
+    const row = decodeRecord({
+      kind: group === 'pay' ? 'pay' : 'expense',
+      title: 'David Pocock — record',
+      href: '/subject/person/' + slug,
+      slug: 'catalog-1234',
+      resource: '',
+      snippet: 'Reported amount',
+    });
+    const list = groupList([row]);
+    list.rows![0]!.personSlug = slug;
+    const view = render(
+      <GroupResults group={group} q="Pocock" list={list} recover={recover} />,
+    );
+    await act(async () =>
+      fireEvent.press(view.getByTestId(`results-${group}-0`)),
+    );
+    expect(router.push).toHaveBeenCalledWith(
+      personRoute(
+        joinPerson(slug, slugs, roster, people, manifest).canonicalPersonId!,
+        undefined,
+        group,
+      ),
+    );
+    expect(openSource).not.toHaveBeenCalled();
+  },
+);
+
+test('a pay record without a verified profile opens its own record without guessing from the title', async () => {
+  const path = '/pay-record/325235';
+  const row = decodeRecord({
+    kind: 'pay',
+    title: 'Sample Member',
+    href: path,
+    slug: 'catalog-325235',
+    resource: '',
+    snippet: 'Pay history',
+  });
+  const view = render(
+    <GroupResults
+      group="pay"
+      q="Member"
+      list={groupList([row])}
+      recover={recover}
+    />,
+  );
+  await act(async () => fireEvent.press(view.getByTestId('results-pay-0')));
+  expect(openSource).toHaveBeenCalledWith(
+    'https://opax.com.au' + path,
+    row.title,
+  );
+  expect(catalogs.person).not.toHaveBeenCalled();
+  expect(router.push).not.toHaveBeenCalled();
+});

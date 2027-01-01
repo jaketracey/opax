@@ -102,11 +102,15 @@ export function searchPathRoute(path: string) {
 /** Resolve identity before the handoff; never treat catalog-N as a person ID. */
 export async function resolveSearchPerson(
   slug: string,
+  section?: 'pay' | 'expenses',
 ): Promise<PersonDestination> {
   const person = (await catalogs.person(slug)).data;
   return person.canonicalPersonId
-    ? { route: personRoute(person.canonicalPersonId) }
-    : { web: `/subject/person/${person.slug}`, title: person.name };
+    ? { route: personRoute(person.canonicalPersonId, undefined, section) }
+    : {
+        web: `/subject/person/${person.slug}${section ? '#person-' + section : ''}`,
+        title: person.name,
+      };
 }
 export async function resolveSuggestedPerson(
   name: string,
@@ -133,8 +137,11 @@ async function go(destination: PersonDestination) {
   if ('route' in destination) router.push(destination.route);
   else await openOnWeb(destination.web, destination.title);
 }
-export async function openSearchPerson(slug: string) {
-  await go(await resolveSearchPerson(slug));
+export async function openSearchPerson(
+  slug: string,
+  section?: 'pay' | 'expenses',
+) {
+  await go(await resolveSearchPerson(slug, section));
 }
 export async function openSuggestedPerson(name: string) {
   await go(await resolveSuggestedPerson(name));

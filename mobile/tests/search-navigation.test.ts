@@ -6,6 +6,7 @@ import { joinPerson } from '../src/api/person-identity';
 import { personRoute } from '../src/navigation/routes';
 import { openOnWeb } from '../src/navigation/external';
 import {
+  searchPathRoute,
   openSuggestedPerson,
   openSearchPerson,
 } from '../src/features/search/navigation';
@@ -15,7 +16,9 @@ jest.mock('../src/api/runtime', () => ({
   catalogs: { slugs: jest.fn(), person: jest.fn() },
 }));
 jest.mock('expo-router', () => ({
-  useIsPreview: () => false, router: { push: jest.fn() } }));
+  useIsPreview: () => false,
+  router: { push: jest.fn() },
+}));
 jest.mock('../src/navigation/external', () => ({ openOnWeb: jest.fn() }));
 
 const groups = new Map<string, string[]>();
@@ -173,3 +176,22 @@ test('a private witness without a canonical member identity cannot open a native
     witness.name,
   );
 });
+
+test.each(['pay', 'expenses'] as const)(
+  'the public %s anchor survives the native handoff',
+  (section) => {
+    const path = '/subject/person/penny-wong';
+    expect(searchPathRoute(path + '#person-' + section)).toEqual(
+      personRoute('penny-wong', undefined, section),
+    );
+    expect(searchPathRoute(path + '?section=' + section)).toEqual(
+      personRoute('penny-wong', undefined, section),
+    );
+    expect(searchPathRoute(path + '?section=votes#person-' + section)).toEqual(
+      personRoute('penny-wong', undefined, 'votes'),
+    );
+    expect(searchPathRoute(path + '#person-' + section + 'extra')).toEqual(
+      personRoute('penny-wong'),
+    );
+  },
+);
