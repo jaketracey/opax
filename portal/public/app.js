@@ -4718,7 +4718,7 @@ function vicGiftsStyles() {
   if (link?.vicGiftsReady) return link.vicGiftsReady;
   const fresh = !link;
   if (fresh) {
-    link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vic-gifts.css?v=1ca1219d32' });
+    link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vic-gifts.css?v=2e8754dd4f' });
     link.dataset.vicGiftsStyle = '';
   }
   // The Worker's own link may have loaded already; a new one is watched before it is added.
@@ -8504,14 +8504,23 @@ function loadFits() {
   return fitsPromise;
 }
 
-/** Quick-facts row for an entry on the FITS register; null when nothing matches.
- *  Registration is a disclosure the scheme requires, so the row states the fact,
- *  names the principals and leaves it there. Current relationships are shown
- *  first (up to three) and ceased ones are only counted, so the tense is never
- *  wrong: a registrant with nothing current reads "was registered". */
+/** FITS registration is a disclosure. Status belongs to the register load,
+ *  which can be older than the export or the profile itself. */
 function fitsInfoRow(fits, bucket, name) {
   const list = fits?.[bucket]?.[normName(name)];
   if (!list?.length) return null;
+  const loaded = fits.meta?.register_loaded;
+  const when = loaded ? `loaded ${esc(fmtDate(loaded))} (UTC)` : "(load date unavailable)";
+  const snapshot = `Foreign Influence Transparency Scheme snapshot ${when}.`;
+  const link = (url, label) => `<a href="${esc(url)}" rel="noopener" target="_blank">${label}&nbsp;↗︎</a>`;
+
+  // The same normalised name can match separate publisher profiles. Do not
+  // attribute all the terms to the first link or combine their statuses.
+  const profiles = [...new Set(list.map((r) => safeUrl(r.url)).filter(Boolean))];
+  if (profiles.length > 1) {
+    const links = profiles.map((url, i) => link(url, `Register entry ${i + 1}`));
+    return ["Foreign influence", `${snapshot} ${profiles.length} register profiles match this name. ${links.join(" · ")}`];
+  }
   const current = list.filter((r) => r.status === "current");
   // One line per principal, newest relationship first: a registrant that renews for the same
   // principal has one row per term ("Home Office UK" twice for Alexander Downer), and naming
@@ -8536,15 +8545,12 @@ function fitsInfoRow(fits, bucket, name) {
     return principal + (r.from ? (r.status === "current" ? `, since ${esc(year(r.from))}` : `, ${esc(year(r.from))}–${esc(year(r.to) || "ceased")}`) : "");
   });
   const sentence = current.length
-    ? `Registered under the Foreign Influence Transparency Scheme for ${who.join("; ")}${
+    ? `Registered at that time for ${who.join("; ")}${
         more > 0 ? ` and ${plural(more, "other current principal", "other current principals")}` : ""}.${
-        ceased > 0 ? ` ${plural(ceased, "earlier relationship has", "earlier relationships have")} ceased.` : ""}`
-    : `Was registered under the Foreign Influence Transparency Scheme for ${who.join("; ")}${
-        more > 0 ? ` and ${plural(more, "other principal", "other principals")}` : ""}; every relationship has ceased.`;
-  // The label stays as short as the longest existing one ("Receipts counted"):
-  // the infobox's label column is `auto`, so a longer term squeezes every value.
-  return ["Foreign influence",
-    `${sentence}${url ? ` <a href="${esc(url)}" rel="noopener" target="_blank">Register entry&nbsp;↗︎</a>` : ""}`];
+        ceased > 0 ? ` ${plural(ceased, "earlier registration", "earlier registrations")} had ceased.` : ""}`
+    : `All registrations had ceased. Previously registered for ${who.join("; ")}${
+        more > 0 ? ` and ${plural(more, "other principal", "other principals")}` : ""}.`;
+  return ["Foreign influence", `${snapshot} ${sentence}${url ? " " + link(url, "Register entry") : ""}`];
 }
 
 // The live directory, so a second visit to the same index with other hash

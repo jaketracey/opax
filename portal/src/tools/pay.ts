@@ -3,9 +3,8 @@
  * public/pay-offices.json. Reported remuneration is a separate annual report disclosure. */
 import { datedPay, holdsPayOffice, payOfficeKey, payPersonIds } from '../pay-history'
 import type { PayData as HistoricalPayData } from '../ask-pay'
-import { personUrl } from '../../public/party-page.js'
 import { officesNamed, type OfficeData, type OfficeRow } from '../ask-pay-offices'
-import { parliamentaryRate, payOfficeRecord, rankedOffices, officeSource } from '../pay-records.mjs'
+import { payPersonHref, parliamentaryRate, payOfficeRecord, rankedOffices, officeSource } from '../pay-records.mjs'
 import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-common'
 import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
 
@@ -90,9 +89,9 @@ export const tool: ToolDefinition = {
     }
     if (args.people || args.party || args.chamber || args.order || args.as_of || args.since || args.until || args.jurisdiction && args.jurisdiction !== 'federal') return datedPay(pay as unknown as HistoricalPayData, args)
     const base = pay.base[pay.base.length - 1].amount, asAt = pay.meta.as_of, limit = Number(args.limit) || 5
-    const href = (name: string) => siteUrl(env, `${personUrl(name)}#person-pay`)
+    const href = (name: string, id: string) => siteUrl(env, payPersonHref(name, id))
     const determination = pay.meta.sources?.find(s => s.id === 'mp-determination')?.url ?? 'https://www.remtribunal.gov.au/'
-    const row = (c: Current) => ({ kind: 'record' as const, url: href(c.name), value: c.salary,
+    const row = (c: Current) => ({ kind: 'record' as const, url: href(c.name, c.id), value: c.salary,
       text: `${c.name}${c.party ? ` (${c.party})` : ''}: ${aud(c.salary)} a year as ${c.post} (${pctText(c.pct)}${c.assumed ? ', if named in the Opposition Leader’s notice' : ''}), as at ${asAt}` })
     const person = typeof args.person === 'string' ? args.person : '', office = typeof args.office === 'string' ? args.office : ''
     const citations: { kind: 'record'; url: string; value?: number; text: string }[] = []
@@ -106,7 +105,7 @@ export const tool: ToolDefinition = {
       if (!p) return { rows: [], citations: [], notes: [`No federal parliamentarian named "${clip(person, 60)}" is in the pay record (federal parliament since 1999).`, PAY_LIMITS] }
       const now = pay.current.find(c => c.id === pid)
       if (now) citations.push(row(now))
-      else if (p.peak) citations.push({ kind: 'record', url: href(p.name), value: p.peak.salary, text: `${p.name}${p.party ? ` (${p.party})` : ''}: not a sitting parliamentarian as at ${asAt}; ${readableRange(p.from, p.to) ? `served ${readableRange(p.from, p.to)}; ` : ''}highest salary ${aud(p.peak.salary)} a year as ${p.peak.post} (${p.peak.year})` })
+      else if (p.peak) citations.push({ kind: 'record', url: href(p.name, pid), value: p.peak.salary, text: `${p.name}${p.party ? ` (${p.party})` : ''}: not a sitting parliamentarian as at ${asAt}; ${readableRange(p.from, p.to) ? `served ${readableRange(p.from, p.to)}; ` : ''}highest salary ${aud(p.peak.salary)} a year as ${p.peak.post} (${p.peak.year})` })
       rows.push({ name: p.name, party: p.party ?? null, sitting: !!now, post: now?.post ?? null, salary: now?.salary ?? null, peak: p.peak ?? null })
     } else if (office) {
       const words = fold(office).split(' ').filter(w => !['the', 'of', 'a', 'an', 'for', 'and', 'in'].includes(w))

@@ -5751,7 +5751,9 @@ html[data-panel="search"] .research-app main.compact .hero-intro { display: bloc
   /* Let the sheet use the whole column and keep the menu below its last fact. */
   .subject-person .subject-head > .ui-source[open] { padding-right: 0; width: 100%; }
   .subject-person .subject-head:has(> .ui-source[open]) { padding-bottom: calc(var(--size-target) + var(--space-tight)); }
+  .subject-party .subject-head .ui-sheet,
   .subject-person .subject-head .ui-sheet { overflow-wrap: anywhere; }
+  .subject-party .subject-head .ui-sheet-facts,
   .subject-person .subject-head .ui-sheet-facts { grid-template-columns: minmax(0, 1fr); }
   .subject-person .entry-rail-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
   .growth-ask { margin-bottom: var(--space-group); }
