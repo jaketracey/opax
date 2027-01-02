@@ -84,6 +84,8 @@ export interface AgencySupplier {
   supplier: {
     id: string;
     registerId: string | null;
+    sourceAbn?: string | null;
+    panelEstimate?: boolean;
     receiptLinks: string[];
     name: string;
     organisation: boolean;

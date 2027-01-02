@@ -40,6 +40,16 @@ const legalName =
   /\b(?:pty|limited|ltd|incorporated|inc|corporation|co-operative)\b/i;
 const institution =
   /^(?:the )?(?:department|ministry|university|institute|council|association)\s+(?:of|for)\b|\b(?:regional|city|shire|district|town)\s+council\b|\b(?:guild|bank|church|college|school|society|museum|union)\s+of\b/i;
+export function individualType(kind?: string, abnType?: string) {
+  return (
+    /^(individual|person|sole[ -]trader|sole[ -]proprietor)$/i.test(
+      kind?.trim() ?? '',
+    ) ||
+    /^(IND)$|\b(?:INDIVIDUAL|SOLE[ -]TRADER|SOLE[ -]PROPRIETOR)\b/i.test(
+      abnType?.trim() ?? '',
+    )
+  );
+}
 export function isOrganisation(
   name: string,
   kind?: string,
@@ -48,14 +58,7 @@ export function isOrganisation(
 ) {
   const k = kind?.trim().toLowerCase(),
     type = abnType?.trim().toUpperCase();
-  if (
-    id?.startsWith('person:') ||
-    /^(individual|person|sole trader|sole proprietor)$/.test(k ?? '') ||
-    /^(IND)$|\b(?:INDIVIDUAL|SOLE[ -]TRADER|SOLE[ -]PROPRIETOR)\b/.test(
-      type ?? '',
-    )
-  )
-    return false;
+  if (id?.startsWith('person:') || individualType(k, type)) return false;
   if (type && abrOrganisations.has(type)) return true;
   if (k && organisations.has(k)) return true;
   // Unknown, other and undisclosed types never become proof by themselves.

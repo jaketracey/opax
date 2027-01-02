@@ -42,6 +42,8 @@ import { privateNote, unnamedRecipient, unnamedSupplier } from './privacy';
 import {
   contractReference,
   contractSource,
+  agencyAbn,
+  panelNote,
   contractTerm,
   contractRow,
 } from './contracts';
@@ -435,7 +437,7 @@ async function readMoneyItem(
           ...record,
           data: {
             meta: [
-              'Contract',
+              c.panelEstimate ? 'Panel-wide estimate' : 'Contract',
               contractTerm(c) ||
                 (short(c.published) ? `Published ${short(c.published)}` : ''),
             ]
@@ -451,6 +453,10 @@ async function readMoneyItem(
                 label: 'Agency',
                 value: profile.name,
                 href: agencyRoute(profile.id, profile.name),
+              },
+              {
+                label: 'Supplier ABN',
+                value: agencyAbn(c.sourceAbn),
               },
               {
                 label: contractReference(c.title)
@@ -482,9 +488,11 @@ async function readMoneyItem(
                 : []),
               ...agencyRow,
             ],
-            notes: [CONTRACTS_CAVEAT, organisation ? '' : privateNote].filter(
-              Boolean,
-            ),
+            notes: [
+              CONTRACTS_CAVEAT,
+              c.panelEstimate ? panelNote : '',
+              organisation ? '' : privateNote,
+            ].filter(Boolean),
             path:
               organisation && supplier
                 ? supplierPath(supplier.id, profile.id, c.id)
@@ -504,7 +512,9 @@ async function readMoneyItem(
           amount: s.total,
           asOf: record.data.meta.asOf,
           register: 'AusTender',
-          facts: [],
+          facts: facts([
+            { label: 'Supplier ABN', value: agencyAbn(s.sourceAbn) },
+          ]),
           children: [...contracts]
             .sort((a, b) => b.value - a.value)
             .map((c) => ({
@@ -536,6 +546,7 @@ async function readMoneyItem(
           ],
           notes: [
             CONTRACTS_CAVEAT,
+            s.panelEstimate ? panelNote : '',
             contracts.length < s.count
               ? `${contracts.length.toLocaleString('en-AU')} of the ${counted(s.count, 'contract')} ${contracts.length === 1 ? 'is' : 'are'} listed in this agency’s file.`
               : '',

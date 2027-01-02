@@ -1,5 +1,19 @@
 import { formatDate } from '../../design/format';
 
+export const panelNote =
+  'The estimate covers travel across the panel. The notice does not break down the amount by airline.';
+export const agencyAbn = (abn?: string | null) =>
+  abn?.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4') ?? '';
+export const abnLabel = (abn?: string | null) =>
+  abn ? `ABN ${agencyAbn(abn)}` : '';
+export function searchedAbn(query: string) {
+  const digits = query
+    .trim()
+    .replace(/^ABN\s*:?\s*/i, '')
+    .replace(/[\s-]/g, '');
+  return /^\d{11}$/.test(digits) ? digits : '';
+}
+
 /** Agency files often carry an order reference in the title field. */
 export const contractReference = (title: string) =>
   !/\s/.test(title) && /\d/.test(title);

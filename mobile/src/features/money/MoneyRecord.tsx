@@ -75,7 +75,7 @@ import type {
   PublicMoneyBlock,
 } from './data';
 import { useMoneyRecord } from './hooks';
-import { contractRow } from '../money-public/contracts';
+import { abnLabel, contractRow, panelNote } from '../money-public/contracts';
 import { donorNodeFor, receiptNodeFor, partyNodeFor } from './lookup';
 import { moneyPageMenu } from './menu';
 import {
@@ -1419,7 +1419,18 @@ function SupplierBody({
       refreshing={refreshing}
       onRefresh={refresh}
     >
-      <Title meta="Government supplier" name={supplier.name} />
+      <Title
+        meta={
+          supplier.panelEstimate ? 'Air travel panel' : 'Government supplier'
+        }
+        name={supplier.name}
+      >
+        {supplier.sourceAbn ? (
+          <Text wordSafe variant="secondary" testID="money-supplier-abn">
+            {abnLabel(supplier.sourceAbn)}
+          </Text>
+        ) : null}
+      </Title>
       {donor ? (
         <Text wordSafe variant="footnote" testID="money-record-both-caveat">
           {bothRegistersCaveat}
@@ -1431,7 +1442,9 @@ function SupplierBody({
         figure={{
           value: supplier.total,
           label: `in ${counted(supplier.count, 'contract', 'contracts')} with ${agency.name}, ${range}`,
-          caveat: contractsCaveat,
+          caveat: supplier.panelEstimate
+            ? `${panelNote} ${contractsCaveat}`
+            : contractsCaveat,
           source: {
             asOf,
             citation: 'AusTender',

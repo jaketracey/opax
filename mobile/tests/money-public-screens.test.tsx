@@ -340,6 +340,69 @@ test.each(['contract', 'supplier'] as const)(
   },
 );
 
+test.each(['suppliers', 'contracts'])(
+  'agency %s search distinguishes matching supplier names by reported ABN',
+  async (section) => {
+    const record = await supplierAgencyFixture();
+    const base = record.data.profile;
+    const suppliers = ['12345678901', '23456789012'].map((sourceAbn, i) => ({
+      ...base.suppliers[i]!,
+      name: 'Example Pty Ltd',
+      sourceAbn,
+    }));
+    const contracts = suppliers.map((s, i) => ({
+      ...base.contracts[i]!,
+      supplier: s.name,
+      supplierId: s.id,
+      sourceAbn: s.sourceAbn,
+    }));
+    money.agency = jest.fn(async () => ({
+      ...record,
+      data: { ...record.data, profile: { ...base, suppliers, contracts } },
+    }));
+    Object.assign(mockParams, { id: base.id, section });
+    const r = await mount(Agency);
+    const page = () => r.root.findByType(MoneyList).props;
+    const search =
+      r.root.findByType(RouteOptions).props.options.headerSearchBarOptions;
+    const find = async (text: string) =>
+      act(async () => search.onChangeText({ nativeEvent: { text } }));
+    for (const value of [
+      'ABN 12 345 678 901',
+      '12345678901',
+      '12-345-678-901',
+    ]) {
+      await find(value);
+      expect(page().rows).toHaveLength(1);
+      const row = page().render(page().rows[0], 0);
+      expect(row.props.detail).toContain('ABN 12 345 678 901');
+      expect(row.props.href.params).toMatchObject(
+        section === 'suppliers'
+          ? { rid: suppliers[0]!.id }
+          : { id: contracts[0]!.id },
+      );
+    }
+    await find('00000000000');
+    expect(page().rows).toHaveLength(0);
+    await act(async () =>
+      r.root.findByProps({ testID: 'agency-clear-search' }).props.onPress(),
+    );
+    expect(page().rows).toHaveLength(2);
+    await find('Example Pty Ltd');
+    expect(page().rows).toHaveLength(2);
+    await act(async () => r.unmount());
+    const { data } = await loadMoneyItem(
+      { kind: 'contract', id: contracts[0]!.id, agency: base.id },
+      false,
+    );
+    expect(data.facts).toContainEqual(
+      expect.objectContaining({
+        label: 'Supplier ABN',
+        value: '12 345 678 901',
+      }),
+    );
+  },
+);
 test('every supplier row in a fixture agency profile opens its supplier record', async () => {
   const record = await supplierAgencyFixture();
   const { profile } = record.data;
