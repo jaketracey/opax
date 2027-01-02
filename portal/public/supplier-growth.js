@@ -1,3 +1,4 @@
+import {panelProfile} from './contract-panels.js?v=beac379faa';
 import {donorDisclosure,donorLabelHTML} from './donor-disclosure.js?v=2fc9bfa365';
 /* Client-side agency records, from the same published exports as their pages. */
 import {sourceLineHTML} from './labels.js?v=3d4c26573f';
@@ -35,7 +36,7 @@ export function agencyGrants(shards,agency) {
 export function supplierRecordsHTML(agency,supplierId,updated,published) {
   const rows=agencySuppliers(agency,supplierId,published);
   if (!rows.length) return '';
-  return `<section class="ui-section growth-records supplier-section" ${moduleAttrs('agency_suppliers','supplier',1)}><h3 class="ui-section-title">Other suppliers to ${esc(agency.name)}</h3><ul class="ui-list" role="list">${rows.map(s=>`<li><p class="ui-row-name"><a href="/subject/supplier/${encodeURIComponent(s.id)}">${esc(s.name)}</a></p><p class="ui-row-meta">${esc(money(s.total))} in recorded contract values</p></li>`).join('')}</ul>${sourceLineHTML({source:'AusTender',updated,originals:[{label:'Agency records',href:`/subject/agency/${encodeURIComponent(agency.id)}`}],notes:['Largest other suppliers to this agency, by recorded award value. Commitments, not verified payments.']})}</section>`;
+  return `<section class="ui-section growth-records supplier-section" ${moduleAttrs('agency_suppliers','supplier',1)}><h3 class="ui-section-title">Other suppliers to ${esc(agency.name)}</h3><ul class="ui-list" role="list">${rows.map(s=>`<li><p class="ui-row-name"><a href="/subject/supplier/${encodeURIComponent(s.id)}">${esc(s.name)}</a></p><p class="ui-row-meta">${esc(panelProfile(s)?.basis || '')} ${esc(money(s.total))} in recorded contract values</p></li>`).join('')}</ul>${sourceLineHTML({source:'AusTender',updated,originals:[{label:'Agency records',href:`/subject/agency/${encodeURIComponent(agency.id)}`}],notes:['Largest other suppliers to this agency, by recorded award value. Commitments, not verified payments.']})}</section>`;
 }
 export function agencyGrantsHTML(agency,rows,meta) {
   if (!rows?.length) return '';

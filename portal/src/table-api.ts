@@ -1,3 +1,5 @@
+import {panelNotice, panelProfile} from '../public/contract-panels.js'
+import {expenditureRecipient, qldExpenditureId} from '../public/grant-expenditure.js'
 import {stateContractDateBasis} from '../public/state-contracts-table.js'
 import {federalAwardId, GRANTS_COVERAGE} from '../public/grants-table.js'
 import {actInvoiceCoverageNotes} from '../public/act-invoices-context.js'
@@ -98,14 +100,23 @@ async function donorSupplierIds(assets: Fetcher | undefined, donor: string): Pro
   if (!Array.isArray(directory.suppliers)) throw new Error('unavailable')
   return [...new Set(directory.suppliers.filter(row => /^s-[a-f0-9]{20}$/.test(row.id) && row.money_node_ids?.includes(donor)).map(row => row.id))].sort()
 }
-function where(table: string, query: Query, except?: string, supplierIds?: string[]) {
+// The visible link caption also works when copied into search.
+const expenditureQuery = (query: Query) => qldExpenditureId(query.q?.replace(/^opax /, ''))
+
+function where(table: string, query: Query, except?: string, supplierIds?: string[], allowExpenditure = false) {
   const clauses: string[]=[], values: (string|number)[]=[]
   if (supplierIds) {clauses.push('t.id IN (SELECT value FROM json_each(?))');values.push(JSON.stringify(supplierIds))}
   // The grants text index covers recipients, programs and agencies. Match a
   // complete award reference on the unique ID so a related amendment or a
   // program mentioning that reference cannot stand in for the selected award.
   const award = table === 'table_grants' && federalAwardId(query.q)
-  if (award) {
+  const spending = table === 'table_grants' && expenditureQuery(query)
+  if (spending) {
+    if (allowExpenditure) {
+      clauses.push("t.id = ? AND t.jurisdiction = 'qld'")
+      values.push(spending)
+    } else clauses.push('0')
+  } else if (award) {
     clauses.push("t.id = ? AND t.jurisdiction = 'federal'")
     values.push(award)
   } else if (query.q) {
@@ -183,6 +194,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
         if (Number(valid)!==values.length) return errorResponse(400,'invalid_query')
       }
     }
+    if ((name === 'contracts' || name === 'suppliers') && query.filters?.value_basis) return errorResponse(400,'invalid_query')
     if (supplier) {query.filters ||= {};query.filters.supplier_id = [supplier]}
     const supplierIds = donor !== null ? await donorSupplierIds(env.ASSETS, donor) : undefined
     const stateKey = (state: Query, csv: boolean) => {
@@ -193,7 +205,8 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     const csv=url.searchParams.get('format')==='csv'
     if ((url.searchParams.getAll('format').length>1 || url.searchParams.has('format') && !csv)) return errorResponse(400,'invalid_query')
     const key=stateKey(query,csv)
-    const digest=await tableQueryHash([name==='state-contracts' || name==='grants' ? 'table-v5' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
+    const revision = ['contracts','suppliers','grants'].includes(name) ? 'table-v6' : name==='state-contracts' ? 'table-v5' : 'table-v3'
+    const digest=await tableQueryHash([revision,version,env.CACHE_EPOCH || '',name,key].join('|'))
     const headers=new Headers({'cache-control':'public, max-age=60, s-maxage=60','etag':`"${digest}"`})
     headers.set('content-location','/api/table/'+name+'?'+key)
     if (url.searchParams.size || csv || name==='act-invoices') headers.set('x-robots-tag','noindex')
@@ -209,13 +222,25 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     }
     const disclosures=['money-connections','party-money'].includes(name) && env.ASSETS ? await loadDonorIndex(env.ASSETS).catch(()=>new Map<string,DonorDisclosureRecord>()) : null
     const enrich=(rows:Row[])=>rows.map(row=>{
+      if (name === 'contracts' || name === 'suppliers') {
+        const panel = name === 'contracts' ? panelNotice(row) : panelProfile(row)
+        if (!panel) return row
+        // Keep the profile key and the unallocated value together in both JSON and CSV.
+        return {...row, ...(name === 'contracts' ? {supplier:panel.name} : {}), value_basis:panel.basis}
+      }
       if(name==='state-contracts')return {...row,date_basis:row.award_date ? stateContractDateBasis(row.id) : null}
       if(!['money-connections','party-money'].includes(name))return row
       const identity=(key:'from'|'to')=>disclosures?.get(String(row.jurisdiction)+':'+foldDonorName(row[key]))
       const from=identity('from'),to=identity('to'),donor=from || to
       return {...row,from:name==='party-money' ? row.from : from ? donorDisclosure(from).name : row.from,to:to ? donorDisclosure(to).name : row.to,from_href:from ? donorDisclosure(from).href : null,to_href:to ? donorDisclosure(to).href : null,return_reference:donor ? donorDisclosure(donor).reference : row.type==='receipts' ? [({federal:'AEC',qld:'ECQ',vic:'VEC',tas:'TEC'} as Record<string,string>)[String(row.jurisdiction)] || String(row.jurisdiction),'disclosure returns',row.firstYear===row.lastYear ? row.firstYear : `${row.firstYear}–${row.lastYear}`,({federal:'https://transparency.aec.gov.au/',qld:'https://disclosures.ecq.qld.gov.au/',vic:'https://disclosures.vec.vic.gov.au/',tas:'https://www.tec.tas.gov.au/disclosure-and-funding/registers-and-reports/'} as Record<string,string>)[String(row.jurisdiction)]].filter(Boolean).join(' · ') : ''}
     })
-    const table=tableName(name), selection=where(table,query,undefined,supplierIds), columnSQL=config.columns.filter(c=>!c.computed).map(c=>'t.'+quote(c.key)).join(',')
+    // Only an exact Queensland reference needs this indexed eligibility check.
+    // Apply it to all counts, facets and CSV pages as well as the visible rows.
+    const expenditureId = name === 'grants' && expenditureQuery(query)
+    const allowExpenditure = !!expenditureId && expenditureRecipient(await db.prepare(
+      "SELECT recipientId,recipientKind,recipientABNType,recipient FROM table_grants WHERE id = ? AND jurisdiction = 'qld' AND recipientAvailable = 1"
+    ).bind(expenditureId).first<Row>())
+    const table=tableName(name), selection=where(table,query,undefined,supplierIds,allowExpenditure), columnSQL=config.columns.filter(c=>!c.computed).map(c=>'t.'+quote(c.key)).join(',')
     const kept=tableAggregates(version+'|'+(env.CACHE_EPOCH || '')),totalKey=name+'|count'
     const total=!selection.sql && kept.has(totalKey) ? kept.get(totalKey) as number : Number(await db.prepare(`SELECT COUNT(*) FROM ${table} t${selection.sql}`).bind(...selection.values).first<number>('COUNT(*)'))
     if (!selection.sql) kept.set(totalKey,total)
@@ -275,7 +300,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
       const statements=[db.prepare(`SELECT ${columnSQL} FROM ${table} t${selection.sql}${order(query,config.columns)} LIMIT ? OFFSET ?`).bind(...selection.values,pageSize,(page-1)*pageSize)]
       const facetColumns=config.columns.filter(c=>c.facet),pending: {c: Column; at: number; key?: string}[]=[],known=new Map<string,Row[]>()
       for (const c of facetColumns) {
-        const scope=where(table,query,c.key,supplierIds),key=scope.sql ? undefined : name+'|'+c.facet+'|'+c.key
+        const scope=where(table,query,c.key,supplierIds,allowExpenditure),key=scope.sql ? undefined : name+'|'+c.facet+'|'+c.key
         if (key && kept.has(key)) {known.set(c.key,kept.get(key) as Row[]);continue}
         pending.push({c,at:statements.length,key})
         // Unfiltered: MIN and MAX as separate subqueries each use the column index (one row each),

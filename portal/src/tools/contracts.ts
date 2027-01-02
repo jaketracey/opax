@@ -1,4 +1,5 @@
 /** Commonwealth contracts (AusTender) by agency, supplier or subject: published agency profiles and the contracts table. */
+import { panelProfile } from '../../public/contract-panels.js'
 import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-common'
 import { contractAnalysis } from './contract-analysis'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
@@ -29,7 +30,7 @@ export async function findAgency(env: ToolEnv, phrase: string): Promise<Agency |
 }
 const contractCite = (env: ToolEnv, r: Record<string, unknown>): ToolCitation => ({ kind: 'record', value: Number(r.amount),
   url: typeof r.url === 'string' && /^https:\/\//.test(r.url) ? r.url : siteUrl(env, `/subject/supplier/${r.supplier_id}`),
-  text: `${r.supplier}: ${aud(r.amount)} contract "${clip(r.title, 90)}" with ${r.agency} (${[readableRange(r.start_date, r.end_date), `${r.procurement_method ?? 'method not recorded'} tender`, r.id].filter(Boolean).join(', ')})` })
+  text: r.value_basis ? `${r.value_basis} ${aud(r.amount)} across participating agencies.` : `${r.supplier}: ${aud(r.amount)} contract "${clip(r.title, 90)}" with ${r.agency} (${[readableRange(r.start_date, r.end_date), `${r.procurement_method ?? 'method not recorded'} tender`, r.id].filter(Boolean).join(', ')})` })
 
 async function federalAwards(env: ToolEnv, query: string, agency: Agency | null, limit: number, supplier?: string) {
   const page = await tableRows(env, 'contracts', {
@@ -37,7 +38,7 @@ async function federalAwards(env: ToolEnv, query: string, agency: Agency | null,
     sort: 'amount:desc', pageSize: String(limit),
   })
   const rows = page.rows.map(r => ({
-    reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency,
+    reference: r.id, supplier: r.supplier, ...(r.value_basis ? {value_basis:r.value_basis} : {}), amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency,
     start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))),
   }))
   return { rows, total: page.total, citations: page.rows.map(r => contractCite(env, r)), notes: rows.length ? [NOTE] : ['No published contract matches.', NOTE] }
@@ -176,6 +177,13 @@ export const tool: ToolDefinition = {
       if (!profile || profile.id !== agency.id) return { rows: [], citations: [], notes: [], error: 'The agency contract profile is unavailable.' }
       citations.push({ kind: 'record', value: profile.total, url: siteUrl(env, `/subject/agency/${agency.id}`), text: `${profile.name}: ${aud(profile.total)} across ${profile.count.toLocaleString('en-AU')} published contracts${readableRange(profile.first_year, profile.last_year) ? ` (${readableRange(profile.first_year, profile.last_year)})` : ''}` })
       for (const s of (profile.suppliers ?? []).slice(0, limit)) {
+        const panel = panelProfile(s)
+        if (panel) {
+          citations.push({kind:'record', value:s.total, url:siteUrl(env, `/subject/supplier/${s.id}?t.q=${panel.id}`),
+            text:`${panel.basis} ${aud(s.total)} across participating agencies.`})
+          rows.push({supplier:panel.name, value_basis:panel.basis, total_aud:s.total, contracts:s.count})
+          continue
+        }
         citations.push({ kind: 'record', value: s.total, url: siteUrl(env, `/subject/supplier/${s.id}`), text: `${s.name}: ${aud(s.total)} across ${s.count.toLocaleString('en-AU')} ${profile.name} contracts` })
         rows.push({ supplier: s.name, total_aud: Math.round(s.total), contracts: s.count })
       }
@@ -211,6 +219,15 @@ export const tool: ToolDefinition = {
       if (query || agency) return federalAwards(env, query, agency, limit, id)
       const profile = (await readToolAsset(env, `/suppliers/${id.slice(2, 4)}.json`) as { profiles?: Record<string, SupplierProfile> } | null)?.profiles?.[id]
       if (profile?.id === id && profile.agencies?.length) {
+        const panel = panelProfile(profile)
+        if (panel) {
+          if (args.group_by !== 'agency' && env.TABLE_DB) return federalAwards(env, query, agency, limit, id)
+          const buyer = profile.agencies[0]
+          return {rows:[{agency:buyer.name, supplier:panel.name, value_basis:panel.basis, total_aud:profile.total, contracts:profile.count}],
+            citations:[{kind:'record' as const, value:profile.total, url:siteUrl(env, `/subject/supplier/${id}?t.q=${panel.id}`),
+              text:`${panel.basis} ${aud(profile.total)} across participating agencies.`}],
+            notes:[NOTE, panel.basis], group_by:'agency', rank_by:args.rank_by ?? 'value'}
+        }
         const ranked = [...profile.agencies].sort((a, b) => args.rank_by === 'count' ? b.count - a.count || b.total - a.total : b.total - a.total || b.count - a.count)
         const leaders = ranked.filter(a => args.rank_by === 'count' ? a.count === ranked[0].count : a.total === ranked[0].total)
         const picked = [...new Set([...leaders, ...ranked.slice(0, limit)])]

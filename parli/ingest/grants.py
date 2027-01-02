@@ -31,6 +31,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import re
 import sqlite3
 import time
@@ -194,15 +195,22 @@ def fetch_qld_expenditure(year: str, url: str) -> list[dict]:
         print(f"    Skipping QLD {year} resource: {error}; no grant rows parsed")
         return []
     reader = csv.DictReader(io.StringIO(content))
-    grants = []
+    # The same agreement can recur across years. Its cumulative funding
+    # cannot substitute for a missing annual figure without double counting.
+    annual = [name for name in reader.fieldnames or []
+              if name.strip().casefold() == "financial year expenditure"]
+    if len(annual) != 1:
+        print(f"    Skipping QLD {year}: expected one Financial year expenditure column, no grant rows parsed")
+        return []
 
+    grants = []
+    missing_amounts = 0
     for row in reader:
-        # Map QLD columns to our schema
-        amount = parse_amount(
-            row.get("Financial year expenditure")
-            or row.get("Total funding under this agreement to date")
-        )
-        if amount is None or amount <= 0:
+        amount = parse_amount(row.get(annual[0]))
+        if amount is None or not math.isfinite(amount):
+            missing_amounts += 1
+            continue
+        if amount <= 0:
             continue
 
         grant_type = classify_grant_type({
@@ -244,6 +252,8 @@ def fetch_qld_expenditure(year: str, url: str) -> list[dict]:
             "source": "qld_expenditure",
         })
 
+    if missing_amounts:
+        print(f"    QLD {year}: skipped {missing_amounts} rows without usable financial year expenditure")
     print(f"    Parsed {len(grants)} grants for {year}")
     return grants
 

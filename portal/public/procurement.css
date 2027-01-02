@@ -75,18 +75,33 @@
   .withheld-pages .ui-filter-count { order: -1; flex-basis: 100%; }
 }
 
+/* Preserve the notice scope above a profile name, including on stacked rows. */
+#suppliers-table .dt-value a .dt-scale { display: block; white-space: normal; max-width: 40ch; }
+
 /* Keep the supplier's identity and award figure readable when text is enlarged. */
 @media (width < 700px) {
+  #panel-discover :is(.discovery-view-control, .discovery-list-controls) { flex-wrap: wrap; }
+  #panel-discover :is(.discovery-view-control, .discovery-list-controls) select {
+    min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  #prerender:has(#agency-suppliers) .record-core-figures { overflow-wrap: anywhere; }
+  .supplier-entry { overflow-wrap: anywhere; }
+  .supplier-entry [data-supplier-intro] { container-type: inline-size; }
+  @container (width < 16rem) {
+    .supplier-entry [data-contract-notice] { padding-inline: 0; border-inline: 0; }
+  }
+  .supplier-entry .supplier-totals { display: flex; flex-wrap: wrap; }
+  .supplier-entry .ui-page-head,
   .ui-page-head:has(+ [data-suppliers-table]) { grid-template-columns: minmax(0, 1fr); }
-  [data-suppliers-table] { container-type: inline-size; overflow-wrap: anywhere; }
-  [data-suppliers-table] .dt-toolbar { contain: layout; position: relative; z-index: 3; }
+  :is([data-suppliers-table], [data-contracts-table]) { container-type: inline-size; overflow-wrap: anywhere; }
+  :is([data-suppliers-table], [data-contracts-table]) .dt-toolbar { contain: layout; position: relative; z-index: 3; }
   @container (width < 20rem) {
-    #suppliers-table .dt-phone { flex-direction: column; align-items: stretch; gap: var(--space-line); }
-    #suppliers-table .dt-phone-meta { flex: none; }
-    #suppliers-table .dt-phone-figure { margin-inline-start: 0; text-align: start; white-space: normal; }
+    :is(#suppliers-table, #contracts-table, #supplier-contracts-table) .dt-phone { flex-direction: column; align-items: stretch; gap: var(--space-line); }
+    :is(#suppliers-table, #contracts-table, #supplier-contracts-table) .dt-phone-meta { flex: none; }
+    :is(#suppliers-table, #contracts-table, #supplier-contracts-table) .dt-phone-figure { margin-inline-start: 0; text-align: start; white-space: normal; }
   }
   @container (width < 16rem) {
-    [data-suppliers-table] .dt-toolbar { display: flex; flex-direction: column; align-items: stretch; }
-    [data-suppliers-table] .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    :is([data-suppliers-table], [data-contracts-table]) .dt-toolbar { display: flex; flex-direction: column; align-items: stretch; }
+    :is([data-suppliers-table], [data-contracts-table]) .dt-choice { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   }
 }

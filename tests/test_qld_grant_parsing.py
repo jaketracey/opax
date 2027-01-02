@@ -72,3 +72,28 @@ class QueenslandGrantParsingTests(unittest.TestCase):
         for duration in ('Multi-year', 'more than one year', '2 years', '10 years'):
             with self.subTest(duration=duration):
                 self.assertEqual(classify_grant_type({"duration": duration}), 'multi_year')
+
+    def test_only_financial_year_spending_can_supply_the_annual_amount(self):
+        # The 2024–25 source has both amounts (reviewed CSV row 2). A blank
+        # annual field must never import the cumulative figure for that year.
+        rows, output = self.fetch(
+            b"Legal entity name,Financial year expenditure,Total funding under this agreement to date\n"
+            b"Current,150000,309000\nMissing,,309000\nUnusable,N/A,309000\n"
+            b"Zero,0,309000\nNonfinite,nan,309000\nAnother,7.25,100\n"
+        )
+        self.assertEqual([(r["recipient"], r["amount"]) for r in rows],
+                         [("Current", 150000), ("Another", 7.25)])
+        self.assertIn("3 rows without usable financial year expenditure", output)
+        self.assertNotIn("309000", output)
+        padded, _ = self.fetch(b"Legal entity name, Financial Year Expenditure \nExample,150000\n")
+        self.assertEqual(padded[0]["amount"], 150000)
+
+    def test_absent_or_ambiguous_annual_column_reports_an_unusable_resource(self):
+        for heading in ("Total funding under this agreement to date",
+                        "Financial year expenditure,Financial year expenditure"):
+            with self.subTest(heading=heading):
+                rows, output = self.fetch(f"Legal entity name,{heading}\nExample,309000,150000\n".encode())
+                self.assertEqual(rows, [])
+                self.assertIn("Skipping QLD 2024-25", output)
+                self.assertIn("Financial year expenditure", output)
+                self.assertIn("no grant rows parsed", output)

@@ -155,3 +155,48 @@ test('empty messages are text and only safe actions are offered',()=>{
  assert.equal(empty.querySelectorAll('a').length,1);
  assert.equal(empty.querySelector('a').textContent,'<em>safe</em>');
 });
+
+test('Queensland organisation spending rows have distinct OPAX references and exact filtered CSV searches',async()=>{
+ const profile='/money/grants/qld/recipient/abn%3A96010643909';
+ const org={...rows[1],jurisdiction:'qld',recipientId:'abn:96010643909',recipientAvailable:1,recipientKind:'company',title:'Sports equipment',year:2022};
+ assert.equal(config.caption,'Funding records');
+ assert.equal(grantsTableConfig(new URLSearchParams({jur:'federal'})).caption,'Awards');
+ assert.equal(grantsTableConfig(new URLSearchParams({jur:'qld'})).caption,'Queensland spending');
+ assert.equal(config.columns.find(c=>c.key==='start_date').label,'Agreement start');
+ const records=['qld-123','qld-1230'].map(id=>({...org,id}));
+ const dom=new JSDOM(grantsTableHTML({rows:records,total:2,page:1,pageSize:50}));
+ const links=[...dom.window.document.querySelectorAll('[data-primary] .dt-value > a')];
+ assert.deepEqual(links.map(a=>a.getAttribute('href')),records.map(r=>profile+'?expenditure='+r.id));
+ assert.deepEqual(links.map(a=>a.querySelector('.dt-link-caption').textContent),records.map(r=>'OPAX '+r.id));
+ dom.window.close();
+ for (const id of ['qld-123.5','qld-1&expenditure=qld-123','GA123']) assert.equal(config.primaryLink({...org,id}),profile);
+ const individual={...records[0],id:'qld-124',recipientKind:'individual'};
+ const withheld={...records[0],id:'qld-125',recipientABNType:'IND'};
+ const missing={...records[0],id:'qld-126',recipientAvailable:0};
+ assert.equal(config.primaryLink(individual),profile);
+ assert.equal(config.primaryLink({...records[0],recipientABNType:'IND'}),profile);
+ assert.equal(config.primaryLink({...records[0],recipientAvailable:0}),null);
+ const decoy={...org,id:'qld-456',program:'qld-123 project'};
+ const local=await tableDatabase({datasets:{grants:[...records,individual,withheld,missing,decoy].map(row=>({row}))}});
+ try {
+  const read=(q,params={})=>tableApi(new Request('https://local.invalid/api/table/grants?'+new URLSearchParams({q,...params})),{TABLE_DB:local.db});
+  const page=async(...args)=>(await read(...args)).json();
+  const result=await page(' QLD-123 ');
+  assert.deepEqual(result.rows.map(r=>r.id),['qld-123']);
+  assert.deepEqual(result.facets.program,[{value:org.program,count:1}]);
+  assert.deepEqual((await page('OPAX qld-123')).rows.map(r=>r.id),['qld-123']);
+  for (const id of ['qld-124','qld-125','qld-126','qld-12']) {
+   const hidden=await page(id);
+   assert.equal(hidden.total,0);
+   assert.deepEqual(hidden.rows,[]);
+   assert.deepEqual(hidden.facets.program,[]);
+   assert.equal((await read(id,{format:'csv'})).headers.get('x-table-exported'),'0');
+  }
+  assert.equal((await page('qld-123',{'f.jurisdiction':'["federal"]'})).total,0);
+  assert.equal((await page('qld-123',{'f.amount':'{"max":1}'})).total,0);
+  assert.equal((await page('qld-123 project')).rows[0].id,decoy.id);
+  const csv=await read('qLd-123',{format:'csv'});
+  assert.equal(csv.headers.get('x-table-exported'),'1');
+  assert.match(csvRecords(await csv.text())[1],/^qld-123,/);
+ }finally {await local.close();}
+});

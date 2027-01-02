@@ -1654,7 +1654,7 @@ async function renderDiscoveryPage(params, manageFocus) {
   slot.innerHTML = '<p role="status">Loading contracts…</p>';
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  import('/contracts-table.js?v=e7d0babae2').then(async ({mountContractsTable}) => {
+  import('/contracts-table.js?v=a76b2d1387').then(async ({mountContractsTable}) => {
     if (tableGeneration !== contractsTableGeneration) return;
     const handle = await mountContractsTable(slot, {seed: seed?.supplierId === null ? seed : undefined, signal: tableController.signal});
     if (tableGeneration === contractsTableGeneration) contractsTableHandle = handle; else handle.destroy();
@@ -1814,7 +1814,7 @@ async function openMoneyRecords(kind, params) {
   const body = $('money-records-body'); body.innerHTML = '<p class="status">Loading the records…</p>';
   try {
     if (grantTable) {
-      const mod = await import('/grants-table.js?v=f26ec3d66c');
+      const mod = await import('/grants-table.js?v=22a9238fbb');
       if (generation !== moneyRecordsGeneration) return;
       const controller = new AbortController();
       moneyRecordsHandle = {destroy() {controller.abort();}};
@@ -1823,7 +1823,7 @@ async function openMoneyRecords(kind, params) {
       moneyRecordsHandle = handle;
       return;
     }
-    const mod = await import(grants ? '/grants.js?v=4b1f088079' : '/ledger.js?v=9af614a2e0');
+    const mod = await import(grants ? '/grants.js?v=4b1f088079' : '/ledger.js?v=6e6bfb2dba');
     if (generation !== moneyRecordsGeneration) return;
     body.replaceChildren();
     // Both modules report their shareable state (open file, filters) so the
@@ -1873,7 +1873,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=3d05f1a913');
+    const mod = await import('/grant-recipient.js?v=31de904fa6');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -2130,7 +2130,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=66ae583930");
+    const module = await import("/suppliers.js?v=e039c0498d");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -2197,7 +2197,7 @@ async function openAgencyPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading agencies…</p>';
   try {
-    const module = await import("/agencies.js?v=agency-notices-20261224");
+    const module = await import("/agencies.js?v=3edcfd0eba");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -10815,7 +10815,7 @@ const GAMES = {
   tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=aaaed4a62d", mount: "mountTimeMachine" },
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js?v=35f66db5b2", mount: "mountTide" },
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
-  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=9af614a2e0", mount: "mountLedger" },
+  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=6e6bfb2dba", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=4b1f088079", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
   wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=116f509843", mount: "mountWordsDollars" },
@@ -17285,7 +17285,7 @@ const directoryPageCounts = new Map();
 function syncPathMeta() {
   const path = hereRoute();
   const identity = new URL(path, SITE_ORIGIN);
-  const keep = identity.pathname.startsWith('/money/grants') ? identity.searchParams.has('program') || identity.searchParams.has('largest') ? ['jur','program','largest'] : identity.pathname.includes('/recipient/') ? ['award'] : ['page'] : ['/bills','/subject/person','/subject/party','/subject/electorate','/subject/supplier','/subject/agency','/subject/donor','/subject/campaigner'].includes(identity.pathname) ? ['page'] : [];
+  const keep = identity.pathname.startsWith('/money/grants') ? identity.searchParams.has('program') || identity.searchParams.has('largest') ? ['jur','program','largest'] : identity.pathname.includes('/recipient/') ? [identity.pathname.startsWith('/money/grants/qld/') ? 'expenditure' : 'award'] : ['page'] : ['/bills','/subject/person','/subject/party','/subject/electorate','/subject/supplier','/subject/agency','/subject/donor','/subject/campaigner'].includes(identity.pathname) ? ['page'] : [];
   for (const key of [...identity.searchParams.keys()]) if (!keep.includes(key)) identity.searchParams.delete(key);
   identity.hash = '';
   const maxPage = directoryPageCounts.get(identity.pathname);

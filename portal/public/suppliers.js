@@ -1,9 +1,10 @@
-import {mountSuppliersTable} from './suppliers-table.js?v=5e3899da35';
-import {mountContractsTable, publicContractQuery, supplierNoticeHTML} from './contracts-table.js?v=e7d0babae2';
+import {panelProfile} from './contract-panels.js?v=beac379faa';
+import {mountSuppliersTable} from './suppliers-table.js?v=447329bfee';
+import {mountContractsTable, publicContractQuery, supplierNoticeHTML} from './contracts-table.js?v=a76b2d1387';
 /* Supplier entries: recorded procurement, source notices and funding cross-links.
    No dependencies but the shared formats; the host router owns mounting and calls destroy on departure. */
 import { shortDate, shortMoney } from "./format.js";
-import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=2c02e505c0";
+import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=eaee2fe151";
 import { sourceLineHTML } from "./labels.js?v=3d4c26573f";
 import { partyUrl } from "./canonical-urls.js?v=3248d0175f";
 import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=2fc9bfa365";
@@ -318,7 +319,8 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
   ]);
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  const overview = `<p class="ui-lede supplier-lede">${top ? `${esc(top.name)} accounts for ${percent(share)} of the recorded contract value.` : "No agency breakdown for this supplier."}</p>
+  const panel = panelProfile(profile);
+  const overview = panel ? supplierNoticeHTML(profile.contracts, panel.id) : `<p class="ui-lede supplier-lede">${top ? `${esc(top.name)} accounts for ${percent(share)} of the recorded contract value.` : "No agency breakdown for this supplier."}</p>
     ${nextSteps?.supplierEvidence?.(profile.contracts) || ''}`;
   const initial = publicContractQuery(helpers.params || new URLSearchParams());
   let notice = supplierNoticeHTML(profile.contracts, initial.q);
@@ -331,16 +333,16 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
   }
   root.innerHTML = `<div class="supplier-page supplier-entry"><div class="ui-page-head supplier-head"><h1 id="subject-title" tabindex="-1">${esc(profile.name)}</h1><p class="ui-page-meta">Commonwealth supplier${profile.abn ? ` · ABN ${esc(profile.abn)}` : ""}</p>
     <div data-supplier-intro>${notice || overview}</div>
-    ${statsHTML([[shortMoney(profile.total), "All recorded awards", currency(profile.total)], [number(profile.count), "Contracts"], [number(agencies.length), "Agencies"]])}</div>
-    <div class="supplier-profile-grid"><div class="supplier-profile-main">${agencyChart(agencies, Number(profile.total), ids, meta)}${nextSteps ? nextSteps.nextStepsHTML(nextSteps.supplierNextSteps(profile, { agencyHref: (name) => agencyUrl(name, ids), suppliers: suppliers || [], contractTitle }), { pageType: "supplier", id: "supplier-next" }) : ""}<section class="ui-section supplier-section" id="supplier-connections"><h2 class="ui-section-title">Agency connections</h2><p class="ui-section-note">Explore the agencies awarding contracts to this supplier.</p><div class="supplier-money-map supplier-agency-map"></div></section>${yearChart(years, profile.undated)}<div class="supplier-growth"></div><section class="ui-section supplier-section supplier-funding" id="supplier-funding" hidden></section><section class="ui-section supplier-section supplier-evidence" hidden></section><section class="ui-section supplier-section supplier-taxcharity" hidden></section><section class="ui-section supplier-section supplier-mentions"></section>
+    ${statsHTML([[shortMoney(profile.total), panel ? "Panel estimate" : "All recorded awards", currency(profile.total)], [number(profile.count), "Contracts"], [number(agencies.length), "Agencies"]])}</div>
+    <div class="supplier-profile-grid"><div class="supplier-profile-main">${agencyChart(agencies, Number(profile.total), ids, meta)}${nextSteps && !panel ? nextSteps.nextStepsHTML(nextSteps.supplierNextSteps(profile, { agencyHref: (name) => agencyUrl(name, ids), suppliers: suppliers || [], contractTitle }), { pageType: "supplier", id: "supplier-next" }) : ""}<section class="ui-section supplier-section" id="supplier-connections"><h2 class="ui-section-title">Agency connections</h2><p class="ui-section-note">Explore the agencies awarding contracts to this supplier.</p><div class="supplier-money-map supplier-agency-map"></div></section>${yearChart(years, profile.undated)}<div class="supplier-growth"></div><section class="ui-section supplier-section supplier-funding" id="supplier-funding" hidden></section><section class="ui-section supplier-section supplier-evidence" hidden></section><section class="ui-section supplier-section supplier-taxcharity" hidden></section><section class="ui-section supplier-section supplier-mentions"></section>
       <section class="ui-section supplier-section" id="supplier-contracts"><div data-contracts-table></div>${procurementSourceHTML(meta, profile.caveats || [])}</section>
       ${excluded}
-      ${identity || aliases ? `<section class="ui-section supplier-section" id="supplier-identity"><h2 class="ui-section-title">Identity</h2>${identity ? `<dl class="ui-kv supplier-identity">${identity}</dl>` : ""}${aliases}</section>` : ""}
+      ${identity || aliases ? `<section class="ui-section supplier-section" id="supplier-identity"><h2 class="ui-section-title">Identity</h2>${identity ? `<dl class="ui-kv supplier-identity" data-stack="phone">${identity}</dl>` : ""}${aliases}</section>` : ""}
     </div>${rail}</div></div>`;
   mountWithheld(root, profile.withheld, ids);
   mountSupplierGrowth(root.querySelector(".supplier-growth"), profile, meta, life, suppliers);
-  import('/agencies.js?v=agency-withheld-20261110').then(({ mountProcurementPreview }) => {
-    if (life.alive()) return mountProcurementPreview(root.querySelector('.supplier-agency-map'), profile, 'supplier', life);
+  import('/agencies.js?v=agency-panels-20270102').then(({ mountProcurementPreview }) => {
+    if (life.alive()) return mountProcurementPreview(root.querySelector('.supplier-agency-map'), panel ? {...profile, name:panel.label} : profile, 'supplier', life);
   }).catch(() => {
     if (life.alive()) root.querySelector('.supplier-agency-map').innerHTML = '<p>The map could not open. Agency relationships are listed above.</p>';
   });

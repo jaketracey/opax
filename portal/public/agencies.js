@@ -1,6 +1,7 @@
+import {panelProfile, panelNotice} from './contract-panels.js?v=beac379faa';
 import {hydrateRecordCore} from './record-core.js';
 import {donorLabelHTML} from './donor-disclosure.js?v=2fc9bfa365';
-import { json, lifecycle, coverageHTML, yearChart, contractHTML, mountYearChart, placeholderContract, plural, procurementSourceHTML, procurementRailHTML, slowNotice, statsHTML, withheldHTML, mountWithheld } from './suppliers.js?v=66ae583930';
+import { json, lifecycle, coverageHTML, yearChart, contractHTML, mountYearChart, placeholderContract, plural, procurementSourceHTML, procurementRailHTML, slowNotice, statsHTML, withheldHTML, mountWithheld } from './suppliers.js?v=e039c0498d';
 import { procurementGraph } from './procurement-data.js';
 import { shortMoney } from './format.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -119,6 +120,8 @@ function supplierSortHTML() {
 
 /** Identity comes from the same ABN-bounded supplier profile as the contracts. */
 export function agencySupplierMetadataHTML(supplier) {
+  const panel = panelProfile(supplier);
+  if (panel) return '<p class="ui-row-meta">No individual airline amount disclosed.</p>';
   const identity = supplier.identity || {};
   const abnURL = supplier.abn && identity.abn_url === `https://abr.business.gov.au/ABN/View?abn=${supplier.abn}` ? identity.abn_url : null;
   const abn = supplier.abn ? abnURL ? `<a href="${esc(abnURL)}" target="_blank" rel="noopener noreferrer">ABN ${esc(supplier.abn)}</a>` : `ABN ${esc(supplier.abn)}` : 'No ABN recorded';
@@ -130,6 +133,19 @@ export function agencySupplierMetadataHTML(supplier) {
 
 function renderProfile(root, profile, meta, helpers, life) {
   const coreActive = hydrateRecordCore('agency',profile);
+  // The map and in-app lists use the same panel labels as the initial HTML.
+  if (profile.suppliers.some(panelProfile)) {
+    profile = {...profile,
+      suppliers: profile.suppliers.map(s => {
+        const panel = panelProfile(s);
+        return panel ? {...s, name:panel.label, profileName:s.name} : s;
+      }),
+      contracts: profile.contracts.map(c => {
+        const panel = panelNotice(c);
+        return panel ? {...c, supplier:panel.label} : c;
+      }),
+    };
+  }
   const top = profile.suppliers[0];
   const mapped = Math.min(60, profile.suppliers.filter(s => s.total > 0).length);
   const listed = profile.contracts.filter(c => !placeholderContract(c)).length;
@@ -171,7 +187,7 @@ function renderProfile(root, profile, meta, helpers, life) {
   }
   function suppliers() {
     const q = (supplierQuery?.value || '').trim().toLocaleLowerCase();
-    const rows = sortAgencySuppliers(profile.suppliers.filter(s => `${s.name} ${s.abn || ''}`.toLocaleLowerCase().includes(q)), supplierSort?.value || 'value_desc');
+    const rows = sortAgencySuppliers(profile.suppliers.filter(s => `${s.name} ${s.abn || ''} ${s.profileName || ''}`.toLocaleLowerCase().includes(q)), supplierSort?.value || 'value_desc');
     root.querySelector('.agency-supplier-count').textContent = `${plural(rows.length, 'supplier')}${q ? ' matching this filter' : ''}`;
     root.querySelector('.agency-suppliers').innerHTML = rows.length ? rows.slice(0,suppliersVisible).map(s => `<li class="ui-row"><div><p class="ui-row-name"><a href="${supplierUrl(s.id)}">${esc(s.name)}</a></p>${agencySupplierMetadataHTML(s)}${s.donor_links.length ? `<p class="ui-row-meta">${s.donor_links.map(l => donorLabelHTML(l)).join(' · ')}</p>` : ''}</div><div class="ui-row-figure">${money(s.total)}<span class="ui-row-meta">${plural(s.count, 'contract')}</span></div></li>`).join('') : '<li class="ui-empty">No suppliers match this filter.</li>';
     const more = root.querySelector('.agency-suppliers-more'); more.innerHTML = rows.length > suppliersVisible ? '<button type="button" class="ui-button">Show more suppliers</button>' : '';

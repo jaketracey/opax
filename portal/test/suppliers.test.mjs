@@ -1,3 +1,4 @@
+import { panelProfile } from '../public/contract-panels.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ function harness(rows = [supplier()], loader, buckets = null) {
   let requests = 0;
   const bucketReads = [];
   const context = {
-    SUPPLIER_ID_RE, supplierRowsPath,
+    panelProfile, SUPPLIER_ID_RE, supplierRowsPath,
     vicElectionEnabled, vicElectionDiscovery, VIC_ELECTION_ASSET, VIC_ELECTION_SITEMAP,
     money: shortMoney, URL, Request, Response, SITE_ORIGIN: 'https://opax.com.au', SITE_TITLE: 'OPAX', SITE_DESCRIPTION: 'Parliamentary records', TOPIC_NAMES: {},
     assetJson: async (_env, path) => {

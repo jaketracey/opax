@@ -1,9 +1,10 @@
+import {expenditureRecipient, qldExpenditureId, qldSource} from './grant-expenditure.js?v=c957980d88';
 import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=a72805bf43';
 
 export const GRANTS_COVERAGE = 'This table covers selected recipients. Some funding histories are incomplete. Federal awards show commitments. Queensland reports yearly spending, including service agreements.';
 const registers = [
   {label: 'GrantConnect', href: 'https://www.grants.gov.au/Ga/List'},
-  {label: 'Queensland Government Investment Portal', href: 'https://www.data.qld.gov.au/dataset/b102c881-2c7f-484a-a8b6-b056fe318964'},
+  {label: 'Queensland Government Investment Portal', href: qldSource},
 ];
 export const GRANTS_SEARCH_KEYS = ['recipient', 'program', 'agency'];
 
@@ -13,12 +14,14 @@ export const federalAwardId = value => typeof value === 'string' && /^GA\d+(?:-A
 /** @returns {import('./datatable.js?v=a72805bf43').DataTableConfig} */
 export function grantsTableConfig(params = new URLSearchParams()) {
   const jur = ['federal', 'qld'].includes(params.get('jur')) ? params.get('jur') : '';
+  const caption = jur === 'qld' ? 'Queensland spending' : jur === 'federal' ? 'Awards' : 'Funding records';
+  const idHint = jur === 'qld' ? 'OPAX ID' : jur === 'federal' ? 'GA ID' : 'GA or OPAX ID';
   return {
-    id: 'grants', caption: 'Awards', loadingLabel: 'Loading grants', pageType: 'grants', urlKey: 't',
+    id: 'grants', caption, loadingLabel: 'Loading grants', pageType: 'grants', urlKey: 't',
     source: {endpoint: '/api/table/grants', params: jur ? {'f.jurisdiction': JSON.stringify([jur])} : {}},
     pageSize: 50, defaultSort: {key: 'amount', dir: 'desc'},
     searchGuide: {
-      hint: jur === 'qld' ? 'Recipient, program or agency' : 'Recipient, GA ID, program or agency',
+      hint: `Recipient, ${idHint}, program or agency`,
       nouns: ['funding record','funding records'], label: 'Filter grants by government',
       params: jur ? {jur} : {},
       empty: {
@@ -41,18 +44,22 @@ export function grantsTableConfig(params = new URLSearchParams()) {
         valueLabels: {federal:'Federal commitment', qld:'Queensland spending'}},
       {key: 'amount', label: 'Value', type: 'money', bar: true, facet: 'range'},
       {key: 'year', label: 'Financial year', type: 'year', format: 'financial-year'},
-      {key: 'start_date', label: 'Date', type: 'date'},
+      {key: 'start_date', label: 'Agreement start', type: 'date'},
       {key: 'electorate', label: 'Electorate', type: 'category', facet: 'multi'},
     ],
     columnsVisible: ['recipient', 'title', 'agency', 'jurisdiction', 'amount', 'year', 'electorate'],
     primaryLink: row => {
       if (row.recipientAvailable !== 1 || !['federal', 'qld'].includes(row.jurisdiction) || !/^(?:abn|name):/.test(row.recipientId || '')) return null;
       const recipient = `/money/grants/${row.jurisdiction}/recipient/${encodeURIComponent(row.recipientId)}`;
-      const award = row.jurisdiction === 'federal' && federalAwardId(row.id);
+      if (row.jurisdiction === 'qld') {
+        const id = qldExpenditureId(row.id);
+        return id && expenditureRecipient(row) ? recipient + '?expenditure=' + id : recipient;
+      }
+      const award = federalAwardId(row.id);
       return award ? recipient + '?award=' + award : recipient;
     },
-    primaryLinkCaption: (row, link) => link.includes('?award=') ? `Award ${row.id}` : '',
-    phone: {figure: ['amount'], meta: ['jurisdiction', 'year', 'title', 'program', 'agency', 'electorate', 'start_date']},
+    primaryLinkCaption: (row, link) => link.includes('?award=') ? `Award ${row.id}` : link.includes('?expenditure=') ? `OPAX ${row.id}` : '',
+    phone: {figure: ['amount'], meta: ['jurisdiction', 'year', 'title', 'program', 'agency', {key: 'electorate', omit: ['Not recorded']}, {key: 'start_date', label: 'Starts'}]},
     export: {filename: 'grants.csv'},
   };
 }
@@ -63,6 +70,7 @@ export function grantsTableHTML(page, params = new URLSearchParams(), requestURL
     <details class="ui-disclosure"><summary>Sources and CSV limits</summary>
       <div class="ui-disclosure-body">
         <p>Search and CSV exports cover the records listed in selected recipient profiles. A CSV includes up to 50,000 matching rows. Narrow the filters for smaller exports.</p>
+        ${params.get('jur') === 'federal' ? '' : '<p>For Queensland organisations, search the OPAX row ID on the recipient link or in the CSV, such as qld-56971. Each row shows spending for one financial year. An agreement can span several years.</p>'}
         <p>For other records, check ${registers.map(r => `<a href="${r.href}">${r.label}</a>`).join(' or the ')}.</p>
         <p><a href="/stats#stats-sources-title">OPAX collection totals and dates</a>${historical ? ' · <a href="/register/sa-grants">South Australian historical grants</a>' : ''}</p>
       </div>
@@ -74,7 +82,7 @@ export async function mountGrantsTable(el, params = new URLSearchParams(), optio
   const config = grantsTableConfig(params), win = el.ownerDocument.defaultView;
   if (!el.ownerDocument.querySelector('link[data-grants-table-style]')) {
     const style = el.ownerDocument.createElement('link');
-    style.rel = 'stylesheet'; style.href = '/grants-table.css'; style.dataset.grantsTableStyle = '';
+    style.rel = 'stylesheet'; style.href = '/grants-table.css?v=33606723c9'; style.dataset.grantsTableStyle = '';
     el.ownerDocument.head.append(style);
   }
   options.signal?.throwIfAborted();

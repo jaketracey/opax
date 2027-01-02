@@ -1,3 +1,4 @@
+import {panelProfile, panelNotice} from './contract-panels.js?v=beac379faa';
 const esc = value => String(value ?? '').slice(0,5000).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeHref = value => {
   if(value.length>2048) return null;
@@ -47,8 +48,19 @@ export function grantRows(grants, detail, jur, program, recipientIds = new Set()
     esc(dollars(g.v)),esc([g.s,g.fy].filter(Boolean).join(' · ')),esc(g.ag || detail.ag || ''),link(grantSource(jur,g),jur === 'qld' ? 'Source dataset' : 'Original award'),
   ]);
 }
-export const supplierRows = rows => rows.map(s=>[title(link(`/subject/supplier/${encodeURIComponent(s.id)}`,s.name))+details([['ABN',s.abn],['Registered name',s.identity?.legal_name],['ABR type',s.identity?.type]]),esc(dollars(s.total)),esc(number(s.count))]);
-export const contractRows = rows => rows.map(c=>[title(esc(c.title || c.id))+details([['End date',c.end_date],['Procurement method',c.procurement_method]],c.description),c.supplier_id ? link(`/subject/supplier/${encodeURIComponent(c.supplier_id)}`,c.supplier || c.supplier_id) : esc(c.supplier || ''),esc(dollars(c.amount)),esc(c.start_date || ''),link(c.url || '',c.id)]);
+export const supplierRows = rows => rows.map(s => {
+  const panel = panelProfile(s);
+  const identity = panel ? [['Linked profile', s.name], ['Profile ABN', s.abn]]
+    : [['ABN',s.abn],['Registered name',s.identity?.legal_name],['ABR type',s.identity?.type]];
+  return [title(link(`/subject/supplier/${encodeURIComponent(s.id)}`, panel?.label || s.name)) + details(identity),
+    esc(dollars(s.total)), esc(number(s.count))];
+});
+export const contractRows = rows => rows.map(c => {
+  const supplier = panelNotice(c)?.label || c.supplier;
+  return [title(esc(c.title || c.id)) + details([['End date',c.end_date],['Procurement method',c.procurement_method]],c.description),
+    c.supplier_id ? link(`/subject/supplier/${encodeURIComponent(c.supplier_id)}`, supplier || c.supplier_id) : esc(supplier || ''),
+    esc(dollars(c.amount)), esc(c.start_date || ''), link(c.url || '',c.id)];
+});
 export const topicRows = rows => rows.map(s=>[title(link('/doc/'+encodeURIComponent(s.slug),s.title || s.slug))+details([],s.snippet),esc(s.speaker || ''),esc(s.date?.slice(0,10) || ''),safeHref(s.source_url || s.url || '') ? link(s.source_url || s.url || '','Official record') : 'Source link not recorded']);
 const KIND_LABELS = {
   company: 'Company', association: 'Association / not-for-profit', trust: 'Trust',

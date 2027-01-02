@@ -1,5 +1,6 @@
 /** Whole-selection figures for the Commonwealth contract register. The ordinary
  * contracts tool returns a small page and its supplier rows are awards, not bids. */
+import { panelNotice } from '../../public/contract-panels.js'
 import { aud, clip, fold, siteUrl } from './record-common'
 import type { ToolEnv } from './types'
 
@@ -70,10 +71,12 @@ export async function contractAnalysis(env: ToolEnv, query: string, limit: numbe
     earliest_start:dates[0] ?? null, latest_start:dates.at(-1) ?? null, undated:matches.length-dates.length,
     excluded, financial_year:year, title_phrases:terms,
   }
-  const rows = matches.slice(0,limit).map((r,i) => ({
-    rank:i+1, reference:r.id, supplier:r.supplier, agency:r.agency, title:clip(r.title,160), amount_aud:r.amount,
-    start:r.start_date, opax_url:siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(r.id)),
-  }))
+  const rows = matches.slice(0,limit).map((r,i) => {
+    const panel = panelNotice(r)
+    return {rank:i+1, reference:r.id, supplier:panel?.name ?? r.supplier, ...(panel && {value_basis:panel.basis}),
+      agency:r.agency, title:clip(r.title,160), amount_aud:r.amount,
+      start:r.start_date, opax_url:siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(r.id))}
+  })
   const url = siteUrl(env, '/money/contracts')
   const total = `${matches.length} contracts across ${agencies.size} agencies total ${aud(statistics.total_aud)}, averaging ${aud(statistics.mean_per_agency_aud)} per agency and ${aud(statistics.mean_per_contract_aud)} per contract.`
   const notes = [note, 'Matched any of these whole phrases in the contract title or description: ' + terms.join(', ') + '.']
@@ -81,6 +84,6 @@ export async function contractAnalysis(env: ToolEnv, query: string, limit: numbe
   if (excluded) notes.push(`Excluded ${excluded} records lacking an identifier, agency or positive value.`)
   return {statistics, total:matches.length, rows, notes, citations:[
     {kind:'count' as const, text:total, url},
-    ...rows.map(r=>({kind:'record' as const, text:`${r.reference}: ${r.agency} awarded ${r.supplier} ${aud(r.amount_aud)} for ${r.title}.`,url:r.opax_url,value:r.amount_aud})),
+    ...rows.map(r=>({kind:'record' as const, text:r.value_basis ? `${r.value_basis} ${aud(r.amount_aud)} across participating agencies.` : `${r.reference}: ${r.agency} awarded ${r.supplier} ${aud(r.amount_aud)} for ${r.title}.`,url:r.opax_url,value:r.amount_aud})),
   ]}
 }

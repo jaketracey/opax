@@ -1,3 +1,4 @@
+import { panelNotice, panelProfile } from '../public/contract-panels.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ function node() {
 function harness(fetch) {
   // This unit harness covers the ordinary SPA path. server-html.test.mjs runs
   // the real imported adoption helper and DOM against server-rendered pages.
-  const context = { hydrateRecordCore: () => false, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, procurementGraph, shortDate, shortMoney, sourceLineHTML };
+  const context = { panelNotice, panelProfile, hydrateRecordCore: () => false, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, procurementGraph, shortDate, shortMoney, sourceLineHTML };
   runInNewContext(`Object.assign(this, (() => { ${shared}; return { json, lifecycle, coverageHTML, yearChart, contractHTML, mountYearChart, placeholderContract, plural, procurementSourceHTML, procurementRailHTML, slowNotice, statsHTML, withheldHTML, mountWithheld }; })());`, context);
   runInNewContext(source, context); return context;
 }
