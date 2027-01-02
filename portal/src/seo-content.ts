@@ -1,3 +1,4 @@
+import {panelProfile} from '../public/contract-panels.js'
 import { displayName as sourceName } from '../public/display-name.js'
 import {financialYear, fy} from '../public/money-scope.js'
 import type {EndedSeat} from './seo-titles'
@@ -719,10 +720,11 @@ export async function renderSupplierAnswer(id: string, read: ReadAsset, params =
   const single = profile.count === 1 ? profile.contracts[0] : undefined
   const lead = single?.agency || (profile.agencies.length === 1 ? profile.agencies[0].name : '')
   const work = single?.title && single.title !== single.id ? single.title : ''
-  const description = single
+  const panel = panelProfile(profile)
+  const description = panel ? `${lead} reports one Commonwealth contract, ${panel.id}, with a panel estimate of ${currency(profile.total)} for ${panel.name}.` : single
     ? `AusTender lists one Commonwealth contract for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : ''}.${work ? ' ' + work : ''}`
     : `AusTender lists ${count(profile.count)} Commonwealth ${profile.count === 1 ? 'contract' : 'contracts'} for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : profile.agencies.length ? ' across ' + count(profile.agencies.length) + ' agencies' : ''}. See the awards and AusTender notices.`
-  const notice = supplierNoticeHTML(profile.contracts, publicContractQuery(params).q)
+  const notice = supplierNoticeHTML(profile.contracts, publicContractQuery(params).q) || (panel && supplierNoticeHTML(profile.contracts, panel.id))
   const identity = profile.abn ? 'ABN ' + escapeHtml(profile.abn) : 'No ABN recorded'
   let body=`<p>${identity}</p>${notice || supplierEvidence(profile.contracts)}<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
   const matches=profile.agencies.map(a=>({a,record:agencies.agencies.find(r=>r.name===a.name)}))
@@ -741,7 +743,7 @@ export async function renderSupplierAnswer(id: string, read: ReadAsset, params =
   for(const {a,record} of matches.slice(0,10)) {
     if(!record) continue
     const rows=((await topSuppliers(record.profile_path)) || []).filter(s=>s.id!==id).slice(0,10)
-    body+=`<h3>${escapeHtml(a.name)}</h3><ul>${rows.map(s=>`<li>${link(`/subject/supplier/${s.id}`,s.name)} — ${currency(s.total)} in recorded awards from this agency</li>`).join('')}</ul>`
+    body+=`<h3>${escapeHtml(a.name)}</h3><ul>${rows.map(s=>`<li>${link(`/subject/supplier/${s.id}`,panelProfile(s)?.label || s.name)} — ${currency(s.total)} in recorded awards from this agency</li>`).join('')}</ul>`
   }
   body+=`<p>An association does not prove influence.</p><p>${link('/subject/supplier','Browse suppliers')} · ${link('/methods','Sources and methods')}</p>`
   return {html:answerBlock(profile.name,description,body),description}

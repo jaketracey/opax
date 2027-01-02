@@ -142,6 +142,7 @@ export async function refreshFonts({ publicRoot = PUBLIC, fetcher = honestFetch 
  *  agencies.js and suppliers.js import each other: stamp the agencies → suppliers
  *  edge only, then app.js. Keep the reverse edge hand-versioned to avoid a hash cycle. */
 export const MODULE_STAMPS = [
+  ...['contracts-table.js','agencies.js','suppliers.js','record-core-content.js','supplier-growth.js'].map(file=>[file,'contract-panels.js']),
   // The document reader and its helpers must agree on proof links and release bylines.
   ['app.js', 'next-steps.js'], ['electorates.js', 'next-steps.js'],
   ['grant-recipient.js', 'next-steps.js'], ['suppliers.js', 'next-steps.js'],
@@ -172,7 +173,8 @@ export const MODULE_STAMPS = [
   ['contracts-table.js', 'datatable.js'], ['state-contracts-table.js', 'datatable.js'], ['suppliers-table.js', 'datatable.js'],
   ['suppliers-table.js', 'abn.js'],
   ['suppliers.js', 'contracts-table.js'], ['suppliers.js', 'suppliers-table.js'], ['app.js', 'contracts-table.js'],
-   ['grants-table.js', 'datatable.js'],
+  ['grants-table.js', 'grant-expenditure.js'], ['grant-recipient.js', 'grant-expenditure.js'],
+  ['grants-table.js', 'datatable.js'],
   ['budget.js', 'datatable.js'], ['budget.js', 'budget-table.js'],
   ['act-invoices-table.js','act-invoices-context.js'],
   ['act-invoices-table.js', 'datatable.js'], ['act-invoices.js', 'datatable.js'], ['act-invoices.js', 'act-invoices-table.js'],
@@ -237,6 +239,7 @@ export const MODULE_STAMPS = [
 // unstamped (identity-cache.test.mjs requires every importer of a
 // MODULE_STAMPS module to carry the stamp).
 const ASSET_STAMPS = [
+  ['app.js', 'agencies.js'], ['grants-table.js', 'grants-table.css'],
   ['grants.js', 'facts/grant-programs.js'],
   // Shared chrome is injected by the Worker, rather than an entry document.
   ['../src/app-banner.ts', 'app-banner.js'], ['../src/app-banner.ts', 'app-banner.css'],
@@ -335,7 +338,7 @@ const HEADER_RULE_LIMIT = 100
 // Stamped so a changed file is a new URL, but left on the default module cache:
 // _headers is at the 100 rules Workers Assets allows, and an immutable rule each
 // would pass it. A small module that is cheap to revalidate belongs here.
-const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'lobbying.js', 'bill-questions.js', 'bill-text.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'member-seats.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js', 'tide.js', 'next-steps.js', 'speech-attribution.js'])
+const STAMPED_DEFAULT_CACHE = new Set(['agencies.js', 'grants-table.css', 'contract-panels.js', 'grant-expenditure.js', 'abn.js', 'lobbying.js', 'bill-questions.js', 'bill-text.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'member-seats.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js', 'tide.js', 'next-steps.js', 'speech-attribution.js'])
 const DEV_ONLY = /(?:^|\/)(?:[a-z]+-test\.html|ui-workbench\.[a-z]+|datatable-workbench[\w.-]*)$/
 
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true })

@@ -1,3 +1,4 @@
+import { panelProfile } from '../public/contract-panels.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -30,7 +31,7 @@ function node() {
   };
 }
 function setup(fetch, mount = async () => ({ destroy() {}, setPaused() {} })) {
-  const context = { document: {querySelector:()=>null}, mountSuppliersTable:async()=>({destroy(){}}), mountContractsTable:async()=>({destroy(){}}), fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, shortDate, shortMoney, partyUrl,
+  const context = { panelProfile, document: {querySelector:()=>null}, mountSuppliersTable:async()=>({destroy(){}}), mountContractsTable:async()=>({destroy(){}}), fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, shortDate, shortMoney, partyUrl,
     mountSupplierGrowth: () => {}, supplierDonations: async () => ({html: "", links: []}), sourceLineHTML, receiptGraph, receiptGraphScope, publicContractQuery, supplierNoticeHTML,
     loadMapModule: async () => ({ mountMoneyMap: mount }) };
   runInNewContext(source, context);

@@ -1,3 +1,4 @@
+import {agreementStart, qldSource, selectedExpenditure} from './grant-expenditure.js?v=c957980d88';
 import {publishedAbn} from './abn.js?v=1ad95f42ac';
 import {hydrateRecordCore} from './record-core.js';
 import {recipientMetaLine} from './record-core-content.js';
@@ -13,7 +14,7 @@ import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptM
 const MONEY = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const NUMBER = new Intl.NumberFormat('en-AU');
 const JURISDICTIONS = { federal: 'Commonwealth', qld: 'Queensland' };
-const SOURCES = { federal: 'https://www.grants.gov.au/', qld: 'https://www.data.qld.gov.au/dataset/b102c881-2c7f-484a-a8b6-b056fe318964' };
+const SOURCES = { federal: 'https://www.grants.gov.au/', qld: qldSource };
 const REGISTERS = { qld: 'Queensland electoral returns', vic: 'Victorian electoral returns', tas: 'Tasmanian electoral returns' };
 const money = value => MONEY.format(Number(value) || 0);
 /** The site's short money form ("$602.2m"); the exact figure goes in the element's title. */
@@ -136,8 +137,19 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     return group;
   };
   function render(data, index) {
-    const coreActive = hydrateRecordCore('recipient',data,{jurisdiction});
     root.replaceChildren(); root.removeAttribute('aria-busy');
+    const params = new URLSearchParams(location.search);
+    const expenditure = selectedExpenditure(jurisdiction, params, data);
+    if (params.has('expenditure') && !expenditure) {
+      const heading = node('h1', 'Expenditure record not found');
+      heading.tabIndex = -1;
+      root.append(heading, node('p', 'This spending record is unavailable for this recipient.'),
+        link('/money/grants?jur=qld', 'Browse Queensland spending'));
+      onTitle(heading.textContent);
+      if (manageFocus) heading.focus({ preventScroll: true });
+      return;
+    }
+    const coreActive = hydrateRecordCore('recipient',data,{jurisdiction});
     const qld = jurisdiction === 'qld', recordNoun = qld ? 'expenditure rows' : 'award records';
     // The shared record header: the title, then one meta line under it.
     const header = node('div', null, 'grant-recipient-header');
@@ -153,10 +165,23 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     downloadUrl = URL.createObjectURL(new Blob([JSON.stringify({ ...data, source_url: SOURCES[jurisdiction], source_meta: index.meta }, null, 2)], { type: 'application/json' }));
     const download = link(downloadUrl, 'Download recipient records (JSON)'); download.download = `${jurisdiction}-${fileKey(id)}.json`; actions.append(download);
     root.append(header);
-    const selectedAward = jurisdiction === 'federal' ? new URLSearchParams(location.search).get('award') : null;
     const grants = Array.isArray(data.grants) ? data.grants : [];
-    const selectedIndex = grants.findIndex(g => g.id === selectedAward);
-    if (selectedIndex >= 0) {
+    const selectedId = qld ? expenditure?.id : params.get('award');
+    const selectedIndex = selectedId ? grants.findIndex(g => g.id === selectedId) : -1;
+    if (expenditure) {
+      const featured = section(`Queensland spending · ${expenditure.fy || 'Year not recorded'}`, 'featured-award');
+      featured.append(node('p', awardMoney(expenditure.v), 'grant-recipient-award-value'));
+      if (expenditure.n) featured.append(node('p', expenditure.n));
+      featured.append(definitionList([
+        ['OPAX row ID', expenditure.id], ['Agency', expenditure.ag], ['Program', expenditure.pr],
+        ['Agreement start', agreementStart(expenditure)], ['Electorate', expenditure.el],
+      ]));
+      featured.append(node('p', 'This row shows spending for one financial year. The agreement can appear in other years. Use the OPAX ID to find this row in the current collection.', 'grant-recipient-note'));
+      const source = link(qldSource, 'Open the Queensland source dataset', 'grant-recipient-source-link');
+      source.target = '_blank'; source.rel = 'noopener';
+      featured.append(source);
+      root.append(featured, actions);
+    } else if (selectedIndex >= 0) {
       const award = grants[selectedIndex], featured = section(`Grant award ${award.id}`, 'featured-award');
       featured.append(node('p', awardMoney(award.v), 'grant-recipient-award-value'), node('p', award.desc || award.n));
       featured.append(definitionList([['Recipient', data.n], ['Agency', award.ag], ['Agreement starts', award.s], ['Financial year', award.fy], ['Program', award.pr]]));
@@ -290,7 +315,7 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     provenance.append(definitionList([['Coverage', index.meta?.coverage], ['Published data generated', index.meta?.generated], ['Licence', index.meta?.licence], ['Rows available here', `${grants.length} of ${data.c}`]]));
     provenance.append(node('p', 'Summaries cover the published recipient total; individual records may cover only the largest entries. Source websites can change or be temporarily unavailable.', 'grant-recipient-note')); aside.append(provenance);
     layout.append(main, aside); root.append(layout);
-    onTitle(data.n);
+    onTitle(expenditure ? data.n + ' · ' + expenditure.id : data.n);
     if (manageFocus) (coreActive ? document.querySelector('#prerender h1') : title)?.focus({ preventScroll: true });
     const anchor = document.getElementById(location.hash.slice(1));
     if (anchor && root.contains(anchor)) requestAnimationFrame(() => { if (alive()) anchor.scrollIntoView({ block: 'start' }); });

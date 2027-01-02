@@ -13,7 +13,7 @@ export function suppliersTableConfig({donor, rows} = {}) {
       },
     },
     columns: [
-      {key: 'name', label: 'Name', type: 'text', primary: true},
+      {key: 'name', label: 'Name', type: 'text', primary: true, basisKey: 'value_basis'},
       {key: 'total', label: 'Value', type: 'money', bar: true, facet: 'range'},
       {key: 'count', label: 'Contracts', type: 'count'},
       {key: 'agency_count', label: 'Agencies', type: 'count'},

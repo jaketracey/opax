@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildFlows, filterFlows, windowFlow, aggregateDonors, sortRows, buildCSV, parseLedgerParams, serializeLedgerParams, ledgerPage} from '../public/ledger.js';
+import {JSDOM} from 'jsdom';
+import {buildFlows, filterFlows, windowFlow, aggregateDonors, sortRows, buildCSV, parseLedgerParams, serializeLedgerParams, ledgerPage, mountLedger} from '../public/ledger.js';
 const row={donorId:'donor:test',donor:'Test',industry:'gambling',party:'Labor',partyColour:'#f00',total:105,count:4,firstYear:2020,lastYear:2022,byYear:{2020:[60,1],2022:[40,2]},undated:[5,1]};
 test('selected years recalculate amounts, counts and dates without mutating lifetime data',()=>{
  assert.equal(windowFlow(row,null,null),row);
@@ -201,3 +202,100 @@ test('the retained TEC exception requires unique references and a one-to-one yea
   assert.equal(aggregateDonors(buildFlows(data)).length,1)
  }
 })
+
+async function withLedger(data, params, check) {
+ const dom=new JSDOM('<main></main>');
+ const saved={document:globalThis.document, fetch:globalThis.fetch, create:URL.createObjectURL};
+ let ledger, download;
+ try {
+  const document=globalThis.document=dom.window.document;
+  globalThis.fetch=async()=>Response.json(data);
+  URL.createObjectURL=blob=>{download=blob;return 'blob:ledger-test'};
+  dom.window.HTMLAnchorElement.prototype.click=()=>{};
+  const get=selector=>document.querySelector(selector);
+  const links=[];
+  ledger=mountLedger(get('main'),{params,onParamsChange:params=>{links.push(params);return true}});
+  await new Promise(resolve=>setImmediate(resolve));
+  const change=(selector,value,event='input')=>{
+   get(selector).value=value;
+   get(selector).dispatchEvent(new dom.window.Event(event));
+  };
+  await check({get,change,links,csv:async()=>{get('#lg-export').click();return download.text()}});
+ } finally {
+  ledger?.destroy();
+  globalThis.document=saved.document;globalThis.fetch=saved.fetch;URL.createObjectURL=saved.create;
+  dom.window.close();
+ }
+}
+
+test('a missing financial year is distinct from zero and recovery preserves party and donation filters',async()=>{
+ // Legacy record years, public funding and the overall release description
+ // extend past the last dated receipt in this fixture.
+ const source='donor:sample',target='party:Labor';
+ const data={
+  meta:{jurisdiction:'federal',coverage:'financial years 2023-24 to 2025-26',uncapped:true},
+  nodes:[{id:source,kind:'donor',label:'Sample'},{id:target,kind:'party',label:'Labor'}],
+  edges:[{source,target,total:99999,byYear:{2025:[99999,1]},
+   by_type:{donation_received:1200,other_receipt:400,public_funding:900},
+   by_type_year:{'2023-24':{other_receipt:[100,1]},'2024-25':{donation_received:[1200,1],other_receipt:[300,1]},'2025-26':{public_funding:[900,1]}}}],
+ };
+ await withLedger(data,'receipt=donations&party=party:Labor&from=2025&to=2025',async({get,change,links,csv})=>{
+  const summary=()=>get('.lg-summary').textContent;
+  assert.doesNotMatch(summary(),/\$0/);
+  assert.match(summary(),/2025–26/);
+  assert.match(summary(),/2023–24 to 2024–25/);
+  assert.match(get('.lg-fineprint').textContent,/2023–24 to 2024–25/);
+  assert.equal(get('#lg-year-to').placeholder,'2024');
+  assert.ok(get('#lg-export').disabled);
+  assert.ok(!get('#lg-copy').disabled);
+  assert.ok(get('.lg-table').hidden&&get('.lg-cards').hidden);
+  get('#lg-use-year').click();
+  for(const key of ['from','to'])assert.equal(links.at(-1).get(key),'2024');
+  assert.equal(links.at(-1).get('receipt'),'donations');
+  assert.equal(links.at(-1).get('party'),'party:Labor');
+  assert.match(summary(),/\$1,200/);
+  change('#lg-year-to','2026');
+  assert.match(summary(),/\$1,200/);
+  assert.match(summary(),/2024–25 only/);
+  assert.match(summary(),/2025–26 to 2026–27/);
+  const file=await csv();
+  assert.match(file,/2023–24 to 2024–25/);
+  assert.match(file,/2024–25 only/);
+  assert.match(file,/2025–26 to 2026–27/);
+  assert.match(file,/Donations only/);
+  assert.doesNotMatch(file,/1998–2026/);
+  change('#lg-receipt','all','change');
+  assert.match(summary(),/\$1,500/);
+  change('#lg-year-to','2024');
+  change('#lg-q','no matching source 12345');
+  assert.match(summary(),/0 flows/);
+  assert.ok(!get('#lg-export').disabled);
+ });
+});
+
+test('state ledger coverage uses dated receipt rows, excluding grants, undated records and gaps',async()=>{
+ const data=overlappingReturns();
+ data.meta.coverage='financial years 2010-11 to 2026-27';
+ data.nodes.push({kind:'grantor',id:'grantor:state'});
+ data.edges.push({source:'grantor:state',target:'donor:sample',flow:'grants',byYear:{2024:[500,1]},total:500});
+ data.edges.push({source:'donor:sample',target:'party:Example',undated:[123,1],total:123,count:1});
+ data.edges.push({source:'donor:sample',target:'party:Example',byYear:{2023:[200,1]},total:200,count:1,firstYear:2023,lastYear:2023});
+ await withLedger(data,'jur=tas&to=2022',async({get,change,csv})=>{
+  const summary=()=>get('.lg-summary').textContent;
+  assert.ok(get('#lg-export').disabled);
+  assert.match(get('#lg-use-year').textContent,/2023–24/);
+  change('#lg-year-to','2024');
+  assert.match(summary(),/\$200/);
+  assert.match(summary(),/2024–25/);
+  change('#lg-year-from','2024');
+  assert.ok(get('#lg-export').disabled);
+  assert.doesNotMatch(summary(),/\$0/);
+  change('#lg-year-to','');
+  assert.match(summary(),/\$2,900/);
+  assert.match(summary(),/2025–26 to 2026–27/);
+  assert.match(await csv(),/rounded/i);
+  change('#lg-year-from','');
+  assert.match(summary(),/\$3,223/);
+  assert.match(summary(),/undated/);
+ });
+});

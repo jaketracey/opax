@@ -62,6 +62,7 @@ import {grantsHTML} from './grants-table'
 import {saGrantsPage,saGrantsReader} from './sa-grants'
 import {actInvoicesPage} from './act-invoices'
 import {stateContractsPage} from './state-contracts'
+import {agreementStart, qldSource, selectedExpenditure} from '../public/grant-expenditure.js'
 import {GRANTS_COVERAGE} from '../public/grants-table.js'
 import {resolveProgram, programKey, type GrantProgram} from '../public/facts/grant-programs.js'
 import {grantCoreBody, recipientMetaLine, agencyCoreBody, firstAgencySuppliers, topicCoreBody, topicSummary, type GrantDetail, type AgencyDetail, type TopicCounts, type TopicSpeech} from './seo-record-content'
@@ -177,6 +178,7 @@ import { navGates, pageTrail, trail } from './nav-model.mjs'
 import { EMPTY_REPORTS_INDEX, REPORTS_INDEX, appUserAgent, reportDataPath, reportsAppData, reportsEnabled, reportsPath } from './reports-gate'
 import { answerBlock, safeHref, associationCaveat, crumbSteps, printedTrail, headingOf, crumbsHTML, panelPrerender, SERVER_PANELS, type Crumb, renderPersonAnswer, personHeadPrerender, personBootBlocks, homeMapFallbackHTML, homeMapSpan, mapDonorsPhrase, mapSpanPhrase, renderBillAnswer, renderDivisionAnswer, renderDirectory, renderSupplierAnswer, renderMoneyAnswer, agencyTopSuppliers, type AgencyTopSuppliers, type Division, type ReadAsset } from './seo-content'
 import { buildSchemaGraph, serializeSchemaGraph, type PersonSchemaIdentity } from './seo-schema'
+import { panelProfile } from '../public/contract-panels.js'
 import { AGENCY_TOP_SUPPLIERS_PATH, type AgencyTopRow } from '../public/agency-top-suppliers.js'
 import { SUPPLIER_ID_RE, supplierRowsPath } from '../public/supplier-row-buckets.js'
 import { MONEY_GRAPH_PATHS, MONEY_PARTIES_PATH } from '../public/money-parties.js'
@@ -4768,7 +4770,7 @@ function canonicalFor(url: URL, keepQuery: boolean): string {
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const grantRecord=path==='/money/grants' && (url.searchParams.has('program') || url.searchParams.has('largest'))
   const recipient=path.startsWith('/money/grants/') && path.includes('/recipient/')
-  const keys=grantRecord ? ['jur','program','largest'] : recipient ? ['award'] : path==='/bills' || /^\/subject\/[a-z]+$/.test(path) || path==='/money/grants' ? ['page'] : []
+  const keys=grantRecord ? ['jur','program','largest'] : recipient ? [path.startsWith('/money/grants/qld/') ? 'expenditure' : 'award'] : path==='/bills' || /^\/subject\/[a-z]+$/.test(path) || path==='/money/grants' ? ['page'] : []
   const query=keepQuery ? keys.filter(k=>url.searchParams.has(k)).map(k=>`${k}=${encodeURIComponent(url.searchParams.get(k)!)}`).join('&') : ''
   return `${SITE_ORIGIN}${path}${query ? `?${query}` : ''}`
 }
@@ -5197,7 +5199,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
   if ((route.kind==='static' && route.page==='money/contracts' || route.kind==='subject' && route.dir==='supplier' || route.kind==='index' && route.dir==='supplier') && [...url.searchParams.keys()].some(key=>key.startsWith('t.') || key==='contract' || key==='donor')) meta.noindex=true
   // These previews remain the page's overview while the interactive records load below.
   // Keeping the same DOM through boot avoids replacing a factual answer with a skeleton.
-  const recordCore = route.kind === 'grant-recipient' && !url.searchParams.has('award') || route.kind === 'topic'
+  const recordCore = route.kind === 'grant-recipient' && !url.searchParams.has('award') && !url.searchParams.has('expenditure') || route.kind === 'topic'
     || route.kind === 'subject' && route.dir === 'agency'
     || route.kind === 'static' && route.page === 'money/grants' && (url.searchParams.has('program') || url.searchParams.has('open'))
   if (recordCore && meta.status === 200 && meta.prerender) {
@@ -5241,7 +5243,7 @@ function notFoundKindFor(route: SeoRoute, url: URL): { kind: NotFoundKind; slug:
   if (route.kind === 'notfound') return { kind: 'page', slug: url.pathname }
   if (route.kind === 'bill') return { kind: 'bill', slug: route.key }
   if (route.kind === 'doc') return { kind: route.slug.startsWith('division-') ? 'division' : 'document', slug: route.slug }
-  if (route.kind === 'grant-recipient') return url.searchParams.has('award') ? null : { kind: 'recipient', slug: route.id }
+  if (route.kind === 'grant-recipient') return url.searchParams.has('award') || url.searchParams.has('expenditure') ? null : { kind: 'recipient', slug: route.id }
   if (route.kind === 'subject' && (route.dir === 'person' || route.dir === 'donor' || route.dir === 'electorate'))
     return url.searchParams.get('attribution') === 'unattributed' ? null : { kind: route.dir, slug: route.name }
   return null
@@ -5716,6 +5718,21 @@ async function grantRecipientMeta(jurisdiction: 'federal' | 'qld', id: string, u
   if (!detail || detail.id !== id || typeof detail.n !== 'string' || !Number.isFinite(detail.t) || !Number.isInteger(detail.c) || !Array.isArray(detail.grants)) return {title: 'Grant recipient temporarily unavailable · OPAX', description: 'Recipient award records could not be loaded. Please try again.', canonical, ogType: 'website', status: 503, jsonLd: null, prerender: null, card: null}
   // The catalogue's programs, already in memory with the recipient index: the page's next-steps block links a program by them.
   const programs = await loadGrantCatalogue(jurisdiction, env).then(c => c.programs || [], () => [])
+  if (url.searchParams.has('expenditure')) {
+    const row = selectedExpenditure(jurisdiction, url.searchParams, detail)
+    if (!row) return { title: 'Expenditure record not found · OPAX', description: 'This spending record is unavailable for this recipient.',
+      canonical, ogType: 'website', status: 404, jsonLd: null, prerender: null, card: null }
+    const title = `Queensland expenditure · ${row.id} · ${recipient.n}`
+    const amount = row.v!.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 })
+    const description = [`${amount} in Queensland spending for ${row.fy || 'an unrecorded financial year'}`, row.n, row.pr, row.ag, `Agreement start · ${agreementStart(row)}`].filter(Boolean).join(' · ')
+    // The OPAX reference locates a row within this export. Keep the profile
+    // indexable and the selected row shareable without indexing another copy.
+    return { title: title + ' · OPAX', description, canonical: canonical + '?expenditure=' + row.id, ogType: 'website', status: 200,
+      noindex: true, jsonLd: null, card: null,
+      prerender: prerenderBlock(title, description,
+        `<p>OPAX identifies this annual spending row. An agreement can span several years. <a href="${qldSource}">Open the Queensland source dataset</a></p>`
+        + timedSync('recipient-html', () => grantCoreBody(detail, jurisdiction, canonical, false, shardPath, undefined, programs)), [], recipientMetaLine(jurisdiction, detail.k)) }
+  }
   const awardId = url.searchParams.get('award')
   if (awardId) {
     // Resolve the source shard, not the rotating publication shortlist: old
@@ -5923,7 +5940,8 @@ async function supplierMeta(name: string, url: URL, env: Env): Promise<PageMeta>
   }
   const canonical = `${SITE_ORIGIN}/subject/supplier/${encodeURIComponent(supplier.id)}`
   const span = years(supplier.first_year, supplier.last_year)
-  const facts = `${supplier.name}: ${money(supplier.total)} in recorded Commonwealth contract award values across ${num(supplier.count)} ${supplier.count === 1 ? "contract" : "contracts"} and ${num(supplier.agency_count)} ${supplier.agency_count === 1 ? "agency" : "agencies"}${span ? `, ${span}` : ''}.`
+  const panel = panelProfile(supplier)
+  const facts = panel ? `${panel.label} covers ${money(supplier.total)} across participating agencies. The notice gives no amount for an individual airline.` : `${supplier.name}: ${money(supplier.total)} in recorded Commonwealth contract award values across ${num(supplier.count)} ${supplier.count === 1 ? "contract" : "contracts"} and ${num(supplier.agency_count)} ${supplier.agency_count === 1 ? "agency" : "agencies"}${span ? `, ${span}` : ''}.`
   const description = withTail(facts, 'Explore purchasing agencies and source notices.')
   return {
     title: `${clip(supplier.name, 90)} · Government supplier · OPAX`, description, canonical,
@@ -5931,7 +5949,8 @@ async function supplierMeta(name: string, url: URL, env: Env): Promise<PageMeta>
     jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', name: supplier.name, url: canonical, description,
       mainEntity: { '@type': 'Thing', name: supplier.name, ...(supplier.abn ? { identifier: { '@type': 'PropertyValue', propertyID: 'ABN', value: supplier.abn } } : {}) } },
     prerender: prerenderBlock(supplier.name, `${facts} Award values are not expenditure. Coverage is limited to the available notices.`),
-    card: { kicker: 'Government supplier', title: supplier.name,
+    card: panel ? { kicker: panel.id, title: panel.name,
+      lines: [`${money(supplier.total)} panel estimate`, 'No individual airline amount disclosed.'] } : { kicker: 'Government supplier', title: supplier.name,
       lines: [`${money(supplier.total)} in recorded award values`, `${num(supplier.count)} ${supplier.count === 1 ? "contract" : "contracts"} · ${num(supplier.agency_count)} ${supplier.agency_count === 1 ? "agency" : "agencies"}`, 'Recorded awards, not expenditure.'] },
   }
 }

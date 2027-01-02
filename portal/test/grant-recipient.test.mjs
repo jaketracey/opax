@@ -211,3 +211,55 @@ test('published federal links agree with the award and recipient on each program
   }
   assert.ok(linked > 0);
 });
+
+test('Queensland drilldown keeps the reporting year distinct from the agreement start and bounds the selected record', async () => {
+  const {JSDOM} = await import('jsdom');
+  const {mountGrantRecipient} = await import('../public/grant-recipient.js');
+  const id = 'abn:96010643909', base = grantRecipientUrl('qld', id);
+  const dom = new JSDOM('<main></main>', {url: 'https://opax.test' + base});
+  const saved = {document: globalThis.document, location: globalThis.location, fetch: globalThis.fetch, window: globalThis.window};
+  Object.assign(globalThis, {window: dom.window, document: dom.window.document, location: dom.window.location});
+  const grants = Array.from({length: 22}, (_, i) => ({
+    id:'qld-' + (i + 1), n:'School equipment', ag:'Education', fy:'2023-24', v:3000, s:'2024-06-30',
+  }));
+  delete grants[20].s;
+  grants[21].s = '2024-07-01';
+  const data = {id, n:'Example Ltd', k:'company', t:66000, c:22, grants};
+  globalThis.fetch = async url => {
+    if (url === '/graph/grants.qld.json') return Response.json({meta:{},recipients:[{id,sh:0}]});
+    if (url === '/grants/qld/shard-00.json') return Response.json({[fileKey(id)]:data});
+    return Response.json({});
+  };
+  const root = document.querySelector('main');
+  async function select(row) {
+    window.history.replaceState(null, '', base + '?expenditure=' + row);
+    const view = mountGrantRecipient(root, {jurisdiction:'qld',id});
+    await view.ready;
+    return view;
+  }
+  try {
+    for (const [number, expected] of [[1,'2024-06-30'], [21,'Not recorded'], [22,'2024-07-01 (after the spending year)']]) {
+      const view = await select('qld-' + number);
+      const selected = root.querySelector('#featured-award');
+      assert.match(selected.textContent, /Queensland spending.*2023-24.*\$3,000.*School equipment/);
+      assert.doesNotMatch(selected.textContent, /GrantConnect|award|payment date/i);
+      const facts = Object.fromEntries([...selected.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent]));
+      assert.equal(facts['OPAX row ID'], 'qld-' + number);
+      assert.equal(facts['Agreement start'], expected);
+      assert.equal(selected.querySelector('a').href, recipientSourceUrl('qld',grants[number-1]));
+      assert.equal(root.querySelector('.grant-recipient-records').start, number > 20 ? 21 : 1);
+      view.destroy();
+    }
+    for (const invalid of ['qld-23','qld-1&expenditure=qld-2','qld-1&award=GA123','qld-1%3Cimg%3E']) {
+      const view = await select(invalid);
+      assert.equal(root.querySelector('#featured-award'),null);
+      assert.match(root.textContent,/spending record is unavailable/);
+      assert.doesNotMatch(root.textContent,/qld-23|<img>|Example Ltd/);
+      assert.equal(root.querySelector('a').getAttribute('href'),'/money/grants?jur=qld');
+      view.destroy();
+    }
+  } finally {
+    Object.assign(globalThis, saved);
+    dom.window.close();
+  }
+});

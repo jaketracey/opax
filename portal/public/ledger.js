@@ -1,4 +1,5 @@
 import {industryName} from './money-scope.js';
+import {shortDate} from './format.js';
 import {donorDisclosure,donorLookup,donorDisplayText,receiptGraph,receiptGraphScope,receiptSplit} from './donor-disclosure.js?v=2fc9bfa365';
 import {subjectUrl} from './canonical-urls.js?v=3248d0175f';
 import { filterMoneyEdges } from "./money-records.js?v=ia-ux-20260908-2";
@@ -232,16 +233,64 @@ export function aggregateDonors (flows) {
   return out
 }
 
+const datedCell = (key, cell) => /^\d{4}$/.test(key) && Array.isArray(cell) &&
+  Number.isFinite(cell[0]) && cell[0] >= 0 && Number.isInteger(cell[1]) && cell[1] >= 0 &&
+  (cell[0] > 0 || cell[1] > 0)
+
+// Use the ledger's recipient-side cells before any search or measure filter.
+// The graph's general coverage can extend beyond these annual disclosures.
+function receiptYears (data) {
+  const years = new Set()
+  for (const edge of filterMoneyEdges(data, { type: 'receipts' })) {
+    for (const [key, cell] of Object.entries(edge.byYear || {})) {
+      if (datedCell(key, cell)) years.add(Number(key))
+    }
+  }
+  return [...years].sort((a, b) => a - b)
+}
+
+const financialYear = year => `${year}–${String(year + 1).slice(-2)}`
+function yearList (years) {
+  const ranges = []
+  for (let i = 0; i < years.length; i++) {
+    const first = years[i]
+    while (years[i + 1] === years[i] + 1) i++
+    ranges.push(first === years[i] ? financialYear(first) : `${financialYear(first)} to ${financialYear(years[i])}`)
+  }
+  return ranges.join(', ')
+}
+
+function ledgerPeriod (years, { yearFrom, yearTo, jur }) {
+  const rounding = jur === 'federal' ? '' : ' Yearly amounts and overall totals are rounded separately.'
+  const coverage = years.length ? `This ledger covers ${yearList(years)}.` : 'This ledger has no dated receipts.'
+  if (yearFrom == null && yearTo == null) {
+    return { text: `${coverage} Includes undated records where available.${rounding}` }
+  }
+  const first = yearFrom ?? years[0] ?? yearTo
+  const last = yearTo ?? years.at(-1) ?? yearFrom
+  const included = [], missing = []
+  for (let year = first; year <= last; year++) {
+    if (years.includes(year)) included.push(year)
+    else missing.push(year)
+  }
+  if (!included.length) {
+    const requested = yearFrom == null ? `up to ${financialYear(yearTo)}`
+      : yearTo == null ? `from ${financialYear(yearFrom)}` : `for ${yearList(missing)}`
+    const alternative = years.find(year => year > last) ?? years.at(-1)
+    return { unavailable: true, alternative, text: `No dated receipts are available ${requested}. ${coverage}` }
+  }
+  const note = missing.length ? ` only. No dated receipts are available for ${yearList(missing)}.` : '.'
+  return { text: `Totals cover ${yearList(included)}${note} Undated records are excluded.${rounding}` }
+}
+
 /** Recalculate a flow from dated cells; lifetime totals are only for all years. */
 export function windowFlow (row, yearFrom, yearTo) {
   if (yearFrom == null && yearTo == null) return row
   let total = 0, count = 0, firstYear = Infinity, lastYear = -Infinity
   for (const [key, cell] of Object.entries(row.byYear || {})) {
-    if (!/^\d{4}$/.test(key) || !Array.isArray(cell) || cell.length < 2) continue
+    if (!datedCell(key, cell)) continue
     const year = Number(key), [amount, records] = cell
-    if (!Number.isFinite(amount) || amount < 0 || !Number.isInteger(records) || records < 0) continue
     if (yearFrom != null && year < yearFrom || yearTo != null && year > yearTo) continue
-    if (amount === 0 && records === 0) continue
     total += amount
     count += records
     firstYear = Math.min(firstYear, year)
@@ -451,14 +500,17 @@ const CSS = `
    field of two short inputs, labelled; the hint for them sits under the bar. */
 .lg-years { display: inline-flex; align-items: center; gap: var(--space-tight); }
 .lg-years-label { font: var(--type-label); color: var(--ink-soft); }
-.lg-root .lg-year { width: calc(var(--size-control) * 2); padding-block: 0; font-variant-numeric: tabular-nums; }
+.lg-root .lg-year { width: max(9ch, calc(var(--size-control) * 2)); padding-block: 0; font-variant-numeric: tabular-nums; }
 .lg-years > span[aria-hidden] { color: var(--ink-faint); }
+.lg-years > label { display: none; font: var(--type-label); color: var(--ink-soft); }
 .lg-root > .lg-filter-bar:first-child { margin-top: 0; }
 .lg-scope { display: flex; flex-wrap: wrap; gap: var(--space-tight); margin: var(--space-heading) 0 0; }
 
 /* Above the table: the view switch, then the block's actions. */
 .lg-results-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-tight) var(--space-block); margin: var(--space-block) 0 0; }
 .lg-results-tools > .ui-actions { margin: 0; }
+.lg-root .lg-views { flex-wrap: wrap; max-width: 100%; }
+.lg-views > .lg-view { flex-grow: 1; }
 .lg-copy-status { margin: var(--space-tight) 0 0; font: var(--type-fine); color: var(--ink-soft); }
 .lg-root .lg-copy-fallback { width: 100%; margin: var(--space-tight) 0 0; }
 
@@ -477,7 +529,7 @@ const CSS = `
 .lg-table td, .lg-table th > button { padding-inline: var(--space-tight); }
 .lg-table th.ui-num > button { white-space: normal; }
 .lg-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-tight); padding-block: var(--space-row); font: var(--type-metadata); font-variant-numeric: tabular-nums; scroll-margin-top: var(--header-h); }
-.lg-pagination > div { display: flex; align-items: center; gap: var(--space-tight); }
+.lg-pagination > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-tight); }
 .lg-pagination .ui-button { min-height: var(--size-target); }
 .lg-pagination .ui-button:disabled { opacity: .55; cursor: default; }
 .lg-page-number { white-space: nowrap; }
@@ -524,12 +576,30 @@ const CSS = `
   .lg-card-share { display: block; font: var(--type-fine); color: var(--ink-soft); }
   .lg-card-meta { display: flex; flex-wrap: wrap; gap: var(--space-line) var(--space-block); margin-top: var(--space-tight); font: var(--type-fine); color: var(--ink-soft); }
 }
+@container (max-width: 32rem) {
+  .lg-years { flex-wrap: wrap; }
+  .lg-years-label { flex-basis: 100%; }
+  .lg-root .lg-year { flex: 1 1 0; }
+  .lg-fineprint .ui-sheet, .lg-fineprint .ui-sheet-facts { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+}
 @container (max-width: 430px) {
   .lg-card-top { grid-template-columns: minmax(0, 1fr); }
   .lg-card-value { text-align: left; }
   .lg-card-value strong { padding-top: 0; }
   .lg-pagination > div { width: 100%; gap: var(--sp-4); }
   .lg-pagination .ui-button { padding-inline: var(--sp-8); }
+}
+@container (max-width: 12rem) {
+  .lg-filter-bar .lg-years { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; }
+  .lg-years-label { grid-column: 1 / -1; }
+  .lg-years > label { display: block; }
+  .lg-years > span[aria-hidden] { display: none; }
+  .lg-root .lg-year { width: 100%; padding-inline: var(--sp-8); }
+  .lg-root .lg-filter-bar select.ui-input { font: var(--type-label); padding-left: var(--sp-8); padding-right: var(--sp-32); }
+  .lg-root .lg-search { padding-inline: var(--sp-8); }
+  .lg-root .lg-search::placeholder { font: var(--type-label); }
+  .lg-root .lg-views { border-radius: var(--radius-md); }
+  .lg-card-value strong { font: var(--type-strong); font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: anywhere; }
 }
 `
 
@@ -603,6 +673,7 @@ export function mountLedger (container, opts = {}) {
   }
 
   let flows = []                   // joined edge rows, set once data lands
+  let years = []
   let loadedData = null
   let donors = new Map()
   let editGroup = null
@@ -632,14 +703,14 @@ export function mountLedger (container, opts = {}) {
   root.innerHTML = `
     <div class="ui-filter-bar lg-filter-bar" role="group" aria-label="Receipt filters" data-ui-size="compact">
       <label class="ui-filter-search"><span class="lg-visually-hidden">Filter source or party</span>
-        <input class="ui-input lg-search" id="lg-q" type="search" autocomplete="off" placeholder="Filter by source or party" /></label>
+        <input class="ui-input lg-search" id="lg-q" type="search" autocomplete="off" placeholder="Source or party" /></label>
       <label class="ui-filter-field"><span class="lg-visually-hidden">Jurisdiction</span>
         <select class="ui-input" id="lg-jur">${Object.entries(JURISDICTIONS).map(([k, j]) =>
           `<option value="${k}"${k === state.jur ? ' selected' : ''}>${j.label}</option>`).join('')}</select></label>
       <label class="ui-filter-field" hidden><span class="lg-visually-hidden">Receipt type</span>
         <select class="ui-input" id="lg-receipt">
-          <option value="all">All receipt types</option>
-          <option value="donations">Donations only</option>
+          <option value="all">All receipts</option>
+          <option value="donations">Donations</option>
         </select></label>
       <label class="ui-filter-field"><span class="lg-visually-hidden">Industry</span>
         <select class="ui-input" id="lg-industry"><option value="">All industries</option></select></label>
@@ -653,12 +724,14 @@ export function mountLedger (container, opts = {}) {
           <option value="10000000">$10M+</option>
         </select></label>
       <div class="ui-filter-field lg-years" role="group" aria-labelledby="lg-years-label">
-        <span class="lg-years-label" id="lg-years-label">Return years</span>
+        <span class="lg-years-label" id="lg-years-label">Financial years starting in</span>
+        <label for="lg-year-from">From</label>
         <input class="ui-input lg-year" id="lg-year-from" type="number" inputmode="numeric"
-               min="${YEAR_MIN}" max="${YEAR_MAX}" placeholder="${YEAR_MIN}" aria-label="From return year" />
+               min="${YEAR_MIN}" max="${YEAR_MAX}" aria-label="From return year" />
         <span aria-hidden="true">–</span>
+        <label for="lg-year-to">To</label>
         <input class="ui-input lg-year" id="lg-year-to" type="number" inputmode="numeric"
-               min="${YEAR_MIN}" max="${YEAR_MAX}" placeholder="${YEAR_MAX}" aria-label="To return year" />
+               min="${YEAR_MIN}" max="${YEAR_MAX}" aria-label="To return year" />
       </div>
       <div class="ui-filter-actions">
         <button type="button" class="ui-button" data-variant="quiet" id="lg-clear" hidden>Clear filters</button>
@@ -684,6 +757,7 @@ export function mountLedger (container, opts = {}) {
     <input class="ui-input lg-copy-fallback" aria-label="Link to these receipts" readonly hidden />
     <p class="lg-selection"></p>
     <p class="lg-summary" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" class="ui-button" id="lg-use-year" hidden></button>
     ${pager('above results')}
     <div class="lg-tablewrap" role="region" aria-label="Political receipts">
       <div class="lg-status" role="status">Loading the ledger…</div>
@@ -716,6 +790,7 @@ export function mountLedger (container, opts = {}) {
   const clearBtn = $('#lg-clear')
   const exportBtn = $('#lg-export')
   const summaryEl = $('.lg-summary')
+  const useYearBtn = $('#lg-use-year')
   const scopeEl = $('#lg-scope-chip')
   const statusEl = $('.lg-status')
   const tableEl = $('.lg-table')
@@ -821,7 +896,8 @@ export function mountLedger (container, opts = {}) {
     donor.className = 'lg-card-donor'
     payer.appendChild(donor)
     const amount = el('div', 'lg-card-value')
-    amount.append(el('span', 'lg-card-label', state.view === 'flows' ? 'Disclosed receipts' : 'Total shown'), el('strong', null, AUD.format(r.total)))
+    const measure = state.donationsOnly ? 'Donations' : 'Disclosed receipts'
+    amount.append(el('span', 'lg-card-label', state.view === 'flows' ? measure : 'Total shown'), el('strong', null, AUD.format(r.total)))
     top.append(payer, amount)
     const recipient = el('div', 'lg-card-recipient')
     recipient.append(el('span', 'lg-card-label', state.view === 'flows' ? 'Received by' : 'Largest recipient'),
@@ -889,9 +965,11 @@ export function mountLedger (container, opts = {}) {
 
   function render () {
     hidePagers()
+    useYearBtn.hidden = true
     copyStatus.hidden = copyFallback.hidden = true
     copyBtn.textContent = 'Copy link'
-    selectionEl.textContent = [JURISDICTIONS[state.jur].label, state.donationsOnly ? 'Donations only' : '', state.party ? `To ${state.party}` : 'All parties', state.industry ? industryLabel(state.industry) : '', state.q ? `Matching “${state.q}”` : '', state.min ? `${AUD.format(state.min)} or more` : ''].filter(Boolean).join(' · ')
+    const measure = state.jur === 'federal' ? (state.donationsOnly ? 'Donations only' : 'All receipt types') : 'Selected sources'
+    selectionEl.textContent = [JURISDICTIONS[state.jur].label, measure, state.party ? `To ${state.party}` : 'All parties', state.industry ? industryLabel(state.industry) : '', state.q ? `Matching “${state.q}”` : '', state.min ? `${AUD.format(state.min)} or more` : ''].filter(Boolean).join(' · ')
     if (loading || loadError || paramError) {
       copyBtn.disabled = exportBtn.disabled = true
       compactSortEl.disabled = directionBtn.disabled = true
@@ -926,6 +1004,20 @@ export function mountLedger (container, opts = {}) {
       clearBtn.hidden = false
       return
     }
+    clearBtn.hidden = !hasFilters()
+    renderScope()
+    const period = ledgerPeriod(years, state)
+    if (period.unavailable) {
+      currentRows = []
+      exportBtn.disabled = compactSortEl.disabled = directionBtn.disabled = true
+      tableEl.hidden = cardsEl.hidden = true
+      summaryEl.textContent = period.text
+      if (period.alternative != null) {
+        useYearBtn.textContent = `Show ${financialYear(period.alternative)}`
+        useYearBtn.hidden = false
+      }
+      return
+    }
     const { flowCount, rows } = computeRows()
     currentRows = rows
     renderPage()
@@ -940,21 +1032,16 @@ export function mountLedger (container, opts = {}) {
       ? ' across all matches'
       : ` across all matches, aggregated from ${NUM.format(flowCount)} ${flowCount === 1 ? 'flow' : 'flows'}`))
 
-    const hasYearFilter = state.yearFrom != null || state.yearTo != null
-    const period = state.yearFrom != null && state.yearTo != null
-      ? `Return years ${yearsText({ firstYear: state.yearFrom, lastYear: state.yearTo })}`
-      : state.yearFrom != null ? `Return years from ${state.yearFrom}`
-      : state.yearTo != null ? `Return years up to ${state.yearTo}` : 'All recorded years'
-    summaryEl.appendChild(el('span', 'lg-period', hasYearFilter
-      ? `${period} · Only records with yearly amounts are included.`
-      : `${period} · Includes undated records where available.`))
+    const snapshot = state.jur !== 'federal' && meta.generated ? ` Snapshot from ${shortDate(meta.generated)}.` : ''
+    summaryEl.appendChild(el('span', 'lg-period', period.text + snapshot))
 
     captionEl.textContent = state.view === 'flows'
       ? 'Disclosed source to party flows matching the current filters'
       : 'Sources aggregated over the flows matching the current filters'
     cardsEl.setAttribute('aria-label', captionEl.textContent)
+  }
 
-    clearBtn.hidden = !hasFilters()
+  function renderScope () {
     scopeEl.hidden = !state.focusDonorId
     scopeEl.replaceChildren()
     if (state.focusDonorId) {
@@ -999,8 +1086,10 @@ export function mountLedger (container, opts = {}) {
         ? 'OPAX — Political receipts: disclosed source→party flows'
         : 'OPAX — Political receipts: sources aggregated over the filtered flows',
       state.jur !== 'federal'
-        ? `Source: ${meta.commission} disclosures (${meta.sourceShort}), ${meta.coverage}, top disclosed receipt sources, via opax.com.au${file}`
-        : `Source: AEC receipt disclosure returns ${YEAR_MIN}–${YEAR_MAX} (uncapped selected party receipts), via opax.com.au${file}`,
+        ? `Source: ${meta.commission} disclosures (${meta.sourceShort}), top disclosed receipt sources, via opax.com.au${file}`
+        : `Source: AEC annual returns ${yearList(years)} (uncapped selected party receipts), via opax.com.au${file}`,
+      ...(meta.generated ? [`Source snapshot: ${shortDate(meta.generated)}`] : []),
+      ledgerPeriod(years, state).text,
       `Exported ${new Date().toISOString().slice(0, 10)} · ${currentRows.length} rows · filters: ${describeFilters()} · sorted by ${sort.key} ${sort.dir}`,
       state.jur !== 'federal'
         ? `Caveat: ${meta.threshold} Totals are a floor, not a ceiling.`
@@ -1058,6 +1147,15 @@ export function mountLedger (container, opts = {}) {
   }
   yearFromEl.addEventListener('input', () => { state.yearFrom = readYear(yearFromEl); changed(yearFromEl) })
   yearToEl.addEventListener('input', () => { state.yearTo = readYear(yearToEl); changed(yearToEl) })
+
+  useYearBtn.addEventListener('click', () => {
+    const { alternative } = ledgerPeriod(years, state)
+    if (alternative == null) return
+    state.yearFrom = state.yearTo = alternative
+    yearFromEl.value = yearToEl.value = String(alternative)
+    changed()
+    yearFromEl.focus()
+  })
 
   clearBtn.addEventListener('click', () => {
     if (state.donationsOnly) {
@@ -1202,7 +1300,8 @@ export function mountLedger (container, opts = {}) {
       state: 'totals are a floor',
       originals: [{ label: 'Download the data (JSON)', href: JURISDICTIONS[state.jur].file }, register, { label: 'Methodology', href: '/methods' }],
       facts: [
-        ['Coverage', esc(state.jur !== 'federal' ? `${m.commission} (${m.sourceShort}), ${m.coverage}` : `AEC disclosures ${YEAR_MIN}–${YEAR_MAX}`)],
+        ...(state.jur !== 'federal' ? [['Register', esc(`${m.commission} (${m.sourceShort}), ${m.coverage}`)]] : []),
+        ['Dated receipts', esc(yearList(years))],
         ['Shown', esc(m.uncapped ? `All ${NUM.format(donors)} selected receipt sources` : `Top ${NUM.format(donors)} disclosed receipt sources`)],
         ...(measured ? [['Measured as', esc(measured)]] : []),
       ],
@@ -1253,6 +1352,7 @@ export function mountLedger (container, opts = {}) {
     cardsEl.replaceChildren()
     currentRows = []
     summaryEl.textContent = ''
+    useYearBtn.hidden = true
     fineEl.textContent = ''
     statusEl.hidden = false
     statusEl.textContent = 'Loading the ledger…'
@@ -1264,6 +1364,9 @@ export function mountLedger (container, opts = {}) {
       donors=donorLookup(data.nodes.filter(n=>n.kind==='donor'))
       loading = false
       loadedData = receiptGraph(data)
+      years = receiptYears(loadedData)
+      yearFromEl.placeholder = String(years[0] ?? '')
+      yearToEl.placeholder = String(years.at(-1) ?? '')
       meta = data.meta || {}
       if (!initialParamsApplied && routeParams.toString()) {
         const parsed = parseLedgerParams(routeParams, data)

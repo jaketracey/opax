@@ -373,7 +373,7 @@ test('grants server rendering supplies filtered D1 rows, canonical and noindex s
   const local = await tableDatabase({datasets: {grants: rows}}); env.TABLE_DB = local.db;
   t.after(async () => {delete env.TABLE_DB; await local.close();});
   const first=await get('/money/grants');checkHtml(first);
-  assert.match(first, /data-grants-table/);assert.match(first, /<caption>Awards<\/caption>/);
+  assert.match(first, /data-grants-table/);assert.match(first, /<caption>Funding records<\/caption>/);
   assert.equal((first.match(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/)?.[0].match(/<tr\b/g)||[]).length,50);
   const state = new URLSearchParams({'t.page': '2', 't.f.program': '["Fixture filtered program"]'});
   const expected = await (await tableApi(new Request('https://local.invalid/api/table/grants?' + state), {TABLE_DB: local.db})).json();

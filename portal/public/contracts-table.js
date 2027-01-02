@@ -1,3 +1,4 @@
+import {panelNotice} from './contract-panels.js?v=beac379faa';
 import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=a72805bf43';
 import { shortDate } from './format.js';
 /** The contracts page's note under its title (index.html carries it word for
@@ -54,6 +55,7 @@ export function supplierNoticeHTML(contracts, search) {
   if (!noticeNumber.test(id)) return '';
   const award = contracts.find(c => c.id === id && !placeholderContract(c));
   if (!award) return '<p class="ui-lede">No exact match for this contract number in OPAX’s records for this supplier.</p>';
+  const panel = panelNotice(award);
   const url = ausTenderURL(award);
   const action = new URL(url).pathname.toLowerCase().startsWith('/search/') ? 'Find' : 'Read notice';
   const start = noticeDate(award.start_date), end = noticeDate(award.end_date);
@@ -62,9 +64,12 @@ export function supplierNoticeHTML(contracts, search) {
     style: 'currency', currency: 'AUD', minimumFractionDigits: Number.isInteger(award.amount) ? 0 : 2,
   }) : 'Not recorded';
   return `<section class="ui-lede ui-card" data-contract-notice>
-    <h2 class="ui-card-title">${esc(contractTitle(award))}</h2>
+    <h2 class="ui-card-title">${esc(panel ? panel.name : contractTitle(award))}</h2>
     <p class="ui-card-text">${esc([award.agency, term].filter(Boolean).join(' · '))}</p>
-    <p class="ui-card-text">Recorded award value <strong>${value}</strong>. Actual payments can differ.</p>
+    ${panel
+      ? `<p class="ui-card-text">Panel estimate <strong>${value}</strong></p>
+         <p class="ui-card-text">The notice covers participating agencies and gives no amount for an individual airline.</p>`
+      : `<p class="ui-card-text">Recorded award value <strong>${value}</strong>. Actual payments can differ.</p>`}
     <p class="ui-card-text"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${action} ${id} on AusTender</a></p>
   </section>`;
 }
@@ -74,6 +79,8 @@ export function contractRows(contracts) {
     const row = {id: String(contract.id || ''), title: contractTitle(contract), agency: String(contract.agency || 'Not recorded'),
       amount: Number(contract.amount) || 0, start_date: contractDate(contract.start_date), end_date: contractDate(contract.end_date),
       supplier_id: contract.supplier_id || null, url: contract.url || null, link_scope: contract.link_scope || null};
+    const panel = panelNotice(contract);
+    if (panel) row.value_basis = panel.basis;
     row.url = ausTenderURL(row);
     return row;
   });
@@ -96,14 +103,17 @@ export function contractsTableConfig({supplierId, rows, count = rows?.length || 
       {key: 'start_date', label: 'Start date', type: 'date'},
       {key: 'end_date', label: 'End date', type: 'date'},
       {key: 'id', label: 'CN id', type: 'text'},
+      {key: 'value_basis', label: 'Value basis', type: 'text', sortable: false},
     ],
     ...(client ? {rows} : {source: {endpoint: '/api/table/contracts', ...(supplierId ? {params: {supplier: supplierId}} : {})}}),
     columnsVisible: ['title', ...(supplierId ? [] : ['supplier']), 'agency', 'amount', 'start_date', 'end_date'], pageSize: 50,
     defaultSort: {key: supplierId ? 'start_date' : 'amount', dir: 'desc'}, urlKey: 't',
     primaryLink: ausTenderURL,
-    primaryLinkCaption: (row, link) => new URL(link).pathname.toLowerCase().startsWith('/search/')
-      ? `Search AusTender for ${row.id}`
-      : `AusTender notice ${row.id}`,
+    primaryLinkCaption: (row, link) => {
+      const label = new URL(link).pathname.toLowerCase().startsWith('/search/')
+        ? `Search AusTender for ${row.id}` : `AusTender notice ${row.id}`;
+      return row.value_basis ? row.value_basis + ' ' + label : label;
+    },
     phone: {figure: ['amount'], meta: [...(supplierId ? [] : ['supplier']), 'agency',
       {key:'start_date', label:'Start'}, {key:'end_date', label:'End'}]},
     export: {filename: supplierId ? 'supplier-contracts.csv' : 'contracts.csv'},
