@@ -1,11 +1,16 @@
-import { contractTerm, contractReference } from './contracts';
+import {
+  contractTerm,
+  contractReference,
+  abnLabel,
+  searchedAbn,
+} from './contracts';
 import { RouteOptions } from '../../navigation/preview';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { catalogs } from '../../api/runtime';
 import { BarSeries } from '../../design/charts';
-import { PopUpButton, SegmentedPicker } from '../../design/controls';
+import { Button, PopUpButton, SegmentedPicker } from '../../design/controls';
 import { formatMoney, formatMoneyCompact } from '../../design/format';
 import { FigureBlock } from '../../design/record';
 import { LinkRow, MoneyRow, ValueRow } from '../../design/rows';
@@ -254,7 +259,7 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
   );
   const [table, setTable] = useState(false);
   const search = useMoneySearch(
-    view === 'contracts' ? 'Contracts' : 'Suppliers',
+    view === 'contracts' ? 'Supplier, ABN or contract' : 'Supplier name or ABN',
     'button',
   );
   const { clear } = search;
@@ -279,15 +284,24 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
     | ({ kind: 'contract' } & NonNullable<typeof profile>['contracts'][number]);
   const rows = useMemo((): Row[] => {
     if (!profile || view === 'years') return [];
+    const abn = searchedAbn(search.query);
     if (view === 'suppliers')
       // Individuals are never a row (journeys/money.md 4.7): a footnote
       // counts them; their contracts stay under Contracts.
       return profile.suppliers
-        .filter((s) => s.organisation && matches(search.query, s.name))
+        .filter(
+          (s) =>
+            s.organisation &&
+            ((!!abn && abn === s.sourceAbn) || matches(search.query, s.name)),
+        )
         .sort((a, b) => b.total - a.total)
         .map((s) => ({ kind: 'supplier' as const, ...s }));
     return contracts
-      .filter((c) => matches(search.query, c.supplier, c.title, c.id))
+      .filter(
+        (c) =>
+          (!!abn && abn === c.sourceAbn) ||
+          matches(search.query, c.supplier, c.title, c.id),
+      )
       .sort((a, b) => b.value - a.value)
       .map((c) => ({ kind: 'contract' as const, ...c }));
   }, [profile, contracts, view, search.query]);
@@ -480,10 +494,9 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
                         title="Show all contracts"
                         detail={
                           // A link may carry the supplier's id alone.
-                          supplierFilter.name ??
                           profile?.suppliers.find(
                             (s) => s.id === supplierFilter.id,
-                          )?.name
+                          )?.name ?? supplierFilter.name
                         }
                         onPress={() => setSupplierFilter(null)}
                         testID="agency-clear-supplier"
@@ -500,17 +513,37 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
         }
         empty={
           view !== 'years' && searching ? (
-            <EmptyState
-              message={`No ${noun}s match “${search.query.trim()}”.`}
-              testID="agency-empty"
-            />
+            <>
+              <EmptyState
+                message={`No ${noun}s match “${search.query.trim()}”.`}
+                testID="agency-empty"
+              />
+              {searchedAbn(search.query) ? (
+                <Text wordSafe variant="footnote">
+                  ABN search covers organisations with a reported ABN. Try the
+                  supplier’s name.
+                </Text>
+              ) : null}
+              <Button
+                label="Clear search"
+                variant="plain"
+                onPress={clear}
+                testID="agency-clear-search"
+              />
+            </>
           ) : null
         }
         render={(r, i) =>
           r.kind === 'supplier' ? (
             <MoneyRow
               name={r.name}
-              detail={counted(r.count, 'contract')}
+              detail={
+                r.panelEstimate
+                  ? `Panel-wide estimate · ${r.panelNotice}`
+                  : [counted(r.count, 'contract'), abnLabel(r.sourceAbn)]
+                      .filter(Boolean)
+                      .join(' · ')
+              }
               amount={r.total}
               href={moneyRecordRoute(
                 { rid: r.id, agency: profile!.id },
@@ -522,7 +555,10 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
             <MoneyRow
               name={r.supplier}
               detail={[
-                r.title && !contractReference(r.title) ? r.title : '',
+                r.panelEstimate ? 'Panel-wide estimate' : abnLabel(r.sourceAbn),
+                r.title && !r.panelEstimate && !contractReference(r.title)
+                  ? r.title
+                  : '',
                 r.id,
                 contractTerm(r),
               ]

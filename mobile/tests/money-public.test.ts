@@ -15,6 +15,7 @@ import {
   isOrganisation,
   publicRecipient,
   unnamedRecipient,
+  unnamedSupplier,
 } from '../src/features/money-public/privacy';
 import {
   moneyFromWebPath,
@@ -142,6 +143,130 @@ describe('public-money privacy before presentation', () => {
     expect(d.programName('This is a program', 'activity:x')).toBe(
       'This is a program',
     );
+  });
+  test('agency identity suppresses a private supplier even when its trading name resembles a company', () => {
+    const input = raw('/agencies/a-f482bfad86ca42f448da.json');
+    const base = input.suppliers[0];
+    const row = {
+      ...base,
+      name: 'Example Trading Pty Ltd',
+      abn: '12345678901',
+      identity: { kind: 'individual', method: 'source' },
+    };
+    const contract = {
+      ...input.contracts[0],
+      supplier: row.name,
+      supplier_id: row.id,
+      title: 'Private example',
+    };
+    const decode = (s: unknown) =>
+      d.decodeAgency({ ...input, suppliers: [s], contracts: [contract] });
+    const profile = decode(row);
+    expect(profile.suppliers[0]).toMatchObject({
+      organisation: false,
+      registerId: null,
+      name: unnamedSupplier,
+    });
+    expect(profile.contracts[0]).toMatchObject({
+      supplier: unnamedSupplier,
+      title: '',
+    });
+    expect(JSON.stringify(profile)).not.toContain(row.abn);
+    const inferred = decode({
+      ...row,
+      identity: { method: 'abr_main_rule', kind: 'company' },
+    });
+    expect(inferred.suppliers[0]!.sourceAbn).toBeFalsy();
+    expect(inferred.contracts[0]!.sourceAbn).toBeFalsy();
+    const reported = decode({
+      ...row,
+      identity: { method: 'source', kind: 'company', type: 'PRV' },
+    });
+    expect(reported.suppliers[0]!.sourceAbn).toBe(row.abn);
+    expect(reported.contracts[0]!.sourceAbn).toBe(row.abn);
+    const conflict = decode({
+      ...row,
+      abn_type: 'IND',
+      identity: { method: 'source', kind: 'government', type: 'CGE' },
+    });
+    expect(conflict.suppliers[0]?.organisation).toBe(false);
+    expect(conflict.contracts[0]?.sourceAbn).toBeFalsy();
+  });
+  test('only the exact historical panel notices get the estimate qualification', () => {
+    const input = raw('/agencies/a-f482bfad86ca42f448da.json');
+    const original = input.contracts.find(
+      (r: { id: string }) => r.id === 'CN3362717',
+    );
+    const supplier = {
+      ...input.suppliers[0],
+      id: 's-b219325e4d97e627825f',
+      name: 'Airline Pty Ltd',
+      count: 1,
+      total: 3000000000,
+      abn: '12345678901',
+      identity: { kind: 'company', method: 'source' },
+    };
+    const current = {
+      ...original,
+      id: 'CN4288213',
+      supplier_id: supplier.id,
+      supplier: supplier.name,
+      amount: supplier.total,
+    };
+    const profile = d.decodeAgency({
+      ...input,
+      contracts: [original, current],
+      suppliers: [
+        ...input.suppliers.map((s: { id: string }) =>
+          s.id === original.supplier_id
+            ? {
+                ...s,
+                name: 'Air Travel Panel Providers',
+                abn: null,
+                identity: {
+                  method: 'exact_name',
+                  kind: 'individual',
+                  type: null,
+                  legal_name: null,
+                },
+              }
+            : s,
+        ),
+        supplier,
+      ],
+    });
+    for (const c of profile.contracts)
+      expect(c).toMatchObject({
+        supplier: 'Air Travel Panel Providers',
+        panelEstimate: true,
+      });
+    expect(profile.suppliers.at(-1)).toMatchObject({
+      registerId: null,
+      receiptLinks: [],
+      name: 'Air Travel Panel Providers',
+    });
+    const personal = d.decodeAgency({
+      ...input,
+      contracts: [original],
+      suppliers: [
+        {
+          ...supplier,
+          id: original.supplier_id,
+          total: original.amount,
+          identity: { method: 'source', kind: 'individual', type: 'IND' },
+        },
+      ],
+    });
+    expect(personal.suppliers[0]!.organisation).toBe(false);
+    expect(personal.contracts[0]!.supplier).toBe(unnamedSupplier);
+    expect(personal.contracts[0]!.panelEstimate).toBe(false);
+    const updated = d.decodeAgency({
+      ...input,
+      contracts: [{ ...current, amount: 1 }],
+      suppliers: [{ ...supplier, total: 1 }],
+    });
+    expect(updated.contracts[0]!.supplier).toBe(supplier.name);
+    expect(updated.contracts[0]!.panelEstimate).toBeFalsy();
   });
   test('unknown monthly recipients default conservatively', () => {
     const largest = d.decodeLargest(raw('/social/grants-largest.json'));

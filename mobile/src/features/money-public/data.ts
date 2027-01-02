@@ -12,6 +12,7 @@ import {
 } from '../../api/validation';
 import {
   publicRecipient,
+  individualType,
   isOrganisation,
   unnamedRecipient,
   unnamedSupplier,
@@ -349,21 +350,82 @@ function contractDate(value: unknown) {
 
 export function decodeAgency(v: unknown) {
   const d = object(v);
+  // The notices describe estimated costs for all participating agencies
+  // and airlines. One supplier ID in this export points to an airline.
+  // Keep the native grouping keys, but never assign the estimate to it.
+  const panels = new Map<string, { id: string; amount: number }>();
+  if (
+    d.id === 'a-f482bfad86ca42f448da' &&
+    d.name === 'Commonwealth of Australia' &&
+    Array.isArray(d.contracts)
+  ) {
+    for (const c of d.contracts) {
+      if (
+        (c?.id === 'CN4288213' &&
+          c.supplier_id === 's-b219325e4d97e627825f' &&
+          c.amount === 3_000_000_000) ||
+        (c?.id === 'CN3362717' &&
+          c.supplier_id === 's-6d7510bf1e608a3f0867' &&
+          c.amount === 4_459_948_872)
+      )
+        panels.set(c.supplier_id, { id: c.id, amount: c.amount });
+    }
+  }
   const suppliers = array((v) => {
     const s = object(v),
       id = nonempty(s.id),
       name = nonempty(s.name),
-      organisation = isOrganisation(name, opt(s.entity_type), abnType(s), id);
+      identity = s.identity == null ? {} : object(s.identity),
+      kind = opt(identity.kind),
+      type = opt(identity.type),
+      direct = identity.method === 'source',
+      panelEstimate =
+        panels.has(id) && panels.get(id)?.amount === s.total && s.count === 1,
+      // The older published panel has a placeholder name match marked
+      // individual with no ABN or legal name. Only recognise that exact
+      // public group, with its single reviewed notice and amount.
+      groupPlaceholder =
+        panelEstimate &&
+        panels.get(id)?.id === 'CN3362717' &&
+        name === 'Air Travel Panel Providers' &&
+        identity.method === 'exact_name' &&
+        !identity.legal_name &&
+        !type &&
+        !s.abn,
+      // Nested privacy flags take precedence over an organisation-like name.
+      // A name-based ABR match cannot establish the reported supplier ABN.
+      organisation =
+        (groupPlaceholder || !individualType(kind, type)) &&
+        !individualType(opt(s.entity_type), abnType(s)) &&
+        !id.startsWith('person:') &&
+        (panelEstimate ||
+          isOrganisation(name, opt(s.entity_type), abnType(s), id) ||
+          (direct &&
+            !!type &&
+            ['government', 'council', 'university', 'health service'].includes(
+              kind,
+            ))),
+      abn =
+        organisation &&
+        !panelEstimate &&
+        typeof s.abn === 'string' &&
+        /^\d{11}$/.test(s.abn)
+          ? s.abn
+          : null;
     return {
       id,
-      name: organisation ? name : unnamedSupplier,
+      name: !organisation
+        ? unnamedSupplier
+        : panelEstimate
+          ? 'Air Travel Panel Providers'
+          : name,
       organisation,
-      registerId:
-        organisation && typeof s.abn === 'string' && /^\d{11}$/.test(s.abn)
-          ? `abn:${s.abn}`
-          : null,
+      panelEstimate,
+      panelNotice: panelEstimate ? panels.get(id)?.id : undefined,
+      sourceAbn: direct && isOrganisation('', kind, type) ? abn : null,
+      registerId: abn ? `abn:${abn}` : null,
       receiptLinks:
-        organisation && Array.isArray(s.donor_links)
+        organisation && !panelEstimate && Array.isArray(s.donor_links)
           ? s.donor_links.flatMap((link) =>
               typeof link?.id === 'string' && link.id.startsWith('donor:')
                 ? [link.id as string]
@@ -397,14 +459,31 @@ export function decodeAgency(v: unknown) {
       const c = object(v),
         name = nonempty(c.supplier),
         supplierId = opt(c.supplier_id),
+        linked = supplierEntities.get(supplierId),
+        panelEstimate =
+          !!linked?.organisation &&
+          !!linked.panelEstimate &&
+          linked.total === c.amount &&
+          linked.panelNotice === c.id,
+        sameSupplier = linked?.name === name || panelEstimate,
         organisation =
-          supplierEntities.get(supplierId)?.organisation !== false &&
-          isOrganisation(name, opt(c.entity_type), abnType(c), supplierId);
+          linked?.organisation !== false &&
+          !individualType(opt(c.entity_type), abnType(c)) &&
+          !supplierId.startsWith('person:') &&
+          ((sameSupplier && linked?.organisation) ||
+            isOrganisation(name, opt(c.entity_type), abnType(c), supplierId));
       return {
         id: nonempty(c.id),
         supplierId,
+        panelEstimate,
+        sourceAbn:
+          organisation && sameSupplier ? (linked?.sourceAbn ?? null) : null,
         title: organisation ? nonempty(c.title) : '',
-        supplier: organisation ? name : unnamedSupplier,
+        supplier: !organisation
+          ? unnamedSupplier
+          : panelEstimate
+            ? linked!.name
+            : name,
         value: number(c.amount),
         start: contractDate(c.start_date),
         end: contractDate(c.end_date),
