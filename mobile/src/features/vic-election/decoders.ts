@@ -78,7 +78,77 @@ const contest = shape({
 // records. Keep the portal's date, source, preference and margin constraints.
 // The final VEC directory uses a different path from the earlier results.
 // Match the exact index or the named district, as the portal does.
-const vecIndex = 'https://www.vec.vic.gov.au/results/2026-results';
+export const vecIndex = 'https://www.vec.vic.gov.au/results/2026-results';
+export const decodeDeclarations = shape({
+  election_day: literal('2026-11-28'),
+  fetched: day,
+  source: literal('Victorian Electoral Commission'),
+  licence: literal('CC BY 4.0 (https://vec.vic.gov.au/legal)'),
+  index: literal(vecIndex),
+  seats: object,
+});
+const declarationRow = shape({
+  members: array(shape({ name: nonempty, party: nonempty })),
+  url: https,
+  chamber: literal('vic_la', 'vic_lc'),
+});
+
+// A declaration describes the election, never the current roster. Bind it to
+// the guide by chamber and canonical seat, then reconcile the district count.
+export function declarationFor(
+  data: Decoded<typeof decodeDeclarations>,
+  seat: SeatDetail,
+  today: string,
+  result?: Contest,
+) {
+  if (data.fetched < data.election_day || data.fetched > today) return null;
+  const district = seat.kind === 'district';
+  const chamber = district ? 'la' : 'lc';
+  const area = seat.name.replaceAll(' ', '-');
+  if (
+    area.toLowerCase() !== seat.slug ||
+    seat.electorate_url !==
+      `/subject/electorate/vic-vic-${chamber}-vic-${seat.slug}`
+  )
+    return null;
+  const path = district
+    ? `district-election-page/results-by-district/${area}-District-results`
+    : `region-election-page/region-summary-page/${area}-Region-results`;
+  try {
+    const raw = object(data.seats[seat.name]);
+    const row = declarationRow(raw);
+    const names = new Set(row.members.map((m) => m.name.trim().toLowerCase()));
+    if (
+      row.chamber !== `vic_${chamber}` ||
+      row.url !== `${vecIndex}/${path}` ||
+      row.members.length !== (district ? 1 : 5) ||
+      names.size !== row.members.length
+    )
+      return null;
+    if (district) {
+      const votes = count(raw.votes),
+        other = count(raw.against_votes);
+      if (
+        !result ||
+        result.date !== data.election_day ||
+        result.kind !== 'general' ||
+        result.url !== row.url ||
+        result.party !== row.members[0]!.party ||
+        result.against !== raw.against ||
+        result.share !== raw.share ||
+        result.against_share !== raw.against_share ||
+        votes <= other ||
+        Math.abs((100 * votes) / (votes + other) - result.share) > 0.00501 ||
+        Math.abs(result.share + result.against_share - 100) > 0.01
+      )
+        return null;
+    }
+    return row;
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+}
 const currentContest = (v: unknown, district: string) => {
   const r = contest(v);
   const u = new URL(r.url);

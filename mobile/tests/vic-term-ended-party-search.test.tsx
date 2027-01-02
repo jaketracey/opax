@@ -791,7 +791,7 @@ describe('the Parties and Electorates lists while the term has ended', () => {
       const drawn = draw(seat, ended);
       expect(drawn.text).toContain(`Last members: ${count}`);
       expect(drawn.label).toBe(
-        `${seat.name}, Victorian Legislative Council, Last members: ${count}`,
+        `${seat.name}, Victorian Legislative Council, Last members: ${count}, 2026 Council result`,
       );
       // Without the index a region's row cannot know.
       expect(electorateLines(seat).member).toBe(`${count} members`);

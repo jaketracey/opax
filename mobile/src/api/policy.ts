@@ -62,6 +62,7 @@ const staticPaths = new Set([
   '/parliament/sitting-days.json',
 
   '/access.json',
+  '/vic-declarations-2026.json',
   '/search-catalog/manifest.json',
   // Reviewed immutable state graph exports for the native money map: no Worker/model/auth request.
   '/graph/money.qld.json',
