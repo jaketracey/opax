@@ -19,6 +19,7 @@ import {
 } from './model';
 import { VIC_ELECTION_INSTANTS } from './state';
 import { ElectionStatus } from './Status';
+import { DeclaredMembers } from './DeclaredMembers';
 import { ElectionResults } from './Results';
 import { Candidates } from './Candidates';
 import { KeyDates } from './KeyDates';
@@ -120,6 +121,15 @@ export default function Seat() {
                 !context.current_result
               }
             />
+            {state === 'results_final' &&
+            now.getTime() >= Date.parse('2026-12-17T00:00:00+11:00') &&
+            (s.kind === 'region' || context.current_result) ? (
+              <DeclaredMembers
+                seat={s}
+                contest={context.current_result}
+                now={now}
+              />
+            ) : null}
             <ElectionResults o={o} seat={s} now={now} />
             {s.kind === 'district' ? (
               <Block title={c.lastResult} testID="vic-seat-result">

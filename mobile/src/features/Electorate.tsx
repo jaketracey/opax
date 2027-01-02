@@ -737,7 +737,11 @@ function ElectoratePage({
         <InsetGroup>
           <LinkRow
             title={`${guide.label} for ${identity.name}`}
-            detail="Votes after preferences and the official result"
+            detail={
+              guide.council
+                ? 'Five elected members and the official result'
+                : 'Votes after preferences and the official result'
+            }
             href={vicSeatRoute(guide.district)}
             testID="electorate-vic-result"
           />

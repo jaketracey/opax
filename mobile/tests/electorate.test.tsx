@@ -605,6 +605,32 @@ test('a chosen date shows the members on that date and Back to today', async () 
   await act(async () => r.unmount());
 });
 
+test('a current Victorian region links to the five elected Council members, but historical views do not', async () => {
+  const region = seat('Southern Metropolitan', 'vic');
+  const detail = c.decodeElectorate(pinned(seat('Richmond', 'vic').detail_url));
+  mock.electorateFor.mockResolvedValue(
+    result(c.electorateFor({ ...detail, ...region })),
+  );
+  mockParams.id = region.electorate_id;
+  const r = await render(<Electorate />);
+  const guide = r.root.findByProps({ testID: 'electorate-vic-result' });
+  expect(guide.props.title).toContain(
+    '2026 Council result for Southern Metropolitan',
+  );
+  expect(guide.props.href).toEqual({
+    pathname: '/vic-election/[district]',
+    params: { district: 'southern-metropolitan' },
+  });
+  await act(async () =>
+    chooseElectorateDate(
+      seat('Southern Metropolitan', 'vic').electorate_id,
+      '2020-05-01',
+    ),
+  );
+  expect(has(r, 'electorate-vic-result')).toBe(false);
+  await act(async () => r.unmount());
+});
+
 test('a Victorian district opens the matching 2026 result only on the current view', async () => {
   load('Richmond', 'vic');
   const r = await render(<Electorate />);

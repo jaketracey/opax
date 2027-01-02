@@ -657,29 +657,36 @@ export function matchingParties(rows: PartyRow[], f: Filters, query: string) {
               : 0) || a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
     );
 }
-/** These Assembly results live in the state guides, outside the federal
- * contest files. Match only current districts with their canonical URL.
+/** These state results live in the state guides, outside the federal
+ * contest files. Match only current seats with their canonical URL.
  * A directory result must lead to the same guide from the seat page. */
 export function stateElectionGuide(seat: Electorate) {
   const state = seat.jurisdiction;
+  const council = state === 'vic' && seat.chamber === 'vic_lc';
   if (
     (state !== 'vic' && state !== 'nsw') ||
     seat.status !== 'current' ||
     seat.state_code !== state ||
-    seat.chamber !== `${state}_la` ||
+    (!council && seat.chamber !== `${state}_la`) ||
     seat.url !== `/subject/electorate/${seat.slug}`
   )
     return null;
   const district = seat.name.toLowerCase().replaceAll(' ', '-');
   if (
     !/^[a-z]+(?:-[a-z]+)*$/.test(district) ||
-    seat.slug !== `${state}-${state}-la-${state}-${district}`
+    seat.slug !==
+      `${state}-${state}-${council ? 'lc' : 'la'}-${state}-${district}`
   )
     return null;
   return {
     state,
     district,
-    label: state === 'vic' ? '2026 election result' : '2023 election result',
+    council,
+    label: council
+      ? '2026 Council result'
+      : state === 'vic'
+        ? '2026 election result'
+        : '2023 election result',
   };
 }
 

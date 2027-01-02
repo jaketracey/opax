@@ -706,6 +706,24 @@ describe('static directory transforms', () => {
     expect(rows.find((p) => p.name === 'Labor')?.members).toBe(0);
     expect(rows.find((p) => p.name === 'Labor')?.speeches).toBe(0);
   });
+  test('the results filter includes the eight current Victorian Council regions', () => {
+    const council = index.electorates.filter(
+      (e) => e.chamber === 'vic_lc' && e.status === 'current',
+    );
+    const region = council[0]!;
+    const filtered = matchingElectorates(
+      [
+        ...council,
+        { ...region, chamber: 'vic_la' },
+        { ...region, status: 'historical' },
+        { ...region, slug: council[1]!.slug },
+      ],
+      { results: '1' },
+      '',
+    );
+    expect(filtered).toHaveLength(8);
+    for (const seat of council) expect(filtered).toContain(seat);
+  });
   test('the results filter and sort include the Assembly guides without changing the source counts', () => {
     const nsw = index.electorates.find(
       (e) => e.chamber === 'nsw_la' && e.name === 'Sydney',
