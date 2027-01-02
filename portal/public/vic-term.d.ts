@@ -14,7 +14,7 @@ export function vicTermEndDay(): {long: string; short: string};
 export function vicIsMember(rep: NonNullable<VicTermRow['representatives']>[number], person: {name: string; pid?: string | null}): boolean;
 
 export interface VicDeclaration {
-  chamber: 'vic_la' | 'vic_lc'; url: string; members: {name: string; party: string}[];
+  chamber: 'vic_la' | 'vic_lc'; url: string; fetched: string; members: {name: string; party: string}[];
   votes?: number; against_votes?: number; share?: number; against?: string; against_share?: number; margin?: number;
 }
 export const VIC_RESULTS: string;

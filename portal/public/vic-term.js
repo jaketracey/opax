@@ -10,6 +10,7 @@
  * test/vic-term.test.mjs checks the rule over every Victorian seat in the published roster and index.
  */
 import { VIC_ASSEMBLY_EXPIRED_AT, vicAssemblyEnded, vicCouncilEnded, vicAssemblyExpiredPhrase, vicCouncilExpiredPhrase } from './vic-election.js?v=7e7ebc4ef3';
+import { shortDate } from './format.js';
 import { rosterFold, rosterIsPerson } from './roster-party.js';
 
 /** Whether a seat row's representative is this person. The state roster's own ID decides where the person
@@ -120,13 +121,16 @@ export const VIC_DECLARATIONS = '/vic-declarations-2026.json';
 export function declarationFor(seat, data, now = Date.now()) {
   if (seat?.jurisdiction !== 'vic' || seat.status !== 'current' || data?.election_day !== '2026-11-28') return null;
   // Do not show an election result in a replay from before its snapshot.
+  if (typeof data.fetched !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.fetched)) return null;
   const available = Date.parse(data.fetched + 'T00:00:00+11:00');
-  if (!Number.isFinite(available) || data.fetched < data.election_day || now < available) return null;
+  if (!Number.isFinite(available) || data.fetched < data.election_day || now < available ||
+      new Date(data.fetched + 'T00:00:00Z').toISOString().slice(0, 10) !== data.fetched) return null;
   const row = data.seats?.[seat.name];
   const district = seat.chamber === 'vic_la';
   if (!row || (!district && seat.chamber !== 'vic_lc') || row.chamber !== seat.chamber ||
       !Array.isArray(row.members) || row.members.length !== (district ? 1 : 5) ||
-      !row.members.every(m => typeof m?.name === 'string' && m.name && typeof m.party === 'string' && m.party)) return null;
+      !row.members.every(m => typeof m?.name === 'string' && m.name.trim() && typeof m.party === 'string' && m.party.trim()) ||
+      new Set(row.members.map(m => m.name.trim())).size !== row.members.length) return null;
   const area = seat.name.replaceAll(' ', '-');
   const path = district ? `district-election-page/results-by-district/${area}-District-results`
     : `region-election-page/region-summary-page/${area}-Region-results`;
@@ -136,7 +140,7 @@ export function declarationFor(seat, data, now = Date.now()) {
       Math.abs(row.share - 100 * row.votes / (row.votes + row.against_votes)) > 0.00501 ||
       Math.abs(row.against_share + row.share - 100) > 0.01)) return null;
   if (row.url !== VIC_RESULTS + '/' + path) return null;
-  return row;
+  return { ...row, fetched: data.fetched };
 }
 
 // The permanent seat is still the address. Keep election day separate from
@@ -170,6 +174,6 @@ export function declarationBody(row, esc) {
     : '<p>All five members are listed in the order they were elected.</p>';
   return `<h2 class="ui-section-title">Elected on 28 November 2026</h2>
     <ul class="ui-list" data-rule="none">${elected}</ul>${count}
-    <p class="ui-page-meta"><a href="${url}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p>
+    <p class="ui-page-meta">Results checked <time datetime="${esc(row.fetched)}">${esc(shortDate(row.fetched))}</time> · <a href="${url}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p>
     <p><a href="https://www.parliament.vic.gov.au/members/member-search/">Find your current representatives in the Victorian Parliament</a></p>`;
 }

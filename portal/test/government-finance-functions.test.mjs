@@ -125,3 +125,52 @@ test('function bars are published divisions against the published total, largest
  // No published total: bars scale to the largest part and carry no share.
  assert.deepEqual(functionBreakdown([row('division','A',10,'A'),row('division','B',5,'B')]).bars.map(b=>[b.share,b.width]),[[null,1],[null,0.5]]);
 });
+
+test('overlapping education rows identify each series and ABS value before and after hydration',async()=>{
+ const query='?level=Commonwealth&gfsFunction.q=Tertiary+education+2024-25';
+ const result=await page(fixture(),query),dom=new JSDOM(result.prerender,{url:'https://opax.test/register/government-finance'+query});
+ const {document}=dom.window,original=globalThis.MutationObserver;
+ const check=()=>{
+  const rows=[...document.querySelectorAll('#government-function-table tbody tr')];
+  assert.equal(rows.length,2);
+  const sources=new Map([
+   ['55120DO095_202425.xlsx · Table_7!K10','Education operating expenses'],
+   ['55120DO002_202425.xlsx · Table_4!K27','Expenses by function']
+  ]);
+  for(const row of rows){
+   const locator=row.querySelector('[data-label="Original cell"] a').textContent;
+   assert.ok(sources.has(locator),locator);
+   assert.ok(row.querySelector('[data-label="Function as published"]').textContent.includes(sources.get(locator)));
+   assert.equal(row.querySelector('[data-label="Amount (AUD)"]').textContent,'$17.5bn');
+   assert.equal(row.querySelector('[data-label="Published value (AUD million)"]').textContent,'17,491');
+   sources.delete(locator);
+  }
+  assert.match(document.querySelector('#gfs-function-series + p').textContent,/same education spending/);
+ };
+ try{
+  check();
+  globalThis.MutationObserver=dom.window.MutationObserver;
+  hydrateRegisterTables(document);await new Promise(setImmediate);check();
+ }finally{document.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=original;dom.window.close();}
+});
+
+test('source disclosures keep state debt and ACT education separate from other workbooks',async()=>{
+ const h=fixture(),doc=new JSDOM((await page(h)).prerender).window.document;
+ try{
+  for(const [section,rows,area] of [['gfs-compare',h.rows,'Australia'],['gfs-functions',h.function_rows,'Australian Capital Territory']]){
+   const sources=rows.filter(r=>r.reference_year==='2024-25' && r.level_of_government==='State'
+    && r.sector==='General government' && r.jurisdiction===area);
+   const files=new Set(sources.map(r=>r.workbook));assert.equal(files.size,2);
+   const blocks=[...doc.querySelectorAll('[aria-labelledby="'+section+'"] .gfs-cells p')];
+   for(const r of sources){
+    const block=blocks.find(p=>p.textContent.includes(r.workbook));
+    assert.ok(block);
+    assert.ok(block.textContent.includes(r.consolidation));
+    assert.ok(block.textContent.includes(r.sha256));
+    assert.ok([...block.querySelectorAll('a')].every(a=>a.href===r.source_url));
+    const link=[...block.querySelectorAll('a')].find(a=>a.textContent.endsWith(r.sheet+'!'+r.cell));
+    assert.ok(link.textContent.includes(r.value.toLocaleString('en-AU')+' AUD million'));
+   }
+  }
+ }finally{doc.defaultView.close();}
+});
