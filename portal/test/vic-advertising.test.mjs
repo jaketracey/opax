@@ -257,3 +257,51 @@ test('advertiser search keeps the combined spend distinct from individual exampl
  const csv=toCSV(advertisers,govAdvertisingTableConfig(rows));
  assert.ok(csv.includes('8400320') && csv.includes('"$8,400,320"') && csv.includes('examples are not separately costed'));
 });
+
+test('the report directory names all 15 sources and covers their full years and campaign tables',async()=>{
+ const shuffled=structuredClone(hub);
+ shuffled.rows.reverse();
+ const doc=new JSDOM((await render(shuffled,'?advertising.q=Revolutions+2018-19')).prerender).window.document;
+ const directory=[...doc.querySelectorAll('#advertising-sources summary')].find(s=>s.textContent==='All reports and licences').parentElement;
+ assert.equal(directory.open,true,'Campaign sources stay visible when Back reloads the register');
+ const links=[...directory.querySelectorAll('a[href^="https://www.vic.gov.au/"]')];
+ assert.equal(links.length,15);
+ assert.equal(new Set(links.map(a=>a.textContent)).size,links.length);
+ assert.deepEqual(new Set(links.map(a=>a.href)),new Set(hub.documents.map(d=>d.url)));
+ assert.doesNotMatch(directory.textContent,/HTML table \d+ row/);
+ for(const a of links){
+  const rows=hub.rows.filter(r=>r.source_url===a.href);
+  const first=rows[0];
+  const years=rows.map(r=>r.financial_year).sort();
+  if(first.report_year)assert.ok(a.textContent.includes(first.report_year.replace('-','–')));
+  if(years[0]!==years.at(-1)){
+   assert.ok(a.textContent.includes(years[0].replace('-','–')+' to '+years.at(-1).replace('-','–')));
+   assert.match(a.textContent,first.report_year?/annual totals/i:/historical series/i);
+  }
+  if(first.record_kind==='campaign cost'){
+   assert.match(a.textContent,/campaign costs/i);
+   assert.ok(a.textContent.includes(first.entity) && a.textContent.includes(rows.at(-1).entity));
+   assert.ok(a.closest('li').textContent.includes(new Set(rows.map(r=>r.table_id)).size+' campaign tables'));
+  }
+  if(first.record_kind==='advertiser')assert.match(a.textContent,/advertisers/i);
+  assert.equal(a.closest('li').querySelector('a[href*="creativecommons.org"]').href,first.licence.url);
+ }
+});
+
+test('every rounding comparison leads to its own published total with the printed unit and coordinate',async()=>{
+ const doc=new JSDOM((await render()).prerender).window.document;
+ const checks=[...doc.querySelectorAll('#advertising-sources summary')].find(s=>s.textContent.startsWith('How the figures were checked')).parentElement;
+ const items=[...checks.querySelectorAll('li')];
+ assert.equal(items.length,20);
+ assert.equal(checks.querySelectorAll('li a').length,items.length);
+ for(const c of hub.reconciliation.filter(c=>c.check==='Published table total')){
+  const total=hub.rows.find(r=>r.record_kind==='published total' && r.table_id===c.table_id && r.financial_year===c.financial_year);
+  const item=items.find(li=>li.textContent.includes(total.source_locator));
+  const link=item.querySelector('a');
+  assert.equal(link.href,total.source_url);
+  for(const part of [total.financial_year.replace('-','–'),total.source_value,total.unit])assert.ok(link.textContent.includes(part),part);
+  assert.match(link.textContent,total.unit==='AUD million'?/annual total/i:/media channels/i);
+  assert.ok(item.textContent.includes(c.comparison));
+  assert.ok(!item.textContent.includes(c.table_id));
+ }
+});

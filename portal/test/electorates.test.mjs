@@ -51,6 +51,61 @@ test('the results filter and links include every NSW district with a published 2
   assert.match(profileHTML(penrith), /href="\/nsw-election-2027\/penrith"/);
   assert.doesNotMatch(profileHTML(penrith, '2023-03-25'), /nsw-election-2027/);
 });
+test('Victorian rows open the declared result for that exact district or region', async t => {
+  const results = JSON.parse(readFileSync(publicFile('/vic-declarations-2026.json')));
+  t.mock.method(globalThis, 'fetch', async path => Response.json(JSON.parse(readFileSync(publicFile(path)))));
+  const spec = await directorySpec();
+  const hasResults = spec.filters.find(f => f.key === 'results').test;
+  const seats = spec.items.filter(e => e.jurisdiction === 'vic' && hasResults(e));
+  assert.equal(seats.length, 96);
+  assert.equal(seats.filter(e => e.chamber === 'vic_lc').length, 8);
+  assert.doesNotMatch(spec.lede({ jur: 'vic' }), /unavailable|Try again/);
+  for (const seat of seats) {
+    const row = spec.row(seat);
+    const result = results.seats[seat.name];
+    assert.equal(result.chamber, seat.chamber);
+    assert.ok(row.includes(`href="${result.url}"`));
+    assert.match(row, /2026 election result/);
+    assert.ok(row.includes(`href="${seat.url}"`));
+    assert.deepEqual(seat.representatives, index.electorates.find(e => e.slug === seat.slug).representatives);
+  }
+});
+test('failed or incomplete Victorian results leave rosters searchable and offer a scoped retry', async t => {
+  const path = '/vic-declarations-2026.json';
+  const results = JSON.parse(readFileSync(publicFile(path)));
+  const name = 'Southern Metropolitan';
+  results.seats[name].members.pop();
+  let unavailable = true;
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url !== path) return Response.json(JSON.parse(readFileSync(publicFile(url))));
+    return unavailable ? new Response('', { status: 503 }) : Response.json(results);
+  });
+  for (const expected of [0, 95]) {
+    const spec = await directorySpec();
+    const hasResults = spec.filters.find(f => f.key === 'results').test;
+    const vic = spec.items.filter(e => e.jurisdiction === 'vic');
+    assert.equal(vic.filter(hasResults).length, expected);
+    assert.equal(spec.items.filter(e => e.jurisdiction === 'nsw' && hasResults(e)).length, 93);
+    const region = vic.find(e => e.name === name);
+    const row = spec.row(region);
+    assert.match(row, /unavailable/);
+    assert.doesNotMatch(row, /No election results|Elected 28 November|Region-results/);
+    assert.ok(spec.text(region).includes(region.representatives[0].person.name));
+    const detail = JSON.parse(readFileSync(publicFile(region.detail_url)));
+    assert.match(profileHTML(detail), /2026 election result is unavailable here/);
+    assert.doesNotMatch(profileHTML(detail, '2026-11-27'), /2026 election result|Try again/);
+    assert.doesNotMatch(profileHTML({ ...detail, representation_as_of: '2026-11-03' }), /Try again/);
+    for (const filter of [{}, { jur: 'vic', results: '1' }, { chamber: 'vic_lc' }]) {
+      const notice = spec.lede(filter);
+      assert.ok(notice.includes(`href="${results.index}"`));
+      assert.match(notice, /Try again/);
+    }
+    for (const filter of [{ jur: 'nsw' }, { state: 'nsw' }, { chamber: 'senate' }, { status: 'historical' }])
+      assert.doesNotMatch(spec.lede(filter), /Try again/);
+    if (expected) assert.doesNotMatch(spec.lede({ chamber: 'vic_la' }), /Try again/);
+    unavailable = false;
+  }
+});
 test('profile facts keep current and historical seats linked without duplicating recorded affiliations', async () => {
   const { personRepresentationRows, personElectorateLinksHTML } = await import('../public/electorates.js');
   const people = JSON.parse(readFileSync(publicFile(manifest.people_url))).people;

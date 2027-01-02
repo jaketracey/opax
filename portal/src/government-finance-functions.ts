@@ -1,6 +1,6 @@
 import {formatCell, guardTableURL, type Row} from '../public/datatable.js'
 import {governmentFunctionTableConfig, registerTableHTML} from '../public/register-tables.js'
-import {clearedGFSDocuments, type GFSHub, type GFSRow} from './government-finance.ts'
+import {clearedGFSDocuments, financeSourceCells, type GFSHub, type GFSRow} from './government-finance.ts'
 import {governmentFinanceGroupHeading} from './government-finance-groups.ts'
 
 export type GFSFunctionRow=Omit<GFSRow,'measure_as_published'> & {
@@ -109,16 +109,14 @@ export function spendingByFunction(h:GFSHub,url:URL,selection:{release:string;le
     const bars=[...s.bars].sort((a,b)=>rank(a)-rank(b))
     return `<article class="gfs-fn-card" data-gfs-group="${esc(j)}"><h4 class="gfs-group-name">${esc(heading(j))}</h4>${s.educationOnly && !main.educationOnly?educationNote:''}${total(s.total,s.educationOnly?'Education total':'Total expenses')}<ol class="gfs-fn-mini">${bars.map(b=>`<li><span class="gfs-fn-name">${esc(b.name)}</span>${cell(b.row)}<span class="ui-bar" aria-hidden="true"><i style="width:${width(b.width)}"></i></span></li>`).join('')}</ol></article>`
   }).join('')
-  const provenance=`<details class="ui-disclosure gfs-cells"><summary>Original cells and source hashes</summary><div class="ui-disclosure-body">${jurisdictions.map(j=>{
-    const rows=latestRows.filter(r=>r.jurisdiction===j),files=[...new Map(rows.map(r=>[r.workbook,r])).values()]
-    return `<p><strong>${esc(heading(j))}</strong> · ${esc(rows[0].consolidation)}<br>${rows.map(r=>`<a href="${esc(r.source_url)}">${esc(r.function_as_published)} · ${esc(r.sheet+'!'+r.cell)}</a>`).join(' · ')}<br>${files.map(r=>`${esc(r.workbook)} · Snapshot ${esc(r.snapshot)} · SHA-256 ${esc(r.sha256)}`).join('<br>')}</p>`
-  }).join('')}</div></details>`
   const config=governmentFunctionTableConfig(governmentFunctionRows({...h,function_rows:selected})),guarded=guardTableURL(config,url)
+  const bothSeries=selected.some(r=>r.measure==='education_operating_expenses') && selected.some(r=>r.measure==='expenses_by_function')
+  const overlap=bothSeries?' The ABS can report the same education spending in both series. Use one series at a time.':''
   const what=main.educationOnly?'education expenses by purpose':'expenses by purpose'
   return {rejected:guarded.rejected,hasSeries:true,html:`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-functions"><h2 id="gfs-functions" class="ui-section-title">Spending by function</h2>`
     +`<p class="ui-section-note">${esc(fy(latest))} ${esc(what)} for ${esc(selection.level.toLowerCase())} ${esc(selection.sector.toLowerCase())}, largest first. Each bar is that function’s share of the group’s published total; the published groups inside a function are listed under it and are already part of it.</p>`
     +leadHTML+(others?`<h3 class="ui-subsection-title gfs-fn-each">Each jurisdiction</h3><p class="gfs-note">Same order as above. Each bar is measured against that jurisdiction’s own total expenses, so the shapes compare even where the totals differ.</p><div class="gfs-fn-grid">${others}</div>`:'')
-    +provenance
-    +`<h3 id="gfs-function-series" class="ui-subsection-title">Year-by-year spending by function</h3><p class="gfs-note">Every published division and group from ${esc(fy(selected.map(r=>r.reference_year).sort()[0]))} to ${esc(fy(latest))}. Filter by division, published row level, series or year; the CSV keeps original labels, empty code fields, workbook cells, source values and snapshot hashes.</p>${registerTableHTML(config,guarded.query,url)}`
+    +financeSourceCells(latestRows,selection.level)
+    +`<h3 id="gfs-function-series" class="ui-subsection-title">Year-by-year spending by function</h3><p class="gfs-note">Figures from ${esc(fy(selected.map(r=>r.reference_year).sort()[0]))} to ${esc(fy(latest))}. Each division already includes its groups.${overlap} Check rounded amounts against the published values in millions.</p>${registerTableHTML(config,guarded.query,url)}`
     +source(notes)+'</section>'}
 }

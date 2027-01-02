@@ -4,106 +4,106 @@
  "election_day": "2026-11-28",
  "licence": "CC BY 4.0 (https://vec.vic.gov.au/legal)",
  "status": "final",
- "fetched": "2026-12-17",
+ "fetched": "2027-01-02",
  "sha256": {
-  "districts": "3a24933f329362570cd720525cff5be0c9c48fdc3c89209c1f039f12e3596a8a",
-  "Albert Park District": "691f95bbfd8715212b0b9058bd3b739f86fe0d1aff0b25156f8e0b17b941b873",
-  "Ashwood District": "a291c4685d6fc1cdd48c950467c6c8fabfbd6a4c12e27f4b9d353c5adec785fb",
-  "Bass District": "dfb6906a076394043b4ab6ed44cee2ccc7966e33f93569c4ff4b4be5eb5bfb5d",
-  "Bayswater District": "fa92844081ed2a88d0edf998e8ae9f9d1a9234fa24eb21b5492e24c8c059dacf",
-  "Bellarine District": "7783c3acdbe24fae04c322945a3f9b1e925e1c3474905536cd11fbb855f0e78e",
-  "Benambra District": "548765462f2467542c61594f0a013cca7569ac6d14888536206e069c8a73c418",
-  "Bendigo East District": "7f83b238b026d287d86a5f1ada62efea4d730aa2d2b8b36ef38271fa43ca8f90",
-  "Bendigo West District": "c334a456ec4d73eecf96fee986260c4aa4bbffefe78dae055a539f5c1b40c4ae",
-  "Bentleigh District": "5f4c98e44497d40760f6b5b58b7020831e4f37390e98528859a35ba2b18c6c82",
-  "Berwick District": "42ee90683b4bf1d58cb779e74bccb1ba804ae697e021aa1d96b0680f4cbb067b",
-  "Box Hill District": "f0fda52e242c439e11cd11bf5dd0f641f977c4a18f2d8f172be2d8385983db77",
-  "Brighton District": "fc6052275a6c7196f3acc7abb0b908528b87449c9ae31e08f770d689b1119108",
-  "Broadmeadows District": "7eb15fcab3409a66081ef53cecb0553e4114e260b9d9f91355b120dec68a201c",
-  "Brunswick District": "2c082a2cbcf57c6e5d8411562c0586f6b8fa880bccff04f8bd86d1e9c7e4b356",
-  "Bulleen District": "38ea63f9c5fe1d32e66cd128c2313f29393b493274df2ef879b7a9e8edc2eaf4",
-  "Bundoora District": "22cd1b21301e0bae8ee3498aebc181483299026c640046cf6df85f801028000c",
-  "Carrum District": "98050fdb52a33806633d0226037ccff18ae7a9359d9ca0e0cc9514b655c5afbc",
-  "Caulfield District": "145fa2997e253e6962fb0fd8589c53a3b98b0b385d33154b3fc3cf186cccea96",
-  "Clarinda District": "ae50eb699c9e45399c867d6c095ee5e79bac12659f841ec5cd3d2df69f8de198",
-  "Cranbourne District": "4fcb5648ededaac89dd52867ac3de40310b470e9917ee8e33d8b6ac2e8482154",
-  "Croydon District": "17bf82d11d81c0a997f13c76e0bd563eb93021a6876c16d49068cb8c476ac5bd",
-  "Dandenong District": "0ecfcd9be000f5e883a3c11b58137df6c7749833b56357dc362c86407c75fa35",
-  "Eildon District": "fa2f3c18109256a60d184c36bdd643a52ffc2e706812fe150e9ebb69921c11ec",
-  "Eltham District": "a800cb31bb8d2ec7b260124fd4502973a06d82dd585ac245577eb70666b201b3",
-  "Essendon District": "c36d5c3241788ad791a1cd078393ff944944acb28c42cd2d31cf0ca707e59e63",
-  "Eureka District": "13c2c4b5712495f7d2c4bd78cf769c2871cac10a896cb7263958092d04cfd72e",
-  "Euroa District": "1b011b8f374016bb8786da3cf7ffebed47d7a5063ae8e179daf46d9532ad4615",
-  "Evelyn District": "cee6d2c9b9a0a02f6bdc08cd4aa3805c410c5fa820be700b8f08648e408167b0",
-  "Footscray District": "8253efd068178d89f27ed526df961aa2be02c854019072d04a8557f2cfe8ed9f",
-  "Frankston District": "e5e76bb2898fada94c41ddd428d8b68197bfd6235c440fad93d7bb70f296d807",
-  "Geelong District": "a21f20a6411af4ec4abab44a25663e47f66c913eca2556ee595c96506cd8eeac",
-  "Gippsland East District": "04da15693407ba6d16db6e73f407a126edcd16f75b477b3abcc56bf515f0743a",
-  "Gippsland South District": "a6ff0f3dba55717562b8ff66a650950e6c9dce1989d8a58e92c5e98f9759a44a",
-  "Glen Waverley District": "1b704a6fda8960aeb17da5add9e811c528aaf12fd557379fb294bfff923c1211",
-  "Greenvale District": "56b134275b284f75a5568ea39968daeb4b1917ae4db2218c2b77e83e8290952e",
-  "Hastings District": "3a892fd6f929892fee7ef68b5748eceb1384cb824a817d1f57d5f38653737060",
-  "Hawthorn District": "826007f808e23229317bc57120c230ec4d6aad7cd0d6fdde509faaa8830ad3bd",
-  "Ivanhoe District": "8e38d1ef7c796ae8c0611cf1198fd5994fc51cb2edb188776b5c8da04f73113c",
-  "Kalkallo District": "bbccf7c1dddb426c77df750037efcd969d13892707a4a38246aaa21c45f5528c",
-  "Kew District": "ab6ee6acf7843111f8b349c10b5213f036e2abe967d98b3d56d1c260bc93a4dc",
-  "Kororoit District": "21ef7059edf71e51b2f9e979e499dea523d77de76325b549c6f37f01d0a2a24f",
-  "Lara District": "77baeffcec47df9dae9b08ad08455e056c6d4dd25dbaa8e3216ced143db14b71",
-  "Laverton District": "3c6273a42ba0fc0ab34854c6d870c2d8790249233ed4994613f2cff082b75c13",
-  "Lowan District": "1f5f85ef45290f331a047fcd96a3f688f87dc07e05b3ec9b4db3ae28171bc4b2",
-  "Macedon District": "8db4cd34d869d864f3d3f9e0aa587baf0316044ff94c5fbb986577d72a01ba21",
-  "Malvern District": "ada9228d6348e2f535a8c85fdf2e1e8da8b2764f0ab1a33462e0254ceac64af2",
-  "Melbourne District": "17b50fbe4af592a12634dc209c200cb711a91620e3ca41c220691a28dd887bed",
-  "Melton District": "93300a683da04b603f11b7b5db91e8eea0cba2539711a96dfdb14c02844fec9e",
-  "Mildura District": "87a9b80d5de0815959169bd47866ee1766f01103ebbd9225c6079acf015ed8c1",
-  "Mill Park District": "8064ab9344fbefa9e02abd6260d577460901c9345c8cb8288d937c3e9305f211",
-  "Monbulk District": "79d1d58a401696ed1bf4abaf75327d1ee335a0db1412fd762173f6be184abbc6",
-  "Mordialloc District": "2e68fa69da15de49fa7088dfe7ed37acee4d92afe2fb236aa66c69770ac3bb3a",
-  "Mornington District": "c441727f6a77057722b0f289732602e5ef4feb5cb71d7b073664b0093f5a4320",
-  "Morwell District": "daa90f9c948753ebd6adf8d3de47cdbf6498373f8cc8437a06ecae4798a10f7e",
-  "Mulgrave District": "d62ec980e1d525bb91670bb64584577e3b2485d064d3d0ab1afa4ecc61e1f971",
-  "Murray Plains District": "6e3b1c090d5887193add03a2b9e38b64e9f41600dcf58636377fbd4b244f62ea",
-  "Narracan District": "b41f8bba1a7a712c09f2f1454ac7fc164b50085306f0208b181d29e766031864",
-  "Narre Warren North District": "06dbf88dd6c111485950701e1e3030f28ebe33fef06d5d809c8084dce88d4332",
-  "Narre Warren South District": "77b9b069df1263ff127dfaee9a0d5787da834f0b06f7bde53eebe90c12407dac",
-  "Nepean District": "dfbc7c56e7eeaaf33357bfdcb49461bb5c2ff9351dd03c862ad06f422065689f",
-  "Niddrie District": "cc4577a1fd457cea9ad15a57138349adc73fb1272afd715a933bf19321f5d260",
-  "Northcote District": "cdb19a1d07dd4d193b84740d9c48772a2eed8c7a62cdfa35b78405e5db7eae26",
-  "Oakleigh District": "693f303139795dc3c22b4e3f1c6c42aef7ff43d5e53ee8b0234c9513d01dbea3",
-  "Ovens Valley District": "b984c3b992074e88619c71e57c91683701aec738919729749c479e0b8e6e0c75",
-  "Pakenham District": "27f9b095d1ec8a46ea2944bc2d918de1012b1fcaa7c2f9f060eec766bc3c31ea",
-  "Pascoe Vale District": "587f8faa29238b8772e57c23a3c7970314f30d9cd5deecea8b269371d9d5a675",
-  "Point Cook District": "c0eb14309324289a09b8c4d971892659020f472773ae33b871e61307de3af813",
-  "Polwarth District": "c79f5e3b7b1f236e0755f363c08348dabe877319da6a3e9885ba51bc4bbc376c",
-  "Prahran District": "379103655635f16f6a0337f02977ae0ab4d891bed76fdf693d53a122b6933738",
-  "Preston District": "f6e93325c1b9d60c9cd28c2b9e676c1e7ddb103d50240024b1e46f3b5c2fe00d",
-  "Richmond District": "cfbf82d88b61be9b61b76be61842eebd3fe4d90116da28bf9db324cef7b038e5",
-  "Ringwood District": "e4dca4947ddf4815c85dfa143e721c3cc3f3ab8dd7f17da06e5625aeb830e73c",
-  "Ripon District": "66c044f6c8637fd5cf9fdab49384ad67b32cc331d83c4fd15c8d6f0e3661e793",
-  "Rowville District": "7bad0732aa3b5be6839e3a9b09f54d6663b66e923273ee035337269e665cd9ee",
-  "Sandringham District": "316a66270c267fd6472039e90fd0dd52126e6dbfef7a4e79113b1c611ab8afa9",
-  "Shepparton District": "b4ce8881a1aa8240e90ecbd8e049677af010fa23a695228c685cb24b1290022d",
-  "South Barwon District": "032c5424c9b754a746c918fc6b1ab4d336878a3d9f9821e13717b99417ccc9b0",
-  "South-West Coast District": "e16b5bb90bed8c286c1218faf25a6210e3c9e0d89b6f67ef2496040366f2d4e2",
-  "St Albans District": "17ce050b355acf9c2a2ddc1a5742c5086da7d09b31d7326debbc8238c1a0c781",
-  "Sunbury District": "423ed57eb838457a0d2e23918b2791cf86a99ba02ea6cac70f8024277da6e813",
-  "Sydenham District": "4da89f807749bbbb67f0227be846931a762805ada157733d67667c47a3527c57",
-  "Tarneit District": "f7d348a018842b30caaee3c894e32b926b4534bfc71ef9641245225649b5d23a",
-  "Thomastown District": "1a391292029ef2a6179ad546fd225489163870a3fdd8b2de904a0ee8800fa953",
-  "Warrandyte District": "59529e80fde6658594111c9deefee68edc6c3222a861e3f4d8692381c0c26c53",
-  "Wendouree District": "4b06cd44c25d6646394c05545d89c71ecf3e4bbc4cf6d272265d4f6f3e654eca",
-  "Werribee District": "fa0d0b6bec468896c3b63a360f3924cd0a5e595267db1755a12b5b6929758897",
-  "Williamstown District": "23c6986d7819085ba7cd03a29b4cd3dd8e86234a4d4c8bb73f83747bd82455cc",
-  "Yan Yean District": "abc5b71a37def9a3936ca13c0fe5c2680feb9c07ec7316056dc879a9c5fb6510",
-  "regions": "0a8f3675e905a8b8939c35d76a989488174824d09d752da07b761517234b0337",
-  "Eastern Victoria Region": "e9b6625eceae73699bd2d2b41c4bbd3d1bf6d17c515299746f986aad0d802e81",
-  "North-Eastern Metropolitan Region": "95a55ad18db589d8bb89a5da364fe6868ad0f70989360645fac760f13a4bd1f0",
-  "Northern Metropolitan Region": "b3511bce796518e7f6e403a79dffdb1f8c2bbb5f622c4f7d9257daeab1c46a75",
-  "Northern Victoria Region": "9ac6b36ed347ac44bcf46dd87682d8b2d9579a3402272e3c70eb9afcbfc64141",
-  "South-Eastern Metropolitan Region": "49895cd9fb1132413c7b9ee85bbda80beec4556abcf4d260f45c2b7709eeb062",
-  "Southern Metropolitan Region": "1cafe3d26871352509b0f55367271f2041cd2db3256758524e23096cadb8ad9d",
-  "Western Metropolitan Region": "a930cbd890fbc71d3c8c1606065e6d5908c2f0d4493b662960a63a15935f07b1",
-  "Western Victoria Region": "94f11bf5bdf1544b464f6444547263e3dc38da89c04d0744264f209ff39902aa"
+  "districts": "f2fac1022b74557269d12ce62690c2f22919faba3fb3016e64cab9b114101662",
+  "Albert Park District": "4fc1ea5c910e09120439017ed907ba247a4da6790a3b11dcf96d61287ee5a9a0",
+  "Ashwood District": "0b0729a13579d61be4eeac3754106854eb87638b7c851d167b7e9fd551ccd6ae",
+  "Bass District": "b05538b3a890570c004713d74f2fd7711b9a1fa795db293a64363c9e6859c6be",
+  "Bayswater District": "367ba91b292febf79288aac5fd5329402bfe53abc4296df1229c327186c6f139",
+  "Bellarine District": "294d0583d0b5c71944f6278c17196a99b28c971d796a6d0f800cbee1d4f96b17",
+  "Benambra District": "0e61074876917e399d1929c6c1ca4e00b546f2b7f8e7189482ff7d744207c6da",
+  "Bendigo East District": "ef3c9f42276ae39148fcbe66907b17f657a440bbef7e9ed6e3e7b4d152abbd7f",
+  "Bendigo West District": "08c7deeb4c30b3af2869f96dee38c3452e86bb8dd7a3db738fa34e3d38110033",
+  "Bentleigh District": "4f09f8767a100b34a79d401f86d434a96491dd4940c60e2b7ebe930edc23903c",
+  "Berwick District": "64c4bdef97e89b841a2af6a53b17af62b527c2b9ad4399bf32ef9805845d28e0",
+  "Box Hill District": "ec3a36ef36f8c5bc84dfbb5c11bbfa7dc6c221da1ee7bf9d052fd629b68530a2",
+  "Brighton District": "0c7eda00a857c6d2a0e3b356b2a77cc4133e2bfe321969421ad356c209433416",
+  "Broadmeadows District": "969c0ab8d2727b07057b9fe9fa7ea7426cba706c7fd88f19b6e512f7dc026aa6",
+  "Brunswick District": "00cffd477e93baaeecb88579a70a970641a27b5335aeb5b291e714ea46d8a401",
+  "Bulleen District": "927084c000ff794d996069a56f323371da7997bff10f35b06d8aae2eec1819aa",
+  "Bundoora District": "c6bae621e1df2c0cd01306de7ef95e9d50fb05163df7321d53d912534ae0a904",
+  "Carrum District": "d6b56d1db613da454561a6d11e89aa78258ae7959e35c3aaeeccbe4819806751",
+  "Caulfield District": "33186159bad54877433a6b40929d6b92c82ea964e5f3efdd57eec05a9dc8b9ed",
+  "Clarinda District": "418d3ddab246ba55a0cfd1b4ee063865eb9751092356b81e91884533e4e2421d",
+  "Cranbourne District": "54fe8246dbf2a7cd977a3b351437a93519e5108bcb21947eebd2e2a73772f75d",
+  "Croydon District": "4ccd03714450e200a2c68635a2e2d526b91300429dba50493a3e1a04c666f38e",
+  "Dandenong District": "09c0ebb5414ba2f3e262fbf4ee688e80b247088c49c027fbab00d8c0bb8d141d",
+  "Eildon District": "8f3331deab0fc0b64594c4e05ccb84b44991f5264906a61a16948dc196b841af",
+  "Eltham District": "7bfd0007365e58af418ee2b251f43e6488ea326a9b5daedfc9cbe2d0191ebf37",
+  "Essendon District": "6179c1dbd4b00fdf0db925266819ffce728275dc8dd46e213f8c2262886fe0b5",
+  "Eureka District": "f0d07d3a6a160febdefcaba0680499f6e3354a0b9a1ee618c4c8dedc91f2485b",
+  "Euroa District": "cf53525dc35f9fe821d7eef872cf72739271f7403955dc581d5992505bfbf4cb",
+  "Evelyn District": "84a9797120dbb19bfd692b7f80df5a3e452d90bc424cd401b4e95c9e2ac78fa5",
+  "Footscray District": "37d3f5c7a98834c356bd321383e73e360aa3291d9d6e17506187395a07b186ee",
+  "Frankston District": "a91060756b5d20286e32eca253649c1f49d6db8257c0da8340e46e3dc684b9eb",
+  "Geelong District": "cd0fe8c7a24feac403b18fa8d35908f710461897e7a39bfba4d648b1e6c8db6c",
+  "Gippsland East District": "aa30205119794a344236a64f5ab083306f773f0f2cf0ea3fe188c699163e18c4",
+  "Gippsland South District": "371b90a465a111f5b45adf18a5a779b7d25565eb088823664ea8400a6388cabd",
+  "Glen Waverley District": "836378d91b0c0e93a26538263c29e84b3d4c65a1b9cfc51ea29e3b3d68776061",
+  "Greenvale District": "38fa755353127992116c6ec6390b22c06fc09cbb7c368c4cbdb36e80e25bd429",
+  "Hastings District": "0eeebe788712aff44d528b426fb15a1efc429a68f7f9f84c931950a6a1705038",
+  "Hawthorn District": "d3b692f2a8865763aea8e1ee07dc469ec3756c79ecee736e82ef539ad1933e1d",
+  "Ivanhoe District": "02c63e066bf14319fc95b33da7ea49e7a453a02b19021622346c7ffa42255a9e",
+  "Kalkallo District": "f70440cffbf3d08030bbb296ef77233aef0386e835593b88c3dfd3eb0e571627",
+  "Kew District": "395fdacdc5084eb69b81b3de97a194acbc3baf83db93690a97d689db9865986e",
+  "Kororoit District": "fe306471ba1061c3252e7032f9de45bd7819c7756571e3a9cacfd83a9075ecbd",
+  "Lara District": "a05103b82a6042afb7b8176d9ab9fa2729621637d34be4070d225ca11c77b3c2",
+  "Laverton District": "e112ef18ebbb9c569d69dc46e09e1e9b9f56a3de9227652fdf6a72f80a2e02e8",
+  "Lowan District": "67551566b21fb2a46b1c61dbdbdbdf7709a3bf6b2cf406e780bff86f47c0ac98",
+  "Macedon District": "d5f5ae3fec80e30031d3e5509faccce28169d7508e5a9adecf07bb110eabb606",
+  "Malvern District": "62c83ab1f879c5354cbebc8d366470905d62b64cbaa665b879d3f8b73a499cac",
+  "Melbourne District": "d35c91a5bcdead72fd1ff2cfc74a2c055c676ce67f3043d876fc706430d4ded6",
+  "Melton District": "66b3026dd6da4f49f8d125f625b4e6549444799186c4859e36bba59d852c8ea4",
+  "Mildura District": "cfc7dae7b0f43ee30715b4ab711fdac0a870adcfe26bfd231f99e4761f11a7f2",
+  "Mill Park District": "16b758df46e9fa044789e815738da5ddabd9f5239c6e371db39f283c0fa46a09",
+  "Monbulk District": "96ab2f1ea3b51b20ff04ab6da7951f955db33bdc0581f566fbf073567d93dd04",
+  "Mordialloc District": "0d37efb1c591f3aee688890b5ea2c352e7784ca5aac93294ed0bae160aba2416",
+  "Mornington District": "68e4bf18a8856aa10bf09ba3d6951c79e242d952059c621a41d9e0f5b9f8ee40",
+  "Morwell District": "5cbc4b2e90d5f17a369830a8fcd69415b9d3b626005ce9cef76a1b24f2cf6382",
+  "Mulgrave District": "a377e36809f300468ba2881f60f4d1f553346665c94d6ec1536cfa75c53f2201",
+  "Murray Plains District": "63110d2ffcc49a980084cd6ba034c7991ac856f0f1e20ee125634a073315a826",
+  "Narracan District": "40a402eb8cf7f766d9e4a8494fe2fc9b9f6efe39e2b212e9e9b9906d38bb95e8",
+  "Narre Warren North District": "2ec55b73d81713f058c61809951b6c6c2a160e7ed287a16679c08004ead2041e",
+  "Narre Warren South District": "2fe9413f0e792355ec5bfc6ef79ca7d5f32ddaf2f3071a878759b4b49384f76f",
+  "Nepean District": "1489887fda19b44e92a00651baf78e13aea0d84d9cc6b50e444aecc43b75f687",
+  "Niddrie District": "c67cd541d3a4b0762e2e9481c1fa0169834b9de17c903324a42c4d39077324d9",
+  "Northcote District": "ae4d21f0fde5da39da4478da1e5ff6237561a56177acaf499c9dc39d7f4bce26",
+  "Oakleigh District": "dc6e2103f2526b2dc11266176b65e31a606c1f75c4fd8fe1dcc6df2c53b5d1e2",
+  "Ovens Valley District": "4470a9b9e29eeb2e90a28edaf3bdbc34e9f8bd37d3648c320c85160648ec9efe",
+  "Pakenham District": "257c5b1e372bbe71ab51139346b7926a9bd53e74c548a473cacc6e93a0d5ad04",
+  "Pascoe Vale District": "d01580c999de13a942a38c302dd27730f0c30226709acc854c4eb92df4a788de",
+  "Point Cook District": "eafade9fed66babbf81fce4380be867955762f16eeb434b30c7c21f3d23c5cdf",
+  "Polwarth District": "40f233b7826a9701e8d449adfa3c14dc6952b21b5113fd09490097748e73e40f",
+  "Prahran District": "fe300b4f3c06f6c8350d4fa03201d9c2f63abef241a370e54f31764b990b117f",
+  "Preston District": "9d9fd29c89c09f5ff38dd27dd0ecae67b3dd92b5945b5fe6a47939d97016e169",
+  "Richmond District": "313d25f4a2a3c034e146fb62cbcb3e41d003907fc4ee0a6608d41d78f58bfa6f",
+  "Ringwood District": "54016a53c1085ff43fee1c310213dcd1840fd0bd9dba43c24e968e28fe69cf80",
+  "Ripon District": "feba6442d9bb70432958bdf85d26d07f7ffe9eac8cd37f433f8b80f9d0091618",
+  "Rowville District": "02a8f079fece2caff1c35f5eaac451e7c2430a69c358f3deaab25a7409b0ad35",
+  "Sandringham District": "03f09979cb5b0e9c183042ce0d4c957591fd89a8df01f9776d91fc51bc65d08b",
+  "Shepparton District": "cfd8ae4859d87455f891f453a7fbb79828db60fddab291deb68248d6f9907880",
+  "South Barwon District": "03b2a1dba133c8402f0d2462cf6491215dcfbc4ada9ef9a8a383f3de67f3e1c8",
+  "South-West Coast District": "6495b7d6cfad80ad6c07b8d3c9b915e0ecc6f501cc4374f51ffa34bcb8ed8b14",
+  "St Albans District": "9715dfdbfdbc0ea155cb7b4ff79bb772135cd48484045de2aa26bc3616e260c0",
+  "Sunbury District": "8782f718bf4865b9499a017279b318f77690c7cd67403416ed011082f424d921",
+  "Sydenham District": "41fe21677bf1c0d7d59560fd890978a918b6df466fca6d49a54438a7af2e1b5c",
+  "Tarneit District": "b1baffd8739f53685b7356ad15dbcdebcacd021a01bea0de7ab5986e799f6aa2",
+  "Thomastown District": "fb1fb8fd3cd705a6c30640c23b3f8c148abc8ceb4ef016a83e5e54323dfb5e20",
+  "Warrandyte District": "3911ce38319166ab1bb20a5c4368ebc7216d8bab4584554031c8dce1185c98b0",
+  "Wendouree District": "4bfb9c721a8eb50a297b90af85d5e837fae7765bc86a9d2ee0b4d7c499d94c65",
+  "Werribee District": "338ea279f9108c14590dfe2c7990dfe3ce26289ca455627ac2e7cfc959e07d72",
+  "Williamstown District": "da211c1246f6bbe7092ffda70666a6fcbac1ddffd0ccb47050034796aa1aa1b3",
+  "Yan Yean District": "6358eba991990b0078e29f2876296057306d23c1459ef3aa99e0f7af5ddd6046",
+  "regions": "05f0389a0936412953ae90a7b3d6d6ffe59609609434bb15155c647cc26417ab",
+  "Eastern Victoria Region": "c96085944396eaa0ea3b5369a7e4efeae8ba6d96248e2b44b201801f8d8e6888",
+  "North-Eastern Metropolitan Region": "3f14a3e84553dd3332c5d68fecb58b8e88f8ecf35d51ab4619a8eec5c47eed49",
+  "Northern Metropolitan Region": "fdd2e4f14e86ca16785c6aea64051932ecf76475602b741ee2ed66744bbdcbdf",
+  "Northern Victoria Region": "17a3ef51d8047a13636a3a8d24fca491a1c2e94d93d1c0d5f8c84119eaca9347",
+  "South-Eastern Metropolitan Region": "cbff5f229a594f25fed7ac759bd6903bd17b5efb9adc2309cb25a376dc67c062",
+  "Southern Metropolitan Region": "bfdf589643558af67641f0eb1addec45d7df8f168db921914320760f4bc431a0",
+  "Western Metropolitan Region": "6c233b51319e23270e8c4c234405f4c1c9aabb7c35aa4eda70d776381a10714e",
+  "Western Victoria Region": "fe16e5878d4fc3821884d45eda268a5480098fb59d005d177bf741595363d415"
  },
  "districts": {
   "Albert Park": {
@@ -117,8 +117,8 @@
     "against_share": 47.92,
     "margin": 2.08,
     "basis": "distribution",
-    "votes": 22190,
-    "against_votes": 20417
+    "votes": 22191,
+    "against_votes": 20418
    }
   },
   "Ashwood": {
@@ -147,8 +147,8 @@
     "against_share": 37.48,
     "margin": 12.52,
     "basis": "distribution",
-    "votes": 32513,
-    "against_votes": 19489
+    "votes": 32514,
+    "against_votes": 19490
    }
   },
   "Bayswater": {
@@ -162,8 +162,8 @@
     "against_share": 37.29,
     "margin": 12.71,
     "basis": "distribution",
-    "votes": 28184,
-    "against_votes": 16760
+    "votes": 28185,
+    "against_votes": 16763
    }
   },
   "Bellarine": {
@@ -177,8 +177,8 @@
     "against_share": 40.8,
     "margin": 9.2,
     "basis": "distribution",
-    "votes": 31399,
-    "against_votes": 21636
+    "votes": 31401,
+    "against_votes": 21637
    }
   },
   "Benambra": {
@@ -207,8 +207,8 @@
     "against_share": 33.34,
     "margin": 16.66,
     "basis": "distribution",
-    "votes": 32514,
-    "against_votes": 16259
+    "votes": 32516,
+    "against_votes": 16260
    }
   },
   "Bendigo West": {
@@ -222,7 +222,7 @@
     "against_share": 45.47,
     "margin": 4.53,
     "basis": "distribution",
-    "votes": 23602,
+    "votes": 23605,
     "against_votes": 19680
    }
   },
@@ -237,7 +237,7 @@
     "against_share": 38.14,
     "margin": 11.86,
     "basis": "distribution",
-    "votes": 30870,
+    "votes": 30871,
     "against_votes": 19035
    }
   },
@@ -268,7 +268,7 @@
     "margin": 7.5,
     "basis": "distribution",
     "votes": 27042,
-    "against_votes": 19989
+    "against_votes": 19990
    }
   },
   "Brighton": {
@@ -282,8 +282,8 @@
     "against_share": 31.71,
     "margin": 18.29,
     "basis": "distribution",
-    "votes": 30698,
-    "against_votes": 14252
+    "votes": 30702,
+    "against_votes": 14254
    }
   },
   "Broadmeadows": {
@@ -298,7 +298,7 @@
     "margin": 5.51,
     "basis": "distribution",
     "votes": 21929,
-    "against_votes": 17576
+    "against_votes": 17577
    }
   },
   "Brunswick": {
@@ -312,7 +312,7 @@
     "against_share": 34.39,
     "margin": 15.61,
     "basis": "distribution",
-    "votes": 31620,
+    "votes": 31622,
     "against_votes": 16572
    }
   },
@@ -328,7 +328,7 @@
     "margin": 20.38,
     "basis": "distribution",
     "votes": 31320,
-    "against_votes": 13179
+    "against_votes": 13180
    }
   },
   "Bundoora": {
@@ -372,7 +372,7 @@
     "against_share": 35.35,
     "margin": 14.65,
     "basis": "distribution",
-    "votes": 28529,
+    "votes": 28532,
     "against_votes": 15601
    }
   },
@@ -403,7 +403,7 @@
     "margin": 9.62,
     "basis": "distribution",
     "votes": 29699,
-    "against_votes": 20114
+    "against_votes": 20115
    }
   },
   "Croydon": {
@@ -418,7 +418,7 @@
     "margin": 14.37,
     "basis": "distribution",
     "votes": 31640,
-    "against_votes": 17511
+    "against_votes": 17512
    }
   },
   "Dandenong": {
@@ -432,8 +432,8 @@
     "against_share": 46.78,
     "margin": 3.22,
     "basis": "distribution",
-    "votes": 22672,
-    "against_votes": 19931
+    "votes": 22673,
+    "against_votes": 19932
    }
   },
   "Eildon": {
@@ -447,8 +447,8 @@
     "against_share": 36.47,
     "margin": 13.53,
     "basis": "distribution",
-    "votes": 28873,
-    "against_votes": 16574
+    "votes": 28879,
+    "against_votes": 16575
    }
   },
   "Eltham": {
@@ -457,13 +457,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Eltham-District-results",
     "elected": "BYRNES, Paul",
     "party": "Liberal",
-    "share": 58.09,
+    "share": 58.08,
     "against": "The Greens",
-    "against_share": 41.91,
-    "margin": 8.09,
+    "against_share": 41.92,
+    "margin": 8.08,
     "basis": "distribution",
-    "votes": 26796,
-    "against_votes": 19335
+    "votes": 26798,
+    "against_votes": 19339
    }
   },
   "Essendon": {
@@ -477,7 +477,7 @@
     "against_share": 48.25,
     "margin": 1.75,
     "basis": "distribution",
-    "votes": 24057,
+    "votes": 24060,
     "against_votes": 22429
    }
   },
@@ -507,8 +507,8 @@
     "against_share": 37.37,
     "margin": 12.63,
     "basis": "distribution",
-    "votes": 28998,
-    "against_votes": 17306
+    "votes": 29004,
+    "against_votes": 17307
    }
   },
   "Evelyn": {
@@ -522,8 +522,8 @@
     "against_share": 30.29,
     "margin": 19.71,
     "basis": "distribution",
-    "votes": 33260,
-    "against_votes": 14451
+    "votes": 33261,
+    "against_votes": 14452
    }
   },
   "Footscray": {
@@ -552,7 +552,7 @@
     "against_share": 44.41,
     "margin": 5.59,
     "basis": "distribution",
-    "votes": 23722,
+    "votes": 23724,
     "against_votes": 18954
    }
   },
@@ -567,8 +567,8 @@
     "against_share": 45.43,
     "margin": 4.57,
     "basis": "distribution",
-    "votes": 25606,
-    "against_votes": 21320
+    "votes": 25607,
+    "against_votes": 21321
    }
   },
   "Gippsland East": {
@@ -582,8 +582,8 @@
     "against_share": 40.99,
     "margin": 9.01,
     "basis": "distribution",
-    "votes": 26361,
-    "against_votes": 18310
+    "votes": 26362,
+    "against_votes": 18312
    }
   },
   "Gippsland South": {
@@ -592,12 +592,12 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Gippsland-South-District-results",
     "elected": "O'BRIEN, Danny",
     "party": "The Nationals",
-    "share": 61.68,
+    "share": 61.69,
     "against": "One Nation Victoria",
-    "against_share": 38.32,
-    "margin": 11.68,
+    "against_share": 38.31,
+    "margin": 11.69,
     "basis": "distribution",
-    "votes": 27414,
+    "votes": 27416,
     "against_votes": 17028
    }
   },
@@ -612,8 +612,8 @@
     "against_share": 36.49,
     "margin": 13.51,
     "basis": "distribution",
-    "votes": 28554,
-    "against_votes": 16405
+    "votes": 28557,
+    "against_votes": 16406
    }
   },
   "Greenvale": {
@@ -627,7 +627,7 @@
     "against_share": 43.78,
     "margin": 6.22,
     "basis": "distribution",
-    "votes": 24218,
+    "votes": 24220,
     "against_votes": 18863
    }
   },
@@ -637,13 +637,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Hastings-District-results",
     "elected": "SCHIEFLER, Frank",
     "party": "Liberal",
-    "share": 64.93,
+    "share": 64.92,
     "against": "One Nation Victoria",
-    "against_share": 35.07,
-    "margin": 14.93,
+    "against_share": 35.08,
+    "margin": 14.92,
     "basis": "distribution",
     "votes": 29052,
-    "against_votes": 15695
+    "against_votes": 15696
    }
   },
   "Hawthorn": {
@@ -657,7 +657,7 @@
     "against_share": 42.75,
     "margin": 7.25,
     "basis": "distribution",
-    "votes": 26849,
+    "votes": 26850,
     "against_votes": 20046
    }
   },
@@ -673,7 +673,7 @@
     "margin": 1.21,
     "basis": "distribution",
     "votes": 22345,
-    "against_votes": 21287
+    "against_votes": 21291
    }
   },
   "Kalkallo": {
@@ -687,8 +687,8 @@
     "against_share": 38.53,
     "margin": 11.47,
     "basis": "distribution",
-    "votes": 35215,
-    "against_votes": 22071
+    "votes": 35216,
+    "against_votes": 22072
    }
   },
   "Kew": {
@@ -702,7 +702,7 @@
     "against_share": 36.35,
     "margin": 13.65,
     "basis": "distribution",
-    "votes": 28736,
+    "votes": 28737,
     "against_votes": 16409
    }
   },
@@ -732,8 +732,8 @@
     "against_share": 46.99,
     "margin": 3.01,
     "basis": "distribution",
-    "votes": 23026,
-    "against_votes": 20414
+    "votes": 23027,
+    "against_votes": 20415
    }
   },
   "Laverton": {
@@ -777,8 +777,8 @@
     "against_share": 41.35,
     "margin": 8.65,
     "basis": "distribution",
-    "votes": 26884,
-    "against_votes": 18955
+    "votes": 26885,
+    "against_votes": 18957
    }
   },
   "Malvern": {
@@ -792,8 +792,8 @@
     "against_share": 30.48,
     "margin": 19.52,
     "basis": "distribution",
-    "votes": 30479,
-    "against_votes": 13366
+    "votes": 30484,
+    "against_votes": 13367
    }
   },
   "Melbourne": {
@@ -817,13 +817,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Melton-District-results",
     "elected": "BINGHAM, Jarrod",
     "party": "Liberal",
-    "share": 60.67,
+    "share": 60.66,
     "against": "One Nation Victoria",
-    "against_share": 39.33,
-    "margin": 10.67,
+    "against_share": 39.34,
+    "margin": 10.66,
     "basis": "distribution",
     "votes": 28806,
-    "against_votes": 18677
+    "against_votes": 18678
    }
   },
   "Mildura": {
@@ -852,8 +852,8 @@
     "against_share": 39.57,
     "margin": 10.43,
     "basis": "distribution",
-    "votes": 24406,
-    "against_votes": 15980
+    "votes": 24409,
+    "against_votes": 15981
    }
   },
   "Monbulk": {
@@ -867,8 +867,8 @@
     "against_share": 46.09,
     "margin": 3.91,
     "basis": "distribution",
-    "votes": 24104,
-    "against_votes": 20607
+    "votes": 24105,
+    "against_votes": 20608
    }
   },
   "Mordialloc": {
@@ -882,8 +882,8 @@
     "against_share": 38.26,
     "margin": 11.74,
     "basis": "distribution",
-    "votes": 29894,
-    "against_votes": 18523
+    "votes": 29900,
+    "against_votes": 18530
    }
   },
   "Mornington": {
@@ -897,7 +897,7 @@
     "against_share": 28.57,
     "margin": 21.43,
     "basis": "distribution",
-    "votes": 31391,
+    "votes": 31395,
     "against_votes": 12557
    }
   },
@@ -937,13 +937,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Murray-Plains-District-results",
     "elected": "HOSKING, Brett",
     "party": "The Nationals",
-    "share": 52.55,
+    "share": 52.54,
     "against": "One Nation Victoria",
-    "against_share": 47.45,
-    "margin": 2.55,
+    "against_share": 47.46,
+    "margin": 2.54,
     "basis": "distribution",
     "votes": 21983,
-    "against_votes": 19850
+    "against_votes": 19854
    }
   },
   "Narracan": {
@@ -958,7 +958,7 @@
     "margin": 5.82,
     "basis": "distribution",
     "votes": 28051,
-    "against_votes": 22200
+    "against_votes": 22201
    }
   },
   "Narre Warren North": {
@@ -982,13 +982,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Narre-Warren-South-District-results",
     "elected": "PETERSON, Norliah",
     "party": "Liberal",
-    "share": 52.36,
+    "share": 52.35,
     "against": "Australian Labor Party",
-    "against_share": 47.64,
-    "margin": 2.36,
+    "against_share": 47.65,
+    "margin": 2.35,
     "basis": "distribution",
     "votes": 25298,
-    "against_votes": 23021
+    "against_votes": 23023
    }
   },
   "Nepean": {
@@ -1062,8 +1062,8 @@
     "against_share": 36.32,
     "margin": 13.68,
     "basis": "distribution",
-    "votes": 26798,
-    "against_votes": 15284
+    "votes": 26800,
+    "against_votes": 15286
    }
   },
   "Pakenham": {
@@ -1122,8 +1122,8 @@
     "against_share": 36.63,
     "margin": 13.37,
     "basis": "distribution",
-    "votes": 31035,
-    "against_votes": 17940
+    "votes": 31036,
+    "against_votes": 17941
    }
   },
   "Prahran": {
@@ -1137,8 +1137,8 @@
     "against_share": 49.12,
     "margin": 0.88,
     "basis": "distribution",
-    "votes": 20736,
-    "against_votes": 20020
+    "votes": 20739,
+    "against_votes": 20021
    }
   },
   "Preston": {
@@ -1167,8 +1167,8 @@
     "against_share": 33.45,
     "margin": 16.55,
     "basis": "distribution",
-    "votes": 27870,
-    "against_votes": 14006
+    "votes": 27871,
+    "against_votes": 14007
    }
   },
   "Ringwood": {
@@ -1183,7 +1183,7 @@
     "margin": 8.99,
     "basis": "distribution",
     "votes": 28897,
-    "against_votes": 20087
+    "against_votes": 20088
    }
   },
   "Ripon": {
@@ -1197,8 +1197,8 @@
     "against_share": 42.39,
     "margin": 7.61,
     "basis": "distribution",
-    "votes": 26391,
-    "against_votes": 19422
+    "votes": 26394,
+    "against_votes": 19424
    }
   },
   "Rowville": {
@@ -1227,7 +1227,7 @@
     "against_share": 33.37,
     "margin": 16.63,
     "basis": "distribution",
-    "votes": 30460,
+    "votes": 30462,
     "against_votes": 15258
    }
   },
@@ -1242,8 +1242,8 @@
     "against_share": 35.62,
     "margin": 14.38,
     "basis": "distribution",
-    "votes": 28034,
-    "against_votes": 15512
+    "votes": 28038,
+    "against_votes": 15515
    }
   },
   "South Barwon": {
@@ -1257,7 +1257,7 @@
     "against_share": 42.14,
     "margin": 7.86,
     "basis": "distribution",
-    "votes": 31429,
+    "votes": 31431,
     "against_votes": 22889
    }
   },
@@ -1272,7 +1272,7 @@
     "against_share": 33.64,
     "margin": 16.36,
     "basis": "distribution",
-    "votes": 32537,
+    "votes": 32538,
     "against_votes": 16495
    }
   },
@@ -1297,13 +1297,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Sunbury-District-results",
     "elected": "COTTOM, Simmone",
     "party": "Liberal",
-    "share": 61.37,
+    "share": 61.36,
     "against": "One Nation Victoria",
-    "against_share": 38.63,
-    "margin": 11.37,
+    "against_share": 38.64,
+    "margin": 11.36,
     "basis": "distribution",
     "votes": 27028,
-    "against_votes": 17015
+    "against_votes": 17017
    }
   },
   "Sydenham": {
@@ -1318,7 +1318,7 @@
     "margin": 12.39,
     "basis": "distribution",
     "votes": 32996,
-    "against_votes": 19887
+    "against_votes": 19888
    }
   },
   "Tarneit": {
@@ -1347,8 +1347,8 @@
     "against_share": 45.9,
     "margin": 4.1,
     "basis": "distribution",
-    "votes": 25627,
-    "against_votes": 21739
+    "votes": 25628,
+    "against_votes": 21740
    }
   },
   "Warrandyte": {
@@ -1363,7 +1363,7 @@
     "margin": 21.09,
     "basis": "distribution",
     "votes": 33705,
-    "against_votes": 13708
+    "against_votes": 13710
    }
   },
   "Wendouree": {
@@ -1377,7 +1377,7 @@
     "against_share": 44.96,
     "margin": 5.04,
     "basis": "distribution",
-    "votes": 25506,
+    "votes": 25508,
     "against_votes": 20833
    }
   },
@@ -1392,7 +1392,7 @@
     "against_share": 42.52,
     "margin": 7.48,
     "basis": "distribution",
-    "votes": 30004,
+    "votes": 30005,
     "against_votes": 22197
    }
   },
@@ -1407,7 +1407,7 @@
     "against_share": 42.97,
     "margin": 7.03,
     "basis": "distribution",
-    "votes": 24660,
+    "votes": 24661,
     "against_votes": 18583
    }
   },
@@ -1417,13 +1417,13 @@
     "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Yan-Yean-District-results",
     "elected": "DOW, Amanda",
     "party": "Liberal",
-    "share": 63.64,
+    "share": 63.63,
     "against": "One Nation Victoria",
-    "against_share": 36.36,
-    "margin": 13.64,
+    "against_share": 36.37,
+    "margin": 13.63,
     "basis": "distribution",
     "votes": 31796,
-    "against_votes": 18169
+    "against_votes": 18173
    }
   }
  },

@@ -281,3 +281,15 @@ test('the opening explanation uses only the selected published operating balance
   for(const link of doc.querySelectorAll('.money-paths a'))assert.ok(doc.querySelector(link.hash),link.hash);
  }
 });
+
+test('yearly figures show the signed ABS value in millions alongside the rounded amount',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../../data/staged/abs-gfs/hub.json',import.meta.url)));
+ const result=await page(hub,'?level=Commonwealth&gfs.q=Net+worth+2024-25');
+ const doc=new JSDOM(result.prerender).window.document;
+ const rows=doc.querySelectorAll('#government-finance-table tbody tr');assert.equal(rows.length,1);
+ const source=hub.rows.find(r=>r.level_of_government==='Commonwealth' && r.sector==='General government' && r.reference_year==='2024-25' && r.measure==='net_worth');
+ assert.equal(rows[0].querySelector('[data-label="Amount (AUD)"]').textContent,'−$619.3bn');
+ assert.equal(rows[0].querySelector('[data-label="Published value (AUD million)"]').textContent,source.value.toLocaleString('en-AU'));
+ assert.equal(rows[0].querySelector('[data-label="Original cell"] a').href,source.source_url);
+ doc.defaultView.close();
+});

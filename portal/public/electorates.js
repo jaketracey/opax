@@ -10,7 +10,7 @@ import { PARTY_MAP, partyLabelHTML, statusLabelHTML, sourceLineHTML } from './la
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty, formerReferencePeople } from './roster-party.js';
-import { VIC_RESULTS, VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicFormerRole, vicExpiredPhrase } from './vic-term.js?v=f98e4c406d';
+import { VIC_RESULTS, VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicFormerRole, vicExpiredPhrase } from './vic-term.js?v=03fb2d3584';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -110,21 +110,38 @@ function nswDistrictGuide(seat) {
   const district = /^nsw-nsw-la-nsw-([a-z0-9-]+)$/.exec(seat.slug)?.[1];
   return district ? `/nsw-election-2027/${district}` : null;
 }
+// Once the new parliament is on record, a missing or invalid declaration
+// means the 2026 result is unavailable here. Never infer it from the roster.
+function missingVicResult(seat, declaration) {
+  return !declaration && seat.jurisdiction === 'vic' && seat.status === 'current' &&
+    !seat.dissolved_for && validDate(seat.representation_as_of) && seat.representation_as_of > VIC_ELECTION_POLLS_CLOSE.slice(0, 10);
+}
+const vicResultsLink = `<a href="${VIC_RESULTS}" rel="noreferrer">Official 2026 results from the Victorian Electoral Commission</a>`;
+// A native reload retries the separate file and keeps the live query and filters.
+const retryVicResults = '<a href="" target="_self">Try again</a>';
+
 export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = (party) => esc(party) } = {}) {
   const [data, declarations] = await Promise.all([loadIndex(), json(VIC_DECLARATIONS).catch(() => null)]);
   const items = data.electorates.map(e => {
     const result = declarationFor(e, declarations);
     const elected = result && vicSeatEnded(e, data.electorates) ? result.members : null;
     const nswGuide = nswDistrictGuide(e);
-    return { ...e, _sortName: e.name.toLowerCase(), elected, nswGuide, election_count: result || nswGuide ? Math.max(1, e.election_count) : e.election_count };
+    return { ...e, _sortName: e.name.toLowerCase(), elected, nswGuide, vicResult: result?.url, missingResult: missingVicResult(e, result),
+      election_count: result || nswGuide ? Math.max(1, e.election_count) : e.election_count };
   });
+  const missing = items.filter(e => e.missingResult);
   const parties = e => (e.elected || e.representatives).map(m => m.party);
   const choices = (field, labels = {}) => [...new Set(items.map((e) => e[field]).filter(Boolean))].sort().map((v) => [v, labels[v] || v]);
   return {
     title: 'Electorates', items,
-    lede: ({ jur }) => jur === 'vic'
-      ? `Search Victorian districts and regions by name or representative. <a href="${VIC_RESULTS}" rel="noreferrer">Official 2026 results from the Victorian Electoral Commission</a>`
-      : 'Search by electorate or representative. <a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>',
+    lede: ({ jur, state, chamber, status }) => {
+      const incomplete = missing.some(e => (!jur || jur === e.jurisdiction) && (!state || state === e.state_code) &&
+        (!chamber || chamber === e.chamber) && (!status || status === e.status));
+      const intro = jur === 'vic' ? 'Search Victorian districts and regions by name or representative.'
+        : 'Search by electorate or representative. <a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>';
+      if (incomplete) return `${intro} The results filter skips Victorian seats whose 2026 results could not load. ${retryVicResults} · ${vicResultsLink}`;
+      return jur === 'vic' ? `${intro} ${vicResultsLink}` : intro;
+    },
     text: (e) => [e.name, e.jurisdiction, e.state_code, CHAMBERS[e.chamber], ...(e.aliases || []), ...(e.elected || e.representatives).flatMap(m => [m.person?.name || m.name, m.party])].join(' '),
     name: (e) => e.name, href: (e) => e.url, hint: (e) => `${JURISDICTIONS[e.jurisdiction]} · ${CHAMBERS[e.chamber] || e.chamber}`,
     filters: [
@@ -143,6 +160,8 @@ export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = 
       const face = src ? `<span class="el-face"><img src="${esc(src)}" alt="" loading="lazy" width="36" height="36"></span>` : '<span class="el-face el-face-blank" aria-hidden="true"></span>';
       const resultLabel = e.nswGuide
         ? `<a href="${esc(e.nswGuide)}" aria-label="2023 election result for ${esc(e.name)}">2023 election result</a>`
+        : e.vicResult ? `<a href="${esc(e.vicResult)}" rel="noreferrer" aria-label="2026 election result (VEC) for ${esc(e.name)}">2026 election result (VEC)</a>`
+        : e.missingResult ? '2026 result unavailable'
         : e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded`
         : e.status === 'historical' ? 'No election results on record' : 'No election results yet';
       return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${coverage ? `<small>${esc(coverage)}</small>` : ''}${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.status === 'historical' ? 'See representation history' : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!coverage && !e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${resultLabel}</span></li>`;
@@ -409,6 +428,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
       { href: '/subject/electorate', label: 'All electorates' },
     ], 'More about this electorate')}</div></div>
     ${nswGuide ? `<p><a href="${esc(nswGuide)}">NSW election 2027 · Voting dates and 2023 results for ${esc(detail.name)}</a></p>` : ''}
+    ${!on && missingVicResult(detail, declaration) ? `<p>The 2026 election result is unavailable here. ${retryVicResults} · ${vicResultsLink}</p>` : ''}
     ${!on && declaration ? `<section id="el-declaration" class="ui-section el-section">${declarationBody(declaration, esc)}</section>` : ''}
     <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>
       ${coverage ? `<p class="ui-section-note">${esc(coverage)}</p>${memberSource}` : ''}

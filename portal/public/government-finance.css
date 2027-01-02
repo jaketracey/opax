@@ -6,7 +6,7 @@
    ui-controls.css (ui-filter-bar); this file owns layout and the charts. */
 #prerender:has(+ .gfs-content){padding-bottom:var(--space-row)}
 #prerender:has(+ .gfs-content)>p:last-child{margin-bottom:0}
-.gfs-content{padding-block:var(--space-row) var(--space-section);color:var(--ink)}
+.gfs-content{container-type:inline-size;overflow-wrap:anywhere;padding-block:var(--space-row) var(--space-section);color:var(--ink)}
 .gfs-content p{max-width:var(--size-readable)}
 .gfs-lede{margin:0;font:var(--type-body);color:var(--ink)}
 .gfs-note{margin:0 0 var(--space-heading);font:var(--type-metadata);color:var(--ink-soft)}
@@ -15,11 +15,11 @@
 
 /* The most recent result and the controls for changing its scope. */
 .gfs-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-block);align-items:end}
-.gfs-filters .ui-field{min-width:0;gap:var(--space-tight);font:var(--type-label)}
+.gfs-filters .ui-field{min-width:0;contain:layout;gap:var(--space-tight);font:var(--type-label)}
 .gfs-filters .ui-input,.gfs-filters .ui-button{width:100%;min-width:0;text-overflow:ellipsis}
 .gfs-filters .ui-input{font:var(--type-body)}
 .gfs-filters #gfs-control-note{grid-column:1/-1;margin:0}
-@media(width < 540px){
+@container (width < 31rem){
   .gfs-filters{grid-template-columns:1fr;gap:var(--space-row)}
 }
 .gfs-content .gfs-overview{margin-top:var(--space-block)}
@@ -33,8 +33,8 @@
 .gfs-kicker{margin:0 0 var(--space-line);font:var(--type-label);color:var(--money-ink)}
 .gfs-summary{margin:0 0 var(--space-block);font:var(--type-body);color:var(--ink);text-wrap:pretty}
 .gfs-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-block) var(--space-group);margin:0 0 var(--space-group)}
-@media(min-width:700px){.gfs-figures{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1200px){.gfs-figures{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (width >= 38rem){.gfs-figures{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (width >= 68rem){.gfs-figures{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gfs-figure{display:flex;flex-direction:column;gap:var(--space-line);min-width:0;padding-top:var(--space-row);border-top:var(--border-hairline) solid var(--divider-subtle)}
 .gfs-figure dt{order:0;font:var(--type-label);color:var(--ink-soft)}
 .gfs-figure dd{margin:0}
@@ -44,8 +44,8 @@
 
 .gfs-trend{margin:0 0 var(--space-block)}
 .gfs-trend-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-group)}
-@media(min-width:900px){.gfs-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-section)}}
-.gfs-chart{min-width:0}
+@container (width >= 56rem){.gfs-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-section)}}
+.gfs-chart{min-width:0;container-type:inline-size}
 .gfs-chart-title{margin:0 0 var(--space-line);font:var(--type-subheading);color:var(--ink)}
 .gfs-legend{margin:0 0 var(--space-row)}
 .gfs-key{display:inline-flex;align-items:center;gap:var(--space-tight);font-variant-numeric:tabular-nums}
@@ -68,7 +68,7 @@
 .gfs-axis{display:grid;margin:var(--space-line) 0 0 4.25rem;font:var(--type-fine);color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:center}
 .gfs-axis span{min-width:0;white-space:nowrap}
 .gfs-axis .is-minor{visibility:hidden}
-@media(width < 600px){
+@container (width < 27rem){
   .gfs-axis{display:flex;justify-content:space-between}
   .gfs-axis span:not(:first-child,:last-child){display:none}
   .gfs-axis span:first-child{visibility:visible}
@@ -99,7 +99,7 @@
   .gfs-compare tr.is-total{padding-inline:var(--space-row);background:var(--paper-sunken)}
   .gfs-compare tr > *,.gfs-compare tbody td.ui-num{display:block;padding:0;border:0!important;background:none!important;text-align:start}
   .gfs-compare th[scope="row"]{grid-column:1/-1;white-space:normal}
-  .gfs-compare td::before{content:attr(data-label);display:block;margin-bottom:var(--space-line);font:var(--type-fine);color:var(--ink-soft)}
+  .gfs-compare td::before{white-space:normal;content:attr(data-label);display:block;margin-bottom:var(--space-line);font:var(--type-fine);color:var(--ink-soft)}
   .gfs-compare td:not(:has(a))::before{display:none}
   .gfs-bar-track{margin-left:0;direction:ltr}
 }
@@ -138,6 +138,10 @@
 .gfs-terms dd{margin:var(--space-line) 0 0;font:var(--type-metadata);color:var(--ink-soft)}
 .gfs-related{margin-top:0}
 
+/* Function names can recur in both the expenses and education series. */
+#government-function-table td .dt-scale{display:block;margin:0 0 var(--space-line)}
+.gfs-content .dt-toolbar{contain:layout;position:relative;z-index:3}
+
 /* Keep the shared table, controls and CSV. On phones each published row puts
    its measure and amount first, with the jurisdiction/year/source below. */
 @media(width < 600px){
@@ -151,7 +155,23 @@
   :is(#government-finance-table,#government-function-table) td::before{content:attr(data-label);display:block;font:var(--type-fine);color:var(--ink-soft)}
   :is(#government-finance-table,#government-function-table) td:is([data-label="Measure"],[data-label="Function as published"]){grid-area:1/1;font:var(--type-strong)}
   :is(#government-finance-table,#government-function-table) td:is([data-label="Measure"],[data-label="Function as published"])::before{display:none}
+  :is(#government-finance-table,#government-function-table) td[data-label="Original cell"]{order:1}
   :is(#government-finance-table,#government-function-table) td[data-label="Amount (AUD)"]{grid-area:1/2;text-align:end;white-space:nowrap;font:var(--type-strong)}
+}
+/* A narrow column at large type needs the same space as the amount itself. */
+@container (width < 16rem){
+  .gfs-figures,.gfs-compare tr,.gfs-fn-mini li{grid-template-columns:minmax(0,1fr)}
+  .gfs-fn-head,.gfs-fn-total,.gfs-content .dt-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-tight)}
+  .gfs-fn-total{padding-inline-end:0}
+  .gfs-content .dt-choice{flex-wrap:wrap;min-width:0;max-width:100%}
+  :is(#government-finance-table,#government-function-table) tbody tr{grid-template-columns:minmax(0,1fr);padding-inline:0}
+  :is(#government-finance-table,#government-function-table) td[data-label="Amount (AUD)"]{grid-area:2/1;text-align:start}
+}
+@container (width < 12rem){
+  .gfs-axis{margin-left:0}
+  .gfs-compare tr.is-total{padding-inline:var(--space-line)}
+  .gfs-figure-value{font:var(--type-strong)}
+  .gfs-fn-figure{white-space:normal}
 }
 @media(forced-colors:active){
   .gfs-line-revenue,.gfs-zero{stroke:CanvasText}.gfs-line-expenses{stroke:GrayText}
